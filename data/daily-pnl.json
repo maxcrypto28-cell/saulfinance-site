@@ -1,0 +1,602 @@
+{
+  "date": "2026-12-12",
+  "price_as_of": "2026-12-11 close",
+  "day_change_cad": -2.21,
+  "day_change_pct": -0.0019,
+  "market_value_cad": 117065.28,
+  "since_cad": 2183.18,
+  "since_pct": 1.8979,
+  "inception_date": "2026-11-09",
+  "inception_start_cad": 115033.14,
+  "holdings_day_pct": [
+    {
+      "symbol": "BNS",
+      "pct": -1.0961
+    },
+    {
+      "symbol": "CM",
+      "pct": -1.2825
+    },
+    {
+      "symbol": "CNQ",
+      "pct": -5.2694
+    },
+    {
+      "symbol": "CNR",
+      "pct": -0.0171
+    },
+    {
+      "symbol": "CRT.UN",
+      "pct": -0.159
+    },
+    {
+      "symbol": "CU",
+      "pct": 0.1081
+    },
+    {
+      "symbol": "EIF",
+      "pct": 1.8612
+    },
+    {
+      "symbol": "ENB",
+      "pct": -2.5094
+    },
+    {
+      "symbol": "H",
+      "pct": 0.0857
+    },
+    {
+      "symbol": "IRM",
+      "pct": 0.2937
+    },
+    {
+      "symbol": "JNJ",
+      "pct": 0.5016
+    },
+    {
+      "symbol": "KO",
+      "pct": -1.0506
+    },
+    {
+      "symbol": "LMT",
+      "pct": -1.2954
+    },
+    {
+      "symbol": "MCD",
+      "pct": 0.1624
+    },
+    {
+      "symbol": "NNN",
+      "pct": 0.3476
+    },
+    {
+      "symbol": "NOC",
+      "pct": -0.9548
+    },
+    {
+      "symbol": "O",
+      "pct": 0.3414
+    },
+    {
+      "symbol": "PEP",
+      "pct": -0.1491
+    },
+    {
+      "symbol": "POW",
+      "pct": -1.0465
+    },
+    {
+      "symbol": "PPL",
+      "pct": -3.767
+    },
+    {
+      "symbol": "RTX",
+      "pct": 0.6448
+    },
+    {
+      "symbol": "RY",
+      "pct": 0.3711
+    },
+    {
+      "symbol": "SOBO",
+      "pct": -3.9043
+    },
+    {
+      "symbol": "V",
+      "pct": -0.2578
+    },
+    {
+      "symbol": "WM",
+      "pct": -0.7919
+    },
+    {
+      "symbol": "WMT",
+      "pct": -0.3611
+    },
+    {
+      "symbol": "PZA",
+      "pct": -0.5268
+    }
+  ],
+  "holdings_cad": [
+    {
+      "symbol": "BNS",
+      "market_value_cad": 2865.0,
+      "all_time_pnl_cad": -373.82,
+      "all_time_pnl_pct": -11.5419
+    },
+    {
+      "symbol": "CM",
+      "market_value_cad": 3714.0,
+      "all_time_pnl_cad": -353.65,
+      "all_time_pnl_pct": -8.6942
+    },
+    {
+      "symbol": "CNQ",
+      "market_value_cad": 6364.0,
+      "all_time_pnl_cad": -451.72,
+      "all_time_pnl_pct": -6.5938
+    },
+    {
+      "symbol": "CNR",
+      "market_value_cad": 2455.74,
+      "all_time_pnl_cad": 2.56,
+      "all_time_pnl_pct": 0.1044
+    },
+    {
+      "symbol": "CRT.UN",
+      "market_value_cad": 4710.0,
+      "all_time_pnl_cad": 184.55,
+      "all_time_pnl_pct": 4.078
+    },
+    {
+      "symbol": "CU",
+      "market_value_cad": 5556.0,
+      "all_time_pnl_cad": 349.44,
+      "all_time_pnl_pct": 6.6949
+    },
+    {
+      "symbol": "EIF",
+      "market_value_cad": 4501.35,
+      "all_time_pnl_cad": 350.64,
+      "all_time_pnl_pct": 8.4477
+    },
+    {
+      "symbol": "ENB",
+      "market_value_cad": 8762.32,
+      "all_time_pnl_cad": 269.07,
+      "all_time_pnl_pct": 3.1201
+    },
+    {
+      "symbol": "H",
+      "market_value_cad": 6712.55,
+      "all_time_pnl_cad": 86.65,
+      "all_time_pnl_pct": 1.3062
+    },
+    {
+      "symbol": "IRM",
+      "market_value_cad": 2971.24,
+      "all_time_pnl_cad": -60.79,
+      "all_time_pnl_pct": -2.0049
+    },
+    {
+      "symbol": "JNJ",
+      "market_value_cad": 3717.46,
+      "all_time_pnl_cad": -165.97,
+      "all_time_pnl_pct": -4.2558
+    },
+    {
+      "symbol": "KO",
+      "market_value_cad": 677.25,
+      "all_time_pnl_cad": 1.89,
+      "all_time_pnl_pct": 0.2799
+    },
+    {
+      "symbol": "LMT",
+      "market_value_cad": 4388.96,
+      "all_time_pnl_cad": 385.8,
+      "all_time_pnl_pct": 9.6374
+    },
+    {
+      "symbol": "MCD",
+      "market_value_cad": 2133.51,
+      "all_time_pnl_cad": 92.67,
+      "all_time_pnl_pct": 4.5408
+    },
+    {
+      "symbol": "NNN",
+      "market_value_cad": 5813.2,
+      "all_time_pnl_cad": 14.8,
+      "all_time_pnl_pct": 0.2549
+    },
+    {
+      "symbol": "NOC",
+      "market_value_cad": 4088.01,
+      "all_time_pnl_cad": 381.83,
+      "all_time_pnl_pct": 10.3025
+    },
+    {
+      "symbol": "O",
+      "market_value_cad": 10568.97,
+      "all_time_pnl_cad": 173.76,
+      "all_time_pnl_pct": 1.6677
+    },
+    {
+      "symbol": "PEP",
+      "market_value_cad": 4891.32,
+      "all_time_pnl_cad": -174.54,
+      "all_time_pnl_pct": -3.4454
+    },
+    {
+      "symbol": "POW",
+      "market_value_cad": 3668.8,
+      "all_time_pnl_cad": 14.04,
+      "all_time_pnl_pct": 0.3842
+    },
+    {
+      "symbol": "PPL",
+      "market_value_cad": 8225.95,
+      "all_time_pnl_cad": 402.74,
+      "all_time_pnl_pct": 5.1375
+    },
+    {
+      "symbol": "RTX",
+      "market_value_cad": 3563.77,
+      "all_time_pnl_cad": 356.06,
+      "all_time_pnl_pct": 11.0631
+    },
+    {
+      "symbol": "RY",
+      "market_value_cad": 1455.36,
+      "all_time_pnl_cad": -120.28,
+      "all_time_pnl_pct": -7.6337
+    },
+    {
+      "symbol": "SOBO",
+      "market_value_cad": 4898.0,
+      "all_time_pnl_cad": 519.53,
+      "all_time_pnl_pct": 11.8305
+    },
+    {
+      "symbol": "V",
+      "market_value_cad": 2470.25,
+      "all_time_pnl_cad": 87.19,
+      "all_time_pnl_pct": 3.6529
+    },
+    {
+      "symbol": "WM",
+      "market_value_cad": 5534.88,
+      "all_time_pnl_cad": 197.86,
+      "all_time_pnl_pct": 3.7073
+    },
+    {
+      "symbol": "WMT",
+      "market_value_cad": 2142.98,
+      "all_time_pnl_cad": 16.4,
+      "all_time_pnl_pct": 0.7712
+    },
+    {
+      "symbol": "PZA",
+      "market_value_cad": 214.41,
+      "all_time_pnl_cad": -3.53,
+      "all_time_pnl_pct": -1.6197
+    }
+  ],
+  "all_time_pnl_cad": 2183.18,
+  "holdings_price_native": [
+    {
+      "symbol": "BNS",
+      "price": 114.6,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "CM",
+      "price": 148.56,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "CNQ",
+      "price": 63.64,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "CNR",
+      "price": 175.41,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "CRT.UN",
+      "price": 18.84,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "CU",
+      "price": 55.56,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "EIF",
+      "price": 128.61,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "ENB",
+      "price": 67.21,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "H",
+      "price": 58.37,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "IRM",
+      "price": 102.46,
+      "currency": "USD"
+    },
+    {
+      "symbol": "JNJ",
+      "price": 258.48,
+      "currency": "USD"
+    },
+    {
+      "symbol": "KO",
+      "price": 94.18,
+      "currency": "USD"
+    },
+    {
+      "symbol": "LMT",
+      "price": 610.34,
+      "currency": "USD"
+    },
+    {
+      "symbol": "MCD",
+      "price": 283.78,
+      "currency": "USD"
+    },
+    {
+      "symbol": "NNN",
+      "price": 40.42,
+      "currency": "USD"
+    },
+    {
+      "symbol": "NOC",
+      "price": 568.49,
+      "currency": "USD"
+    },
+    {
+      "symbol": "O",
+      "price": 58.79,
+      "currency": "USD"
+    },
+    {
+      "symbol": "PEP",
+      "price": 133.97,
+      "currency": "USD"
+    },
+    {
+      "symbol": "POW",
+      "price": 91.72,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "PPL",
+      "price": 71.53,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "RTX",
+      "price": 206.04,
+      "currency": "USD"
+    },
+    {
+      "symbol": "RY",
+      "price": 262.36,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "SOBO",
+      "price": 48.98,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "V",
+      "price": 429.4,
+      "currency": "USD"
+    },
+    {
+      "symbol": "WM",
+      "price": 240.53,
+      "currency": "USD"
+    },
+    {
+      "symbol": "WMT",
+      "price": 124.17,
+      "currency": "USD"
+    },
+    {
+      "symbol": "PZA",
+      "price": 11.33,
+      "currency": "CAD"
+    }
+  ],
+  "best_performer": {
+    "symbol": "EIF",
+    "pct": 1.8612,
+    "as_of": "2026-12-11 close",
+    "session_date": "2026-12-12"
+  },
+  "indexes": [
+    {
+      "symbol": "^IXIC",
+      "label": "NASDAQ",
+      "last": 23587.96,
+      "change_pct": 1.0869,
+      "as_of": "close"
+    },
+    {
+      "symbol": "^GSPC",
+      "label": "S&P",
+      "last": 7066.17,
+      "change_pct": 0.2782,
+      "as_of": "close"
+    },
+    {
+      "symbol": "^DJI",
+      "label": "DOW",
+      "last": 48993.88,
+      "change_pct": -0.3148,
+      "as_of": "close"
+    }
+  ],
+  "basis": "ACTUAL",
+  "generated_at": "2026-12-11T23:05:08.209171-07:00",
+  "session": "closed",
+  "delayed": false,
+  "updated_et": "01:05 ET",
+  "fx_cad_per_usd": 1.4382,
+  "fx_source": "yfinance_daily:USDCAD=X",
+  "fx_as_of": "2026-12-12 close",
+  "fx_inception_cad_per_usd": 1.41171,
+  "fx_pnl_cad": 975.5,
+  "currency_weights": {
+    "USD": 45.24,
+    "CAD": 54.76
+  },
+  "win_streak": 0,
+  "closed_days": [
+    {
+      "date": "2026-11-09",
+      "day_change_cad": 1339.24,
+      "day_change_pct": 1.1656,
+      "as_of": "2026-11-09 close"
+    },
+    {
+      "date": "2026-11-10",
+      "day_change_cad": 1268.35,
+      "day_change_pct": 1.0913,
+      "as_of": "2026-11-10 close"
+    },
+    {
+      "date": "2026-11-11",
+      "day_change_cad": 917.26,
+      "day_change_pct": 0.7807,
+      "as_of": "2026-11-11 close"
+    },
+    {
+      "date": "2026-11-12",
+      "day_change_cad": -78.34,
+      "day_change_pct": -0.0662,
+      "as_of": "2026-11-12 close"
+    },
+    {
+      "date": "2026-11-13",
+      "day_change_cad": 352.12,
+      "day_change_pct": 0.2974,
+      "as_of": "2026-11-13 close"
+    },
+    {
+      "date": "2026-11-16",
+      "day_change_cad": -462.46,
+      "day_change_pct": -0.3895,
+      "as_of": "2026-11-16 close"
+    },
+    {
+      "date": "2026-11-19",
+      "day_change_cad": -1244.54,
+      "day_change_pct": -1.0676,
+      "as_of": "2026-11-19 close"
+    },
+    {
+      "date": "2026-11-20",
+      "day_change_cad": -696.41,
+      "day_change_pct": -0.6038,
+      "as_of": "2026-11-20 close"
+    },
+    {
+      "date": "2026-11-24",
+      "day_change_cad": -134.66,
+      "day_change_pct": -0.1156,
+      "as_of": "2026-11-24 close"
+    },
+    {
+      "date": "2026-11-25",
+      "day_change_cad": 31.92,
+      "day_change_pct": 0.0273,
+      "as_of": "2026-11-25 close"
+    },
+    {
+      "date": "2026-11-26",
+      "day_change_cad": 362.3,
+      "day_change_pct": 0.3102,
+      "as_of": "2026-11-26 close"
+    },
+    {
+      "date": "2026-11-27",
+      "day_change_cad": 219.14,
+      "day_change_pct": 0.1871,
+      "as_of": "2026-11-27 close"
+    },
+    {
+      "date": "2026-11-30",
+      "day_change_cad": 97.75,
+      "day_change_pct": 0.0833,
+      "as_of": "2026-11-30 close"
+    },
+    {
+      "date": "2026-12-01",
+      "day_change_cad": 263.81,
+      "day_change_pct": 0.2245,
+      "as_of": "2026-12-01 close"
+    },
+    {
+      "date": "2026-12-02",
+      "day_change_cad": 961.63,
+      "day_change_pct": 0.8166,
+      "as_of": "2026-12-02 close"
+    },
+    {
+      "date": "2026-12-03",
+      "day_change_cad": 422.97,
+      "day_change_pct": 0.3563,
+      "as_of": "2026-12-03 close"
+    },
+    {
+      "date": "2026-12-04",
+      "day_change_cad": 285.31,
+      "day_change_pct": 0.2395,
+      "as_of": "2026-12-04 close"
+    },
+    {
+      "date": "2026-12-07",
+      "day_change_cad": -473.77,
+      "day_change_pct": -0.3968,
+      "as_of": "2026-12-07 close"
+    },
+    {
+      "date": "2026-12-08",
+      "day_change_cad": 5.6,
+      "day_change_pct": 0.0047,
+      "as_of": "2026-12-08 close"
+    },
+    {
+      "date": "2026-12-09",
+      "day_change_cad": 427.21,
+      "day_change_pct": 0.3593,
+      "as_of": "2026-12-09 close"
+    },
+    {
+      "date": "2026-12-10",
+      "day_change_cad": -995.21,
+      "day_change_pct": -0.834,
+      "as_of": "2026-12-10 close"
+    },
+    {
+      "date": "2026-12-11",
+      "day_change_cad": -1262.59,
+      "day_change_pct": -1.067,
+      "as_of": "2026-12-11 close"
+    }
+  ],
+  "dividend_income_cad": 157.38
+}
