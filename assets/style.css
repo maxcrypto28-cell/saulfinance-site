@@ -2339,7 +2339,6 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 .portfolio-additions .pa-table td:nth-child(2),.portfolio-additions .pa-table td:nth-child(3),.portfolio-additions .pa-table thead th:nth-child(2),.portfolio-additions .pa-table thead th:nth-child(3){text-align:left}
 .portfolio-additions .pa-table tbody tr:last-child>*{border-bottom:0}
 .portfolio-additions .pa-nr{color:var(--dim);font-style:italic}
-.portfolio-additions .pa-note{margin:4px 0 0}
 @media(max-width:1023.98px){.portfolio-additions .pa-table{font-size:11px}.portfolio-additions .pa-table th,.portfolio-additions .pa-table td{padding:4px 6px}}
 @media(min-width:1024px){
  .portfolio-additions{position:relative}
