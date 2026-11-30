@@ -2590,7 +2590,7 @@ document.addEventListener('keydown',e=>{
 });
 
 
-const UPCOMING_DIVIDENDS_URL='/data/upcoming-dividends.json?v=cc60';
+const UPCOMING_DIVIDENDS_URL='/data/upcoming-dividends.json?v=cc170';
 let upcomingDividends={entries:[],loaded:false};
 
 function parseISODate(s){
@@ -2617,11 +2617,33 @@ function formatDivDate(d){
     return d.toISOString().slice(0,10);
   }
 }
-function nextDividendEntry(entries){
+/* cc170: a payment counts only if shares were bought on or before
+   the trading day before ex. Opening positions = Nov 9; PZA = Nov 11. */
+const DIVIDEND_FIRST_BUY_DEFAULT='2026-11-09';
+const DIVIDEND_FIRST_BUY={PZA:'2026-11-11'};
+function priorTradingDay(d){
+  if(!d)return null;
+  const x=new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  do{x.setDate(x.getDate()-1);}while(x.getDay()===0||x.getDay()===6);
+  return x;
+}
+function dividendFirstBuy(e){
+  const t=displayTicker(e&&e.symbol);
+  return parseISODate(e&&e.first_buy)||parseISODate(DIVIDEND_FIRST_BUY[t]||DIVIDEND_FIRST_BUY_DEFAULT);
+}
+function isDividendEligible(e){
+  if(!e||e.eligible===false)return false;
+  const buy=dividendFirstBuy(e);
+  const ex=parseISODate(e.ex_date);
+  if(!buy||!ex)return e.eligible===true;
+  return buy<=priorTradingDay(ex);
+}
+function upcomingEligibleDividends(entries){
   const today=todayVancouver();
   const upcoming=[];
   for(const e of entries||[]){
     if(!e||PRIVATE_TICKERS.has(displayTicker(e.symbol)))continue;
+    if(!isDividendEligible(e))continue;
     const pay=parseISODate(e.pay_date);
     if(!pay||pay<today)continue;
     upcoming.push({...e, _pay:pay, _ex:parseISODate(e.ex_date)});
@@ -2633,7 +2655,16 @@ function nextDividendEntry(entries){
     if(ae!==be)return ae-be;
     return displayTicker(a.symbol).localeCompare(displayTicker(b.symbol));
   });
-  return upcoming[0]||null;
+  return upcoming;
+}
+function nextDividendEntries(entries){
+  const upcoming=upcomingEligibleDividends(entries);
+  if(!upcoming.length)return [];
+  const firstPay=upcoming[0]._pay.getTime();
+  return upcoming.filter(e=>e._pay.getTime()===firstPay);
+}
+function nextDividendEntry(entries){
+  return nextDividendEntries(entries)[0]||null;
 }
 function nextDividendAmountCad(entry){
   if(!entry||entry.per_share_native==null)return null;
@@ -2662,24 +2693,42 @@ function paintNextDividend(){
     host.innerHTML=`<p class="next-div-kicker">Next payment</p><p class="next-div-pending">Looking up the next announced payment…</p>`;
     return;
   }
-  const entry=nextDividendEntry(upcomingDividends.entries);
-  if(!entry){
-    host.innerHTML=`<p class="next-div-kicker">Next payment</p><p class="next-div-empty">No upcoming payment on the calendar yet.</p>`;
+  const entries=nextDividendEntries(upcomingDividends.entries);
+  if(!entries.length){
+    host.innerHTML=`<p class="next-div-kicker">Next payment</p><p class="next-div-empty">No upcoming eligible payment on the calendar yet.</p>`;
     return;
   }
-  const sym=displayTicker(entry.symbol);
-  const payTxt=formatDivDate(entry._pay);
-  const exTxt=entry._ex?formatDivDate(entry._ex):'';
-  const datesEst=entry.date_status==='estimated';
-  const amt=nextDividendAmountCad(entry);
-  const amtEst=entry.amount_status!=='declared'||amt==null;
-  const amountTxt=amt==null?'—':(typeof money==='function'?money(amt,'CAD'):'C$'+amt.toFixed(2));
+  const fmtAmt=n=>n==null?'—':(typeof money==='function'?money(n,'CAD'):'C$'+Number(n).toFixed(2));
+  const datesEst=entries.some(e=>e.date_status==='estimated');
   const dateNote=datesEst?' <span class="next-div-est">est.</span>':'';
+  const payTxt=formatDivDate(entries[0]._pay);
+  const syms=entries.map(e=>displayTicker(e.symbol));
+  const amounts=entries.map(e=>({e, amt:nextDividendAmountCad(e), est:e.amount_status!=='declared'||e.currency==='USD'}));
+  const total=amounts.every(x=>x.amt!=null)?Math.round(amounts.reduce((s,x)=>s+x.amt,0)*100)/100:null;
+  const amtEst=amounts.some(x=>x.est)||total==null;
   const amtNote=amtEst?'<span class="next-div-est">est.</span>':'';
-  const exLine=exTxt?`<span class="next-div-ex">Ex-div ${esc(exTxt)}${dateNote}</span>`:'';
-  const source=entry.date_status==='declared'?'Yahoo Finance calendar':'Estimated from the regular schedule';
-  const amtSource=entry.amount_status==='declared'?' · declared per-share.':' · last declared per-share, est.';
-  host.innerHTML=`<p class="next-div-kicker">Next payment</p><p class="next-div-ticker">${esc(sym)}</p><p class="next-div-dates">Pays ${esc(payTxt)}${dateNote}${exLine? ' · '+exLine:''}</p><p class="next-div-amount">${esc(amountTxt)} ${amtNote}</p><p class="next-div-note">${esc(source)}${esc(amtSource)}</p>`;
+  let exLine='';
+  if(entries.length===1){
+    const exTxt=entries[0]._ex?formatDivDate(entries[0]._ex):'';
+    exLine=exTxt?`<span class="next-div-ex">Ex-div ${esc(exTxt)}${dateNote}</span>`:'';
+  }else{
+    exLine=`<span class="next-div-ex">${entries.map(e=>`${esc(displayTicker(e.symbol))} ex ${e._ex?esc(formatDivDate(e._ex)):'—'}`).join(' · ')}</span>`;
+  }
+  let note;
+  if(entries.length===1){
+    const entry=entries[0];
+    const source=entry.date_status==='declared'?'Company IR / official release':'Estimated from the regular schedule';
+    const amtSource=entry.amount_status==='declared'?(entry.currency==='USD'?' · declared USD per-share, CAD est. at live FX.':' · declared per-share.'):' · last declared per-share, est.';
+    note=`${esc(source)}${esc(amtSource)}`;
+  }else{
+    const bits=amounts.map(x=>{
+      const sym=displayTicker(x.e.symbol);
+      const tag=x.est?' est.':'';
+      return `${sym} ${fmtAmt(x.amt)}${tag}`;
+    });
+    note=`Same day · ${esc(bits.join(' · '))} · ineligible payments omitted.`;
+  }
+  host.innerHTML=`<p class="next-div-kicker">Next payment</p><p class="next-div-ticker">${esc(syms.join(' · '))}</p><p class="next-div-dates">Pays ${esc(payTxt)}${dateNote}${exLine? ' · '+exLine:''}</p><p class="next-div-amount">${esc(fmtAmt(total))} ${amtNote}</p><p class="next-div-note">${note}</p>`;
 }
 async function loadUpcomingDividends(){
   try{

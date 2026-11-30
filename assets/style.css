@@ -2416,3 +2416,8 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 #holdings-page .cc-landing-tracker .cc-landing-more:hover,
 #native-holdings .cc-landing-tracker .cc-landing-more:hover{color:var(--green)}
 }
+
+/* cc170: next-payment card can list two same-day tickers; let the note wrap */
+@media(min-width:1024px){
+#dividends .next-div-note{white-space:normal;overflow:visible;text-overflow:unset}
+}
