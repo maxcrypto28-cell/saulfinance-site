@@ -1,5 +1,22 @@
 {
-  "updated_at": null,
-  "notes": "Actual cash dividends received, booked in Canadian dollars. Stock Performance shows the per-ticker sum of amount_cad. An empty list means C$0.00 for every public holding. Add one object to entries for each payment.",
-  "entries": []
+  "updated_at": "2026-12-01",
+  "notes": "Actual cash dividends credited in the Wealthsimple TFSA. CAD amounts are the credited cash. USD receipts keep the credited native amount and are converted to CAD at the live P&L feed FX only when displayed in the running total (labelled). Stock Performance uses the same CAD figures. Do not invent amounts.",
+  "entries": [
+    {
+      "ticker": "ENB",
+      "paid_date": "2026-12-01",
+      "currency": "CAD",
+      "amount_cad": 126.46,
+      "ex_date": "2026-11-13",
+      "note": "Wealthsimple TFSA credited amount, Dec 1, 2026"
+    },
+    {
+      "ticker": "V",
+      "paid_date": "2026-12-01",
+      "currency": "USD",
+      "amount_native": 2.65,
+      "ex_date": "2026-11-10",
+      "note": "Wealthsimple TFSA credited amount, Dec 1, 2026; CAD converted at live feed FX when displayed"
+    }
+  ]
 }

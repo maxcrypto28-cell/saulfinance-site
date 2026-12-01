@@ -1399,6 +1399,7 @@ function paintFxCard(data,fx){
 function paintLiveFx(data){
   const fx=effectiveFx(data);
   paintFxCard(data,fx);
+  try{paintDividendsReceived();}catch(e){}
   try{if(LAST_STATE) LAST_STATE=applyLiveHoldingsToState(LAST_STATE,data);}catch(e){if(LAST_STATE) LAST_STATE=applyLiveFxToState(LAST_STATE,fx);}
   const rateEl=$('fx-rate-value'); if(rateEl) rateEl.textContent=fx.toFixed(4);
   const s=LAST_STATE;
@@ -2438,7 +2439,7 @@ window.addEventListener('load',()=>setTimeout(()=>{try{
 }catch(e){}},400));
 
 
-const DIVIDENDS_LEDGER_URL='/data/dividends-received.json?v=cc60';
+const DIVIDENDS_LEDGER_URL='/data/dividends-received.json?v=cc173';
 const PRIVATE_TICKERS=new Set(['CTGO','VGFCQ']);
 let dividendLedger={entries:[],loaded:false,failed:false};
 let stockPerformanceSymbol='';
@@ -2458,6 +2459,34 @@ function isPublicPerformanceTicker(sym){
   return holdings.some(h=>displayTicker(h.symbol)===t);
 }
 
+function liveFeedFx(){
+  const live=typeof lastGoodPnl==='function'?lastGoodPnl(typeof lastPnlData!=='undefined'?lastPnlData:null):null;
+  const liveFx=live&&Number(live.fx_cad_per_usd);
+  if(Number.isFinite(liveFx)&&liveFx>0)return liveFx;
+  const stateFx=typeof LAST_STATE!=='undefined'&&LAST_STATE&&LAST_STATE.valuation?Number(LAST_STATE.valuation.fx_cad_per_usd):NaN;
+  if(Number.isFinite(stateFx)&&stateFx>0)return stateFx;
+  return null;
+}
+function dividendEntryCad(e){
+  if(!e)return null;
+  const booked=Number(e.amount_cad);
+  if(e.amount_cad!=null&&Number.isFinite(booked))return booked;
+  const native=Number(e.amount_native??e.amount_usd);
+  const ccy=String(e.currency||'').toUpperCase();
+  if(ccy==='USD'&&Number.isFinite(native)&&native>0){
+    const fx=liveFeedFx();
+    if(fx!=null)return Math.round(native*fx*100)/100;
+  }
+  return null;
+}
+function dividendEntryNative(e){
+  if(!e)return null;
+  const n=Number(e.amount_native??e.amount_usd);
+  return Number.isFinite(n)?n:null;
+}
+function isUsdDividendEntry(e){
+  return String(e&&e.currency||'').toUpperCase()==='USD'||(e&&e.amount_cad==null&&(e.amount_native!=null||e.amount_usd!=null));
+}
 function dividendsCollectedCad(ticker){
   const sym=displayTicker(ticker);
   if(!sym||PRIVATE_TICKERS.has(sym))return 0;
@@ -2466,11 +2495,63 @@ function dividendsCollectedCad(ticker){
     if(!e)continue;
     const s=displayTicker(e.ticker||e.symbol);
     if(s!==sym)continue;
-    const n=Number(e.amount_cad);
+    const n=dividendEntryCad(e);
     if(!Number.isFinite(n))continue;
     t+=n;
   }
   return Math.round(t*100)/100;
+}
+function dividendWasReceived(e){
+  if(!e)return false;
+  if(e.received===true)return true;
+  const t=displayTicker(e.symbol);
+  const pay=String(e.pay_date||'').slice(0,10);
+  if(!t||!pay)return false;
+  return (dividendLedger.entries||[]).some(r=>{
+    if(!r)return false;
+    const s=displayTicker(r.ticker||r.symbol);
+    return s===t&&String(r.paid_date||'').slice(0,10)===pay;
+  });
+}
+function paintDividendsReceived(){
+  const host=$('dividends-received-card');
+  if(!host)return;
+  if(!dividendLedger.loaded){
+    host.innerHTML=`<p class="next-div-kicker">Dividends received</p><p class="next-div-pending">Looking up credited payments…</p>`;
+    return;
+  }
+  const entries=(dividendLedger.entries||[]).filter(e=>e&&!PRIVATE_TICKERS.has(displayTicker(e.ticker||e.symbol)));
+  entries.sort((a,b)=>{
+    const da=String(a.paid_date||''), db=String(b.paid_date||'');
+    if(da!==db)return da<db?-1:1;
+    return displayTicker(a.ticker||a.symbol).localeCompare(displayTicker(b.ticker||b.symbol));
+  });
+  if(!entries.length){
+    host.innerHTML=`<p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${typeof money==='function'?esc(money(0,'CAD')):'C$0.00'}</p><p class="next-div-note">No dividends received yet.</p>`;
+    return;
+  }
+  const cads=entries.map(e=>dividendEntryCad(e));
+  const totalOk=cads.every(n=>n!=null&&Number.isFinite(n));
+  const total=totalOk?Math.round(cads.reduce((s,n)=>s+n,0)*100)/100:null;
+  const fmt=n=>n==null?'—':(typeof money==='function'?money(n,'CAD'):'C$'+Number(n).toFixed(2));
+  const fx=liveFeedFx();
+  const lines=entries.map((e,i)=>{
+    const sym=esc(displayTicker(e.ticker||e.symbol));
+    const date=e.paid_date?esc(formatDivDate(parseISODate(e.paid_date))):'—';
+    let amt;
+    if(isUsdDividendEntry(e)){
+      const native=dividendEntryNative(e);
+      const cad=cads[i];
+      const usd=native!=null?(typeof money==='function'?money(native,'USD'):'US$'+Number(native).toFixed(2)):'US$—';
+      const cadBit=cad==null?'CAD at feed FX pending':fmt(cad)+' at feed FX';
+      amt=`${esc(usd)} <span class="received-div-fx">· ${esc(cadBit)}</span>`;
+    }else{
+      amt=esc(fmt(cads[i]));
+    }
+    return `<li><span class="received-div-date">${date}</span><span class="received-div-sym">${sym}</span><span class="received-div-amt">${amt}</span></li>`;
+  }).join('');
+  const fxNote=entries.some(isUsdDividendEntry)?(fx!=null?`USD converted at feed FX ${fx.toFixed(4)} CAD per USD.`:'USD CAD total pending live feed FX.'):'Credited amounts.';
+  host.innerHTML=`<p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${total==null?'—':esc(fmt(total))}</p><ul class="received-div-lines">${lines}</ul><p class="next-div-note">${esc(fxNote)}</p>`;
 }
 
 async function loadDividendLedger(){
@@ -2483,6 +2564,8 @@ async function loadDividendLedger(){
     dividendLedger={entries:dividendLedger.entries||[],loaded:true,failed:true};
   }
   try{paintStockPerformance();}catch(err){}
+  try{paintDividendsReceived();}catch(err){}
+  try{paintNextDividend();}catch(err){}
 }
 loadDividendLedger();
 
@@ -2590,7 +2673,7 @@ document.addEventListener('keydown',e=>{
 });
 
 
-const UPCOMING_DIVIDENDS_URL='/data/upcoming-dividends.json?v=cc170';
+const UPCOMING_DIVIDENDS_URL='/data/upcoming-dividends.json?v=cc173';
 let upcomingDividends={entries:[],loaded:false};
 
 function parseISODate(s){
@@ -2643,6 +2726,7 @@ function upcomingEligibleDividends(entries){
   const upcoming=[];
   for(const e of entries||[]){
     if(!e||PRIVATE_TICKERS.has(displayTicker(e.symbol)))continue;
+    if(typeof dividendWasReceived==='function'&&dividendWasReceived(e))continue;
     if(!isDividendEligible(e))continue;
     const pay=parseISODate(e.pay_date);
     if(!pay||pay<today)continue;
@@ -2674,7 +2758,7 @@ function nextDividendAmountCad(entry){
   const h=(typeof LAST_STATE!=='undefined'&&LAST_STATE&&Array.isArray(LAST_STATE.holdings))
     ? LAST_STATE.holdings.find(x=>displayTicker(x.symbol)===t)
     : null;
-  const qty=Number(h&&(h.shares??h.starting_shares_theoretical));
+  const qty=Number(entry.eligible_shares!=null?entry.eligible_shares:(h&&(h.shares??h.starting_shares_theoretical)));
   if(!Number.isFinite(qty)||qty<=0)return null;
   const ccy=String(entry.currency||(h&&h.currency)||'CAD').toUpperCase();
   let fx=1;
@@ -2740,6 +2824,7 @@ async function loadUpcomingDividends(){
     upcomingDividends={entries:upcomingDividends.entries||[],loaded:true};
   }
   try{paintNextDividend();}catch(err){}
+  try{paintDividendsReceived();}catch(err){}
 }
 loadUpcomingDividends();
 

@@ -1,8 +1,24 @@
 {
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-12-01",
   "title": "Additions to the portfolio [Trades]",
-  "notes": "Share purchases made after the Nov 9, 2026 launch, from the tracker's BOOKED CONTRIBUTION events (pending_events.csv) and all_time_baseline.json contributions. null = not recorded. Times are the Wealthsimple fill times as recorded; the Nov 11 PZA buys (Wealthsimple screenshots) and the Nov 17 PZA record are explicitly Pacific; the other fill times are shown in the same owner-local Pacific time. avg_before/avg_after = average cost per share before/after the buy (book cost from positions.csv: Nov 9 price shown, not broker average). PZA avg is book cost per share from its first buy (Nov 11, 10:39 PT).",
+  "notes": "Share purchases made after the Nov 9, 2026 launch, from the tracker's BOOKED CONTRIBUTION events (pending_events.csv) and all_time_baseline.json contributions. null = not recorded. Times are the Wealthsimple fill times as recorded; the Nov 11 PZA buys (Wealthsimple screenshots), the Nov 17 PZA record, and the Dec 1 PZA buy are explicitly Pacific; the other fill times are shown in the same owner-local Pacific time. avg_before/avg_after = average cost per share before/after the buy (book cost from positions.csv: Nov 9 price shown, not broker average). PZA avg is book cost per share from its first buy (Nov 11, 10:39 PT).",
   "trades": [
+    {
+      "symbol": "PZA",
+      "date": "2026-12-01",
+      "time": "12:33",
+      "time_zone": "PT",
+      "time_zone_recorded": true,
+      "shares": 11.1035,
+      "price": 11.39,
+      "currency": "CAD",
+      "total": 126.47,
+      "source": "pending_events PZA-TOPUP-2026-12-01",
+      "note": "Market buy; funded by the Enbridge dividend",
+      "avg_before": 11.696333,
+      "avg_after": 11.516654,
+      "avg_source": "7.8204 sh, C$91.47 book before; (91.47 + 126.47) / 18.9239"
+    },
     {
       "symbol": "IRM",
       "date": "2026-11-27",

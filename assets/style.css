@@ -1156,11 +1156,11 @@ body.stock-performance-open .header-market-stack{visibility:hidden;pointer-event
 #dividends .dividends-heading > .eyebrow{grid-area:eyebrow}
 #dividends .dividends-heading > h2{grid-area:title}
 #dividends .dividends-heading > .lede{grid-area:lede}
-#dividends .dividends-heading > .next-div-card{grid-area:card;margin:0;align-self:stretch}
+#dividends .dividends-heading > .dividends-heading-cards{grid-area:card;margin:0;align-self:stretch;display:flex;flex-direction:column;gap:8px;min-width:0}
 #dividends .income-native{grid-template-rows:minmax(0,1fr);gap:0}
 }
 @media(max-width:1023px){
-#dividends .dividends-heading > .next-div-card{margin:10px 0 0}
+#dividends .dividends-heading > .dividends-heading-cards{margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
 }
 
 /* cc61: tighten Jaguar-to-title gap; flush mobile tabs under the car;
@@ -2420,4 +2420,22 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 /* cc170: next-payment card can list two same-day tickers; let the note wrap */
 @media(min-width:1024px){
 #dividends .next-div-note{white-space:normal;overflow:visible;text-overflow:unset}
+}
+
+/* cc173: running dividends-received counter under the next-payment card */
+#dividends .received-div-card{padding:6px 12px}
+#dividends .received-div-card .next-div-amount{margin:4px 0 0}
+#dividends .received-div-lines{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
+#dividends .received-div-lines li{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:baseline;color:var(--mint);font-size:12px;line-height:1.35}
+#dividends .received-div-date{color:var(--mint);white-space:nowrap}
+#dividends .received-div-sym{color:var(--green);font-weight:600}
+#dividends .received-div-amt{justify-self:end;text-align:right;color:var(--green);font:600 12px/1.35 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#dividends .received-div-amt .received-div-fx{color:var(--dim);font-weight:500;margin-left:4px}
+@media(min-width:1024px){
+#dividends .received-div-card{
+  display:block;
+  padding:8px 16px;
+}
+#dividends .received-div-card .next-div-kicker{margin:0 0 2px}
+#dividends .received-div-card .next-div-amount{margin:0;font-size:22px;justify-self:auto;align-self:auto}
 }

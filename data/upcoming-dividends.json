@@ -42,6 +42,7 @@
       "date_status": "declared",
       "amount_status": "declared",
       "eligible": true,
+      "received": true,
       "first_buy": "2026-11-09",
       "source": "Enbridge Nov 4, 2026 press release and company IR common-share dividend table: C$0.97 payable Dec 1, 2026 to record Nov 13, 2026"
     },
@@ -55,6 +56,7 @@
       "date_status": "declared",
       "amount_status": "declared",
       "eligible": true,
+      "received": true,
       "first_buy": "2026-11-09",
       "source": "Visa IR common-stock dividend table and Oct 27, 2026 earnings release: US$0.78 Class A payable Dec 1, 2026 to record Nov 10, 2026. Bought Nov 9, the trading day before ex."
     },
@@ -121,7 +123,8 @@
       "amount_status": "declared",
       "eligible": true,
       "first_buy": "2026-11-11",
-      "source": "Pizza Pizza Royalty Corp. Nov 17, 2026 announcement and dividends page: C$0.0675 payable Dec 15, 2026 to record Nov 30, 2026. First bought Nov 11, before ex."
+      "eligible_shares": 7.8204,
+      "source": "Pizza Pizza Royalty Corp. Nov 17, 2026 announcement and dividends page: C$0.0675 payable Dec 15, 2026 to record Nov 30, 2026. First bought Nov 11, before ex. Dec 1, 2026 top-up of 11.1035 sh is after the Nov 30 ex-date, so only the 7.8204 sh held at record date are eligible."
     },
     {
       "symbol": "O",
