@@ -2067,6 +2067,7 @@ function paintPnl(data, mode='daily', labelOverride=null, lastCloseLine='', last
       const bits=[];
       if(data&&data.basis&&String(data.basis).toUpperCase().includes('ACTUAL'))bits.push('actual');
       if(data&&data.basis&&String(data.basis).toUpperCase().includes('PLANNED'))bits.push('model');
+      if(data&&data.dividend_income_cad!=null&&Number(data.dividend_income_cad)>0)bits.push('incl. dividends');
       if(data&&data.price_as_of)bits.push(String(data.price_as_of));
       else if(data&&data.updated_et)bits.push('updated '+data.updated_et);
       metaText=bits.join(' · ');
@@ -2439,7 +2440,7 @@ window.addEventListener('load',()=>setTimeout(()=>{try{
 }catch(e){}},400));
 
 
-const DIVIDENDS_LEDGER_URL='/data/dividends-received.json?v=cc173';
+const DIVIDENDS_LEDGER_URL='/data/dividends-received.json?v=cc174';
 const PRIVATE_TICKERS=new Set(['CTGO','VGFCQ']);
 let dividendLedger={entries:[],loaded:false,failed:false};
 let stockPerformanceSymbol='';
@@ -2673,7 +2674,7 @@ document.addEventListener('keydown',e=>{
 });
 
 
-const UPCOMING_DIVIDENDS_URL='/data/upcoming-dividends.json?v=cc173';
+const UPCOMING_DIVIDENDS_URL='/data/upcoming-dividends.json?v=cc174';
 let upcomingDividends={entries:[],loaded:false};
 
 function parseISODate(s){
