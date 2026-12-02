@@ -3829,7 +3829,9 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   place();(mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));
   /* cc197: center the "← Audio →" header on the gap between the two buttons */
   const lbl=dock.querySelector('.audio-label'),cb=dock.querySelector('.audio-btn');
-  const centerLbl=()=>{if(lbl&&cb&&cb.offsetWidth){lbl.style.left=(cb.offsetLeft+cb.offsetWidth+(parseFloat(getComputedStyle(dock).columnGap)||6)/2)+'px'}};
+  const db=dock.querySelectorAll('.audio-btn')[1];
+  /* cc202: center "Audio" exactly between the two down arrows (the arrows sit over each button's center) */
+  const centerLbl=()=>{if(lbl&&cb&&db&&cb.offsetWidth&&db.offsetWidth){lbl.style.left=((cb.offsetLeft+cb.offsetWidth/2+db.offsetLeft+db.offsetWidth/2)/2)+'px'}};
   centerLbl();if(window.ResizeObserver&&cb)new ResizeObserver(centerLbl).observe(cb);window.addEventListener('resize',centerLbl);mq.addEventListener&&mq.addEventListener('change',()=>setTimeout(centerLbl,0));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(centerLbl);
   const SRC={calmness:'/assets/audio/calmness.mp3?v=cc190',dark:'/assets/audio/dark-ambient.mp3?v=cc190'};
   const NAME={calmness:'Calmness',dark:'Dark Ambient'};

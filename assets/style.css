@@ -2822,3 +2822,7 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #dividends .dividends-heading-cards > .next-div-card:not(.received-div-card),
 #dividends .dividends-heading-cards > #next-dividend-card{top:-48px}
 }
+
+/* cc202: fallback centers (JS refines) */
+.audio-label{left:99px}
+@media(max-width:1023.98px){.audio-label{left:86px}}
