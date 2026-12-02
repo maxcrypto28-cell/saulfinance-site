@@ -3825,6 +3825,10 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   const slot=document.getElementById('audio-slot'),home=dock.nextElementSibling,mq=window.matchMedia('(max-width:1023.98px)');
   const place=()=>{if(!slot||!home)return;if(mq.matches){if(dock.parentNode!==slot)slot.appendChild(dock)}else if(dock.parentNode===slot){home.parentNode.insertBefore(dock,home)}};
   place();(mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));
+  /* cc197: center the "← Audio →" header on the gap between the two buttons */
+  const lbl=dock.querySelector('.audio-label'),cb=dock.querySelector('.audio-btn');
+  const centerLbl=()=>{if(lbl&&cb&&cb.offsetWidth){lbl.style.left=(cb.offsetLeft+cb.offsetWidth+(parseFloat(getComputedStyle(dock).columnGap)||6)/2)+'px'}};
+  centerLbl();if(window.ResizeObserver&&cb)new ResizeObserver(centerLbl).observe(cb);window.addEventListener('resize',centerLbl);mq.addEventListener&&mq.addEventListener('change',()=>setTimeout(centerLbl,0));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(centerLbl);
   const SRC={calmness:'/assets/audio/calmness.mp3?v=cc190',dark:'/assets/audio/dark-ambient.mp3?v=cc190'};
   const NAME={calmness:'Calmness',dark:'Dark Ambient'};
   const VOL=0.35,audio={};let active='calmness',started=false,saved=null;
