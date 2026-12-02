@@ -2610,7 +2610,7 @@ function paintDividendsReceived(){
   const host=$('dividends-received-card');
   if(!host)return;
   if(!dividendLedger.loaded){
-    host.innerHTML=`<p class="next-div-kicker">Dividends received</p><p class="next-div-pending">Looking up credited payments…</p>`;
+    host.innerHTML=`<div class="received-primary"><p class="next-div-kicker">Dividends received</p><p class="next-div-pending">Looking up credited payments…</p></div>`;
     return;
   }
   const entries=(dividendLedger.entries||[]).filter(e=>e&&!PRIVATE_TICKERS.has(displayTicker(e.ticker||e.symbol)));
@@ -2620,7 +2620,7 @@ function paintDividendsReceived(){
     return displayTicker(a.ticker||a.symbol).localeCompare(displayTicker(b.ticker||b.symbol));
   });
   if(!entries.length){
-    host.innerHTML=`<p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${typeof money==='function'?esc(money(0,'CAD')):'C$0.00'}</p><p class="next-div-note">No dividends received yet.</p>`;
+    host.innerHTML=`<div class="received-primary"><p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${typeof money==='function'?esc(money(0,'CAD')):'C$0.00'}</p></div><div class="received-secondary"><p class="next-div-note">No dividends received yet.</p></div>`;
     return;
   }
   const cads=entries.map(e=>dividendEntryCad(e));
@@ -2645,7 +2645,7 @@ function paintDividendsReceived(){
   }).join('');
   const fxNote=entries.some(isUsdDividendEntry)?(fx!=null?`USD converted at feed FX ${fx.toFixed(4)} CAD per USD.`:'USD CAD total pending live feed FX.'):'Credited amounts.';
   const face=(typeof pnlFace==='function')?`<span class="received-div-face" aria-hidden="true">${pnlFace(total==null||total>=0)}</span>`:'';
-  host.innerHTML=`<p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${face}${total==null?'—':esc(fmt(total))}</p><ul class="received-div-lines">${lines}</ul><p class="next-div-note">${esc(fxNote)}</p>`;
+  host.innerHTML=`<div class="received-primary"><p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${face}${total==null?'—':esc(fmt(total))}</p></div><div class="received-secondary"><ul class="received-div-lines">${lines}</ul><p class="next-div-note">${esc(fxNote)}</p></div>`;
 }
 
 async function loadDividendLedger(){
