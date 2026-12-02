@@ -2726,3 +2726,8 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 #native-holdings .div-landing-earned .cc-landing-more,
 #div-landing-earned a.cc-landing-more{font-size:17.5px}
 }
+
+/* cc188 */
+a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:default}
+#the-machine{scroll-margin-top:12px}
+@media (max-width:1023px){a.holdings-jump{text-decoration:underline;text-underline-offset:3px;pointer-events:auto;cursor:pointer}}
