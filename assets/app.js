@@ -377,8 +377,8 @@ async function renderDesktop(s){
  const deskLabels=pie.labels.map(label=>donutLabelLink(sorted,label,`<polyline class="donut-leader" points="${label.points.map(point=>point.map(n=>n.toFixed(3)).join(',')).join(' ')}"/><text class="donut-ticker" x="${label.x}" y="${label.y}" text-anchor="${label.side==='right'?'start':'end'}" dominant-baseline="middle">${esc(label.ticker)}</text>`)).join('');
  const mobLabels=mobilePie.labels.map(label=>donutLabelLink(sorted,label,`<polyline class="donut-leader" points="${label.points.map(point=>point.map(n=>n.toFixed(3)).join(',')).join(' ')}"/><text class="donut-ticker-mobile" x="${label.x}" y="${label.y}" text-anchor="${label.side==='right'?'start':'end'}" dominant-baseline="middle" font-size="28">${esc(label.ticker)}</text>`)).join('');
   const n=sorted.length;
- $('native-holdings').innerHTML=`<section class="native-panel allocation-overview" data-scroll-region tabindex="0" aria-label="Allocation overview"><div class="daily-pnl-strip" id="daily-pnl-strip" aria-live="polite"><span class="daily-pnl-label">Daily PNL</span><span class="daily-pnl-face" aria-hidden="true"></span><span class="daily-pnl-value">—</span><span class="daily-pnl-since" hidden></span><span class="daily-pnl-meta"></span></div><div class="daily-pnl-hot" id="daily-pnl-hot" hidden></div><div class="index-strip" id="index-strip" hidden></div><svg class="native-donut" viewBox="0 0 ${pie.width} ${pie.height}" data-full="0 0 ${pie.width} ${pie.height}" data-mobile="${mobilePie.viewBox}" role="img" aria-label="Capital-weighted allocation across ${n} holdings, with outside ticker labels and leader lines">${arcs}<g class="donut-labels" aria-hidden="true">${deskLabels}</g><g class="donut-labels-mobile" aria-hidden="true">${mobLabels}</g><text class="donut-center-value" x="${pie.cx}" y="${pie.cy-5}" text-anchor="middle" fill="#e1f3e6" font-size="34" font-weight="600">${donutTotalText}</text><text class="donut-center-label" x="${pie.cx}" y="${pie.cy+30}" text-anchor="middle" fill="#8cbca0" font-size="20">CAD HOLDINGS</text><text class="donut-center-asof" x="${pie.cx}" y="${pie.cy+48}" text-anchor="middle" fill="#8cbca0" font-size="11">${esc(donutAsOf)}</text></svg><div class="cc-landing-tracker cc-landing-tracker-mob" id="cc-landing-tracker-mob" hidden></div><ul class="donut-legend" aria-label="Allocation legend">${sorted.map((h,i)=>`<li><i style="background:${palette[i%palette.length]}"></i><b>${esc(h.symbol.replace(/\.TO$/,'').replace('CRT-UN','CRT.UN'))}</b><span data-weight-symbol="${esc(displayTicker(h.symbol))}">${(h.weight_cad*100).toFixed(1)}%</span></li>`).join('')}</ul><p class="native-summary"><strong>${n} holdings</strong> · Actual TFSA positions</p><p>Native C$ / US$ allocations.<br>CAD weights use FX <span id="fx-rate-value">${(Number(s.valuation.fx_cad_per_usd)>0?Number(s.valuation.fx_cad_per_usd):FX_FALLBACK).toFixed(4)}</span>.</p></section><section class="native-panel holdings-table-panel"><div class="native-table-heading"><h3>The Machine</h3><span class="machine-since">Since November 9, 2026</span><span class="machine-count">${n} holdings · CAD weights</span></div><div class="native-scroll" data-scroll-region tabindex="0" aria-label="Scroll all ${n} holdings in the machine"><table class="allocation-table"><thead><tr><th scope="col">Ticker</th><th scope="col" class="all-time-col"><span class="all-time-head all-time-head-desk" title="All-time P&amp;L versus book cost"><span class="all-time-line">All-time</span><span class="all-time-line">P&amp;L</span></span><span class="all-time-head all-time-head-mob"><span class="all-time-line">all-time</span><span class="all-time-line">P&amp;L</span></span></th><th scope="col" class="day-pct-col"><span class="day-pct-head day-pct-head-desk" title="Daily P&amp;L (%)"><span class="day-pct-line">Daily</span><span class="day-pct-line">P&amp;L</span></span><span class="day-pct-head day-pct-head-mob"><span class="day-pct-line">daily</span><span class="day-pct-line">percent</span></span></th><th scope="col">Business</th><th scope="col">Shares</th><th scope="col">Native capital</th><th scope="col">Weight</th><th scope="col" title="Annual dividend rate ÷ Nov 9, 2026 price.">Div yield</th></tr></thead><tbody>${sorted.map((h,i)=>`<tr><th scope="row" data-hot-symbol="${esc(displayTicker(h.symbol))}"><span class="ticker-dot" style="background:${palette[i%palette.length]}"></span><span class="ticker-main"><span class="ticker-sym">${saNameLink(h,displayTicker(h.symbol),"sa-link")}</span><span class="ticker-px" data-ticker-px-symbol="${esc(displayTicker(h.symbol))}"></span></span></th><td class="all-time-pnl" data-all-time-symbol="${esc(displayTicker(h.symbol))}" data-label="All-time P&amp;L"></td><td class="day-pct" data-day-pct-symbol="${esc(displayTicker(h.symbol))}" data-label="Daily percent" role="button" tabindex="0"></td><td class="business-name">${saNameLink(h,h.name,"sa-link")}</td><td class="shares-cell" data-label="Shares">${formatShares(h.shares??h.starting_shares_theoretical)}</td><td data-label="Native capital">${money(h.planned_capital_native,h.currency)}</td><td class="weight-cell" data-label="Weight" data-weight-symbol="${esc(displayTicker(h.symbol))}">${(h.weight_cad*100).toFixed(2)}%</td><td class="div-yield" data-label="Div yield">${formatDivYield(h)}</td></tr>`).join('')}</tbody></table></div><p class="fine div-yield-note">Shares = actual Wealthsimple TFSA quantity. Div yield = annual dividend rate ÷ Nov 9, 2026 price.</p><div class="portfolio-additions" id="portfolio-additions" hidden></div></section>`;
- fitDonut(); loadDailyPnl(); try{paintLandingCcTracker();}catch(e){} try{loadPortfolioAdditions();}catch(e){}
+ $('native-holdings').innerHTML=`<section class="native-panel allocation-overview" data-scroll-region tabindex="0" aria-label="Allocation overview"><div class="daily-pnl-strip" id="daily-pnl-strip" aria-live="polite"><span class="daily-pnl-label">Daily PNL</span><span class="daily-pnl-face" aria-hidden="true"></span><span class="daily-pnl-value">—</span><span class="daily-pnl-since" hidden></span><span class="daily-pnl-meta"></span></div><div class="daily-pnl-hot" id="daily-pnl-hot" hidden></div><div class="index-strip" id="index-strip" hidden></div><svg class="native-donut" viewBox="0 0 ${pie.width} ${pie.height}" data-full="0 0 ${pie.width} ${pie.height}" data-mobile="${mobilePie.viewBox}" role="img" aria-label="Capital-weighted allocation across ${n} holdings, with outside ticker labels and leader lines">${arcs}<g class="donut-labels" aria-hidden="true">${deskLabels}</g><g class="donut-labels-mobile" aria-hidden="true">${mobLabels}</g><text class="donut-center-value" x="${pie.cx}" y="${pie.cy-5}" text-anchor="middle" fill="#e1f3e6" font-size="34" font-weight="600">${donutTotalText}</text><text class="donut-center-label" x="${pie.cx}" y="${pie.cy+30}" text-anchor="middle" fill="#8cbca0" font-size="20">CAD HOLDINGS</text><text class="donut-center-asof" x="${pie.cx}" y="${pie.cy+48}" text-anchor="middle" fill="#8cbca0" font-size="11">${esc(donutAsOf)}</text></svg><div class="div-landing-earned" id="div-landing-earned" hidden></div><div class="cc-landing-tracker cc-landing-tracker-mob" id="cc-landing-tracker-mob" hidden></div><ul class="donut-legend" aria-label="Allocation legend">${sorted.map((h,i)=>`<li><i style="background:${palette[i%palette.length]}"></i><b>${esc(h.symbol.replace(/\.TO$/,'').replace('CRT-UN','CRT.UN'))}</b><span data-weight-symbol="${esc(displayTicker(h.symbol))}">${(h.weight_cad*100).toFixed(1)}%</span></li>`).join('')}</ul><p class="native-summary"><strong>${n} holdings</strong> · Actual TFSA positions</p><p>Native C$ / US$ allocations.<br>CAD weights use FX <span id="fx-rate-value">${(Number(s.valuation.fx_cad_per_usd)>0?Number(s.valuation.fx_cad_per_usd):FX_FALLBACK).toFixed(4)}</span>.</p></section><section class="native-panel holdings-table-panel"><div class="native-table-heading"><h3>The Machine</h3><span class="machine-since">Since November 9, 2026</span><span class="machine-count">${n} holdings · CAD weights</span></div><div class="native-scroll" data-scroll-region tabindex="0" aria-label="Scroll all ${n} holdings in the machine"><table class="allocation-table"><thead><tr><th scope="col">Ticker</th><th scope="col" class="all-time-col"><span class="all-time-head all-time-head-desk" title="All-time P&amp;L versus book cost"><span class="all-time-line">All-time</span><span class="all-time-line">P&amp;L</span></span><span class="all-time-head all-time-head-mob"><span class="all-time-line">all-time</span><span class="all-time-line">P&amp;L</span></span></th><th scope="col" class="day-pct-col"><span class="day-pct-head day-pct-head-desk" title="Daily P&amp;L (%)"><span class="day-pct-line">Daily</span><span class="day-pct-line">P&amp;L</span></span><span class="day-pct-head day-pct-head-mob"><span class="day-pct-line">daily</span><span class="day-pct-line">percent</span></span></th><th scope="col">Business</th><th scope="col">Shares</th><th scope="col">Native capital</th><th scope="col">Weight</th><th scope="col" title="Annual dividend rate ÷ Nov 9, 2026 price.">Div yield</th></tr></thead><tbody>${sorted.map((h,i)=>`<tr><th scope="row" data-hot-symbol="${esc(displayTicker(h.symbol))}"><span class="ticker-dot" style="background:${palette[i%palette.length]}"></span><span class="ticker-main"><span class="ticker-sym">${saNameLink(h,displayTicker(h.symbol),"sa-link")}</span><span class="ticker-px" data-ticker-px-symbol="${esc(displayTicker(h.symbol))}"></span></span></th><td class="all-time-pnl" data-all-time-symbol="${esc(displayTicker(h.symbol))}" data-label="All-time P&amp;L"></td><td class="day-pct" data-day-pct-symbol="${esc(displayTicker(h.symbol))}" data-label="Daily percent" role="button" tabindex="0"></td><td class="business-name">${saNameLink(h,h.name,"sa-link")}</td><td class="shares-cell" data-label="Shares">${formatShares(h.shares??h.starting_shares_theoretical)}</td><td data-label="Native capital">${money(h.planned_capital_native,h.currency)}</td><td class="weight-cell" data-label="Weight" data-weight-symbol="${esc(displayTicker(h.symbol))}">${(h.weight_cad*100).toFixed(2)}%</td><td class="div-yield" data-label="Div yield">${formatDivYield(h)}</td></tr>`).join('')}</tbody></table></div><p class="fine div-yield-note">Shares = actual Wealthsimple TFSA quantity. Div yield = annual dividend rate ÷ Nov 9, 2026 price.</p><div class="portfolio-additions" id="portfolio-additions" hidden></div></section>`;
+ fitDonut(); loadDailyPnl(); try{paintLandingCcTracker();}catch(e){} try{paintLandingDivEarned();}catch(e){} try{loadPortfolioAdditions();}catch(e){}
  // Keep every visible holdings-count label in sync with the published model.
  const hc=(s.holdings||[]).length || (s.valuation&&s.valuation.holding_count) || 0;
  document.querySelectorAll('[data-holdings-count]').forEach(el=>{el.textContent=String(hc)});
@@ -946,29 +946,26 @@ function fitMobileChipLearn(learn,count,body){
   if(!learn||!count||!body)return;
   clearLandingCcLearnFit(learn);
   const text=learn.querySelector('.cc-learn-text')||learn;
+  const mark=learn.querySelector('.cc-yt-mark');
   const gap=parseFloat(getComputedStyle(body).columnGap);
   const avail=body.getBoundingClientRect().right-count.getBoundingClientRect().right-(Number.isFinite(gap)?gap:8);
   if(!(avail>0))return;
+  const learnGap=parseFloat(getComputedStyle(learn).columnGap||getComputedStyle(learn).gap);
+  const markW=(mark?mark.getBoundingClientRect().width:0)+(mark?(Number.isFinite(learnGap)?learnGap:3):0);
   let fitted=false;
   for(const s of [9,8,7.5,7,6.5,6]){
     learn.style.fontSize=s+'px';
-    if(text.getBoundingClientRect().width<=avail+0.5){fitted=true;break;}
+    if(text.getBoundingClientRect().width+markW<=avail+0.5){fitted=true;break;}
   }
   if(!fitted){
     const need=text.getBoundingClientRect().width||1;
-    const scale=Math.max(0.5,avail/need);
+    const scale=Math.max(0.5,(avail-markW)/need);
     text.style.display='inline-block';
     text.style.transformOrigin='left center';
     text.style.transform='scale('+scale+')';
-    // Shrink the layout box to the visual (scaled) text width so the
-    // absolutely positioned YouTube mark stays centered under the glyphs
-    // and the first row does not overflow. Do not scale the <a> itself,
-    // or the mark would shrink with it.
+    // Shrink only the text box so the inline YouTube mark can sit beside the label.
     const visual=need*scale;
     text.style.marginRight=(visual-need)+'px';
-    learn.style.width=visual.toFixed(2)+'px';
-  }else{
-    learn.style.width=text.getBoundingClientRect().width.toFixed(2)+'px';
   }
 }
 function nasdaqIndexLastEl(){
@@ -1083,6 +1080,40 @@ function paintLandingCcTracker(data){
     placeLandingCcLearn();
   }catch(e){
     try{document.querySelectorAll('.cc-landing-tracker').forEach(el=>{if(el)el.hidden=true;});}catch(e2){}
+  }
+}
+let _divLandingNavBound=false;
+function bindLandingDivNav(){
+  if(_divLandingNavBound)return;
+  _divLandingNavBound=true;
+  document.addEventListener('click',e=>{
+    try{
+      const a=e.target&&e.target.closest&&e.target.closest('#div-landing-earned a.cc-landing-more');
+      if(!a)return;
+      e.preventDefault();
+      const btn=document.querySelector('.topnav [aria-controls="dividends"]');
+      if(btn)btn.click();
+      else location.hash='#dividends';
+    }catch(err){}
+  });
+}
+function paintLandingDivEarned(){
+  try{
+    bindLandingDivNav();
+    const el=$('div-landing-earned');
+    if(!el)return;
+    if(!dividendLedger||!dividendLedger.loaded){el.hidden=true;el.innerHTML='';return;}
+    const entries=(dividendLedger.entries||[]).filter(e=>e&&!PRIVATE_TICKERS.has(displayTicker(e.ticker||e.symbol)));
+    if(dividendLedger.failed&&!entries.length){el.hidden=true;el.innerHTML='';return;}
+    const cads=entries.map(e=>dividendEntryCad(e));
+    const totalOk=cads.length>0&&cads.every(n=>n!=null&&Number.isFinite(n));
+    const total=totalOk?Math.round(cads.reduce((s,n)=>s+n,0)*100)/100:(entries.length?null:0);
+    const amt=total==null?'—':moneySigned(total,'CAD');
+    const up=total==null||total>=0;
+    el.innerHTML=`<span class="cc-landing-kicker">Dividends Earned</span><span class="div-landing-figure">${typeof pnlFace==='function'?pnlFace(up):''}<strong class="cc-landing-income">${esc(amt)}</strong></span><a class="cc-landing-more" href="#dividends">see dividends →</a>`;
+    el.hidden=false;
+  }catch(e){
+    try{const el=$('div-landing-earned');if(el)el.hidden=true;}catch(e2){}
   }
 }
 // cc115: distance from the live underlying price up to the call strike (% of price); colour = how close to action
@@ -2515,6 +2546,7 @@ function dividendWasReceived(e){
   });
 }
 function paintDividendsReceived(){
+  try{paintLandingDivEarned();}catch(e){}
   const host=$('dividends-received-card');
   if(!host)return;
   if(!dividendLedger.loaded){

@@ -2458,3 +2458,70 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 #dividends .received-div-card .next-div-kicker{margin:0 0 2px}
 #dividends .received-div-card .next-div-amount{margin:0;font-size:22px;justify-self:auto;align-self:auto}
 }
+
+
+/* cc176: mobile-only Dividends Earned strip, directly above the landing covered-calls box.
+   Hidden on desktop. Reuses the landing kicker, green income, and "see … →" classes. */
+.div-landing-earned{display:none}
+@media(max-width:1023px){
+.div-landing-earned:not([hidden]){
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:1px;
+  margin:10px 0 6px;
+  padding:0;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  text-align:left;
+}
+.div-landing-earned .cc-landing-kicker{margin:0}
+.div-landing-earned .div-landing-figure{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:var(--green);
+  line-height:1.1;
+}
+.div-landing-earned .div-landing-figure .pnl-face{flex:0 0 auto}
+.div-landing-earned .cc-landing-income{font-size:20px}
+.div-landing-earned .cc-landing-more{margin-top:2px;font-size:14px}
+}
+@media(min-width:1024px){
+.div-landing-earned{display:none!important}
+}
+
+/* cc176: mobile landing — YouTube play mark sits inline next to the learn label,
+   not absolutely positioned over the ticker row. Desktop unchanged. */
+@media(max-width:1023px){
+#holdings-page .cc-landing-tracker .cc-landing-learn,
+#native-holdings .cc-landing-tracker .cc-landing-learn,
+.cc-landing-tracker-mob .cc-landing-learn{
+  position:static;
+  overflow:visible;
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  gap:3px;
+  width:auto;
+  max-width:100%;
+}
+#holdings-page .cc-landing-tracker .cc-landing-learn .cc-yt-mark,
+#native-holdings .cc-landing-tracker .cc-landing-learn .cc-yt-mark,
+.cc-landing-tracker-mob .cc-landing-learn .cc-yt-mark{
+  position:static;
+  top:auto;
+  left:auto;
+  right:auto;
+  bottom:auto;
+  transform:none;
+  margin:0;
+  width:14px;
+  height:10px;
+  flex:0 0 auto;
+  display:block;
+  pointer-events:none;
+}
+}
