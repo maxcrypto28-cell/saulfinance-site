@@ -2833,3 +2833,13 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 .audio-mute-all:hover{color:#6bff99}
 .audio-mute-all.is-muted{opacity:.55}
 @media(max-width:1023.98px){.audio-mute-all{left:86px;top:-37px;width:18px;height:15px}}
+
+/* cc208: master mute button tripled (desktop 14x12 -> 42x36, mobile 18x15 -> 54x45), still centered directly above the "Audio" label */
+.audio-mute-all{width:42px;height:36px;top:-66px;z-index:6}
+.audio-mute-all::after{left:-4px;right:-4px;top:-2px;bottom:-2px}
+@media(max-width:1023.98px){.audio-mute-all{width:54px;height:45px;top:-67px}}
+
+/* cc208: micro treat button for narrow desktops (no cat icons), sits left of the clock */
+@media(min-width:1024px){.site-header .sff-feed-btn.is-micro{padding:2px 4px;font-size:8px;letter-spacing:0}.site-header .sff-feed-btn.is-micro .cat-emo{display:none}}
+/* cc208: the mute button lives in the header (above the treat buttons); JS centres it over the "Audio" label */
+.site-header>.audio-mute-all{z-index:9;transform:none}

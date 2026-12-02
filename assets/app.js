@@ -3282,18 +3282,26 @@ loadUpcomingDividends();
   // cc206: desktop — the right treat button sits on the same line as the left one, mirrored about the centre heading (same gap), left of the live TFSA block; the TFSA block shifts right only as far as needed. Falls back to the under-clock spot when it cannot fit.
   function placeRight(hr){
     const aside=header.querySelector('.header-holdings-aside');if(aside)aside.style.transform='';
-    btn.classList.remove('is-compact');
+    btn.classList.remove('is-compact','is-micro');
     if(!desk.matches||!aside)return;
     const rng=e=>{if(!e||e.hidden)return null;const q=document.createRange();q.selectNodeContents(e);const a=q.getBoundingClientRect();return a.width?a:null;};
     const head=rng(header.querySelector('.header-holdings-heading')),copyEl=aside.querySelector('.page-one-heading-copy'),copy=rng(copyEl),cr=rng(header.querySelector('.market-clock-open'));
     const tb=btnTab.getBoundingClientRect();
+    const ck_row=()=>{return rng(document.getElementById('open-countdown'))};
     if(!head||!copy||!cr||!tb.width)return;
     const eT=EXi(btnTab),G=head.left-(tb.right+eT);if(!(G>8))return;
     const wFor=compact=>{btn.classList.toggle('is-compact',compact);return btn.offsetWidth+2*EXi(btn);};
     const gapFor=W=>Math.min(G,(cr.left-12-head.right-W-copy.width)/2);
     let W=wFor(false),g=gapFor(W);
     if(g<24){W=wFor(true);g=gapFor(W);}
-    if(g<12){btn.classList.remove('is-compact');return;} // not enough room: keep the original spot
+    if(g<12){btn.classList.remove('is-compact');
+      /* cc208: narrower windows — micro-size button (no cat icons) in the gap left of the clock, on the clock's row */
+      btn.classList.add('is-micro');const bw=btn.offsetWidth,bh=btn.offsetHeight,cl=ck_row();
+      let space=cr.left-copy.right-14-bw,sh=0;
+      if(space<0){sh=Math.min(-space,Math.max(0,copy.left-head.right-10));space+=sh;if(sh)aside.style.transform='translateX('+(-Math.round(sh))+'px)';}
+      if(cl&&space>=0){btn.style.left=Math.round(copy.right-sh+7+space/2-hr.left)+'px';btn.style.top=Math.round((cl.top+cl.bottom)/2-bh/2-hr.top)+'px';return;}
+      btn.classList.remove('is-micro');return;} // not enough room: keep the original spot
+    btn.classList.remove('is-micro');
     const e=EXi(btn),left=head.right+g,top=tb.top-hr.top-(btn.offsetHeight-btnTab.offsetHeight)/2;
     btn.style.left=Math.round(left+e-hr.left)+'px';btn.style.top=Math.round(top)+'px';
     const shift=Math.max(0,Math.round(left+W+g-copy.left));
@@ -3882,9 +3890,11 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   /* cc207: master mute — icon-only button centered above the "Audio" label; silences both tracks whatever their state. Per-track buttons are unchanged. */
   const mAll=document.createElement('button');mAll.type='button';mAll.id='audio-mute-all';mAll.className='audio-mute-all';mAll.setAttribute('aria-label','Mute all audio');mAll.title='Mute all';
   mAll.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="#ff4d5a" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
-  dock.appendChild(mAll);
-  const placeMute=()=>{if(lbl&&lbl.style.left)mAll.style.left=lbl.style.left};
-  placeMute();new MutationObserver(placeMute).observe(lbl,{attributes:true,attributeFilter:['style']});
+  const hdr=dock.closest('.site-header')||document.querySelector('.site-header');
+  (hdr||dock).appendChild(mAll);
+  /* cc208: parented to the header so it can sit above the left treat button; centred on the label, bottom edge at the label's top */
+  const placeMute=()=>{if(!hdr||!lbl)return;const sp=lbl.querySelector('span')||lbl,L=sp.getBoundingClientRect(),H=hdr.getBoundingClientRect();if(!L.width)return;const w=mAll.offsetWidth,h=mAll.offsetHeight;const x=Math.round(L.left+L.width/2-H.left-w/2),y=Math.round(L.top-H.top-h+2);if(mAll._x!==x||mAll._y!==y){mAll._x=x;mAll._y=y;mAll.style.left=x+'px';mAll.style.top=y+'px'}};
+  placeMute();setInterval(placeMute,400);window.addEventListener('resize',placeMute);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeMute);
   mAll.addEventListener('click',e=>{e.stopPropagation();active='off';Object.keys(audio).forEach(k=>{const a=audio[k];fade(a,0,350,()=>a.pause())});remember();paint();cleanup();});
   paint();
   evs.forEach(n=>document.addEventListener(n,gesture,true));
