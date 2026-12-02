@@ -3828,7 +3828,8 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   const NAME={calmness:'Calmness',dark:'Dark Ambient'};
   const VOL=0.35,audio={};let active='calmness',started=false,saved=null;
   try{saved=localStorage.getItem('sff-audio')}catch(e){}
-  if(saved==='dark'||saved==='calmness'||saved==='off')active=saved;
+  /* cc192: never autoplay on load or refresh; both buttons start muted and music starts only when a button is tapped */
+  active='off';
   const get=k=>{if(!audio[k]){const a=new Audio();a.loop=true;a.preload='none';a.volume=0;a.src=SRC[k];audio[k]=a}return audio[k]};
   const fade=(a,to,ms,done)=>{clearInterval(a._f);const from=a.volume,t0=performance.now();a._f=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms);a.volume=from+(to-from)*p;if(p>=1){clearInterval(a._f);done&&done()}},40)};
   const remember=()=>{try{localStorage.setItem('sff-audio',active)}catch(e){}};
@@ -3844,5 +3845,4 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
     else{active=k;play(k)}
     remember();paint();cleanup();});
   paint();
-  if(active!=='off'){play(active).then(ok=>{if(!ok)evs.forEach(n=>document.addEventListener(n,gesture,true))})}
 })();
