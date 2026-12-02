@@ -2717,7 +2717,7 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
    the same row as the SFF vs Indices pill. Mobile unchanged. */
 @media(min-width:1024px){
 #holdings-page .div-landing-earned:not([hidden]),
-#native-holdings .div-landing-earned:not([hidden]){margin:-36px 0 2px;gap:6px 9px}
+#native-holdings .div-landing-earned:not([hidden]){margin:0 0 -3px;position:relative;top:-36px;gap:6px 9px}
 #holdings-page .div-landing-earned .cc-landing-kicker,
 #native-holdings .div-landing-earned .cc-landing-kicker{font-size:12.5px}
 #holdings-page .div-landing-earned .cc-landing-income,
