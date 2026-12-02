@@ -2050,11 +2050,14 @@ function paintIndexes(data){
   try{placeLandingCcLearn();}catch(e){}
 }
 
+const BRAND_EMOJI={MCD:'🍟'};
 function paintHotOtd(data=lastPnlData, marketOpen=lastPnlOpen){
   lastPnlData=data;
   lastPnlOpen=marketOpen;
   const winners=bestPerformers(data);
   const winnerSet=new Set(winners.map(w=>w.symbol));
+  const brandFor=sym=>BRAND_EMOJI[sym]||'';
+  const brandAll=[...new Set(winners.map(w=>brandFor(w.symbol)).filter(Boolean))].join('');
   document.querySelectorAll('.hot-otd').forEach(el=>el.remove());
   if(winners.length){
     document.querySelectorAll('[data-hot-symbol]').forEach(el=>{
@@ -2066,8 +2069,8 @@ function paintHotOtd(data=lastPnlData, marketOpen=lastPnlOpen){
       badge.className='hot-otd';
       badge.title='Best performer OTD';
       badge.setAttribute('aria-label','Best performer OTD');
-      if(chip) badge.textContent='🔥🍟';
-      else badge.innerHTML='🔥🍟 <span class="hot-otd-label">Best performer OTD</span>';
+      if(chip) badge.textContent='🔥'+brandFor(sym);
+      else badge.innerHTML='🔥'+brandFor(sym)+' <span class="hot-otd-label">Best performer OTD</span>';
       el.appendChild(badge);
     });
   }
@@ -2078,7 +2081,7 @@ function paintHotOtd(data=lastPnlData, marketOpen=lastPnlOpen){
       const name=withName?(desktop?holdingFullName(w.symbol):holdingShortName(w.symbol)):'';
       return name? (w.symbol+' '+name+' '+formatHotPct(w.pct)) : (w.symbol+' '+formatHotPct(w.pct));
     });
-    return '🔥🍟 '+items.join(' · ')+' · Best performer OTD 🍟🔥';
+    return '🔥'+brandAll+' '+items.join(' · ')+' · Best performer OTD '+brandAll+'🔥';
   };
   // cc128: same line as HTML, ticker + company name linked to the same stockanalysis URL used by the pie / Machine ticker links
   const buildHtml=withName=>{
@@ -2087,7 +2090,7 @@ function paintHotOtd(data=lastPnlData, marketOpen=lastPnlOpen){
       const h=holdingLookup(w.symbol),url=h?stockAnalysisUrl(h):'',lbl=esc(name?(w.symbol+' '+name):w.symbol);
       return (url?`<a class="hot-link" href="${esc(url)}" target="_blank" rel="noopener">${lbl}</a>`:lbl)+' '+esc(formatHotPct(w.pct));
     });
-    return '<span class="hot-line">🔥🍟 '+items.join(' · ')+' · Best performer OTD 🍟🔥</span>';
+    return '<span class="hot-line">🔥'+brandAll+' '+items.join(' · ')+' · Best performer OTD '+brandAll+'🔥</span>';
   };
   const nodes=[...document.querySelectorAll('.daily-pnl-hot')];
   nodes.forEach(el=>{
