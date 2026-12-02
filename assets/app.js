@@ -3868,9 +3868,9 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   const get=k=>{if(!audio[k]){const a=new Audio();a.loop=true;a.preload='none';a.volume=0;a.src=SRC[k];audio[k]=a}return audio[k]};
   const fade=(a,to,ms,done)=>{clearInterval(a._f);const from=a.volume,t0=performance.now();a._f=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms);a.volume=from+(to-from)*p;if(p>=1){clearInterval(a._f);done&&done()}},40)};
   const remember=()=>{try{localStorage.setItem('sff-audio',active)}catch(e){}};
-  const paint=()=>{dock.querySelectorAll('.audio-btn').forEach(b=>{const k=b.dataset.track,on=active===k; /* cc203: Calmness shows as ON from load; if the browser blocks sound it starts on the first tap/key */b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',NAME[k]+(on?', music on. Click to mute':', muted. Click to play'))})};
+  const paint=()=>{dock.querySelectorAll('.audio-btn').forEach(b=>{const k=b.dataset.track,on=active===k; /* cc203: Calmness shows as ON from load; if the browser blocks sound it starts on the first tap/key */b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',NAME[k]+(on?', music on. Click to mute':', muted. Click to play'))});const m=document.getElementById('audio-mute-all');if(m){const all=active==='off';m.classList.toggle('is-muted',all);m.setAttribute('aria-pressed',all?'true':'false')}};
   const stopOthers=k=>Object.keys(audio).forEach(o=>{if(o!==k&&!audio[o].paused)fade(audio[o],0,350,()=>audio[o].pause())});
-  const play=k=>{const a=get(k);stopOthers(k);const p=a.play();if(p&&p.then)return p.then(()=>{started=true;fade(a,VOL,700);paint();return true}).catch(()=>false);started=true;fade(a,VOL,700);return Promise.resolve(true)};
+  const play=k=>{const a=get(k);stopOthers(k);const p=a.play();if(p&&p.then)return p.then(()=>{if(active!==k){a.pause();a.volume=0;return false}started=true;fade(a,VOL,700);paint();return true}).catch(()=>false);started=true;fade(a,VOL,700);return Promise.resolve(true)};
   const gesture=e=>{if(dock.contains(e.target))return;if(active==='off'||started)return cleanup();play(active).then(ok=>{if(ok)cleanup()})};
   const evs=['pointerdown','keydown','touchend'];
   const cleanup=()=>evs.forEach(n=>document.removeEventListener(n,gesture,true));
@@ -3879,6 +3879,13 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
     if(active===k&&!a.paused){active='off';fade(a,0,350,()=>a.pause())}
     else{active=k;play(k)}
     remember();paint();cleanup();});
+  /* cc207: master mute — icon-only button centered above the "Audio" label; silences both tracks whatever their state. Per-track buttons are unchanged. */
+  const mAll=document.createElement('button');mAll.type='button';mAll.id='audio-mute-all';mAll.className='audio-mute-all';mAll.setAttribute('aria-label','Mute all audio');mAll.title='Mute all';
+  mAll.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="#ff4d5a" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+  dock.appendChild(mAll);
+  const placeMute=()=>{if(lbl&&lbl.style.left)mAll.style.left=lbl.style.left};
+  placeMute();new MutationObserver(placeMute).observe(lbl,{attributes:true,attributeFilter:['style']});
+  mAll.addEventListener('click',e=>{e.stopPropagation();active='off';Object.keys(audio).forEach(k=>{const a=audio[k];fade(a,0,350,()=>a.pause())});remember();paint();cleanup();});
   paint();
   evs.forEach(n=>document.addEventListener(n,gesture,true));
   play(active).then(ok=>{if(ok)cleanup();paint()});
