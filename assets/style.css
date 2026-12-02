@@ -2811,3 +2811,14 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 /* cc198: ticker links on the Dividends page (no layout change: inline, inherits color/size) */
 .tk-link{color:inherit;font:inherit;text-decoration:underline;text-decoration-color:rgba(56,255,119,.55);text-underline-offset:2px;cursor:pointer}
 .tk-link:hover,.tk-link:focus-visible{color:#38ff77;text-decoration-color:currentColor}
+
+/* cc201: desktop Dividends order. Top: received total + lines, JNJ next-payment card (raised another 24px), monthly box pulled up under it.
+   Low-value copy (the "Indicated calendar..." line) moves to the very bottom, smallest and dimmest. Mobile unchanged. */
+#dividends .lede-bottom{display:none}
+@media(min-width:1024px){
+#dividends .dividends-heading > .lede{display:none}
+#dividends .lede-bottom{display:block;margin:4px 0 0;text-align:center;font-size:11px;line-height:1.3;color:var(--dim);opacity:.75}
+#dividends .dividends-heading{margin-bottom:-42px}
+#dividends .dividends-heading-cards > .next-div-card:not(.received-div-card),
+#dividends .dividends-heading-cards > #next-dividend-card{top:-48px}
+}
