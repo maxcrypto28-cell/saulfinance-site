@@ -3272,7 +3272,7 @@ loadUpcomingDividends();
       btnTab.classList.remove('is-compact');
       // cc111: on the "SAUL FINANCE FUND" title line (same vertical centre), left edge at the Holdings tab or just right of the title
       const t=box(header.querySelector('.brand-title-block h1')),blk=[header.querySelector('.header-holdings-kicker'),header.querySelector('.header-holdings-title'),header.querySelector('.header-holdings-launch'),pl].map(box);
-      const onTitle=()=>{if(!t)return false;btnTab.style.left=Math.round(Math.max(r.left+EX(btnTab),t.right+10+EX(btnTab))-hr.left)+'px';btnTab.style.top=Math.round((t.top+t.bottom)/2-btnTab.offsetHeight/2-hr.top)+'px';return !blk.some(a=>over(a,8));};
+      const onTitle=()=>{if(!t)return false;{const ic=btnTab.querySelector('.cat-emo'),iw=ic&&ic.offsetWidth?ic.offsetWidth:0;btnTab.style.left=Math.round(Math.max(r.left-12+4+iw/2,t.right+10+EX(btnTab))-hr.left)+'px';} /* cc209: left cat emoji centred over the left 90-degree road corner (x1 = first tab left - 12) */btnTab.style.top=Math.round((t.top+t.bottom)/2-btnTab.offsetHeight/2-hr.top)+'px';return !blk.some(a=>over(a,8));};
       if(!onTitle()){btnTab.classList.add('is-compact');
         if(!onTitle()){btnTab.classList.remove('is-compact'); // too narrow (≈1024-1180px): keep the cc110 spot above the Holdings tab
           const put=()=>{btnTab.style.left=Math.round(r.left+EX(btnTab)-hr.left)+'px';btnTab.style.top=Math.round(r.top-hr.top-8.6-btnTab.offsetHeight-6)+'px';};
@@ -3289,6 +3289,19 @@ loadUpcomingDividends();
     const tb=btnTab.getBoundingClientRect();
     const ck_row=()=>{return rng(document.getElementById('open-countdown'))};
     if(!head||!copy||!cr||!tb.width)return;
+    /* cc209: right edge of the right treat button sits directly above the right 90-degree road corner (x2 = last tab right + 12, see layoutHeaderRoad); the TFSA block moves out of its way */
+    {const nb=[...header.querySelectorAll('.topnav button')];if(nb.length){const lastR=nb[nb.length-1].getBoundingClientRect().right+12;
+      for(const mode of ['','is-compact','is-micro']){btn.classList.remove('is-compact','is-micro');if(mode)btn.classList.add(mode);
+        const W=btn.offsetWidth,e=EXi(btn),left=lastR-W,visL=left-e,visR=lastR+e;
+        if(visR+8>cr.left)continue; // would run into the clock
+        let sh=0;
+        if(copy.right+10>visL&&copy.left-10<visR){
+          const sr=visR+10-copy.left,sl=copy.right+10-visL,okR=copy.right+sr+10<=cr.left,okL=copy.left-sl>=head.right+10;
+          if(okR&&(!okL||sr<=sl))sh=sr;else if(okL)sh=-sl;else continue;}
+        btn.style.left=Math.round(left-hr.left)+'px';btn.style.top=Math.round(tb.top-hr.top-(btn.offsetHeight-btnTab.offsetHeight)/2)+'px';
+        if(sh)aside.style.transform='translateX('+Math.round(sh)+'px)';
+        return;}
+      btn.classList.remove('is-compact','is-micro');}}
     const eT=EXi(btnTab),G=head.left-(tb.right+eT);if(!(G>8))return;
     const wFor=compact=>{btn.classList.toggle('is-compact',compact);return btn.offsetWidth+2*EXi(btn);};
     const gapFor=W=>Math.min(G,(cr.left-12-head.right-W-copy.width)/2);
