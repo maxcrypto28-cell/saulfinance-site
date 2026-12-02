@@ -3836,13 +3836,14 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   const VOL=0.35,audio={};let active='calmness',started=false,saved=null;
   try{saved=localStorage.getItem('sff-audio')}catch(e){}
   /* cc192: never autoplay on load or refresh; both buttons start muted and music starts only when a button is tapped */
-  active='off';
+  /* cc200: Calmness autoplays on load (if the browser blocks sound it starts on the first tap/key anywhere on the page); Dark Ambient stays muted until tapped */
+  active='calmness';
   const get=k=>{if(!audio[k]){const a=new Audio();a.loop=true;a.preload='none';a.volume=0;a.src=SRC[k];audio[k]=a}return audio[k]};
   const fade=(a,to,ms,done)=>{clearInterval(a._f);const from=a.volume,t0=performance.now();a._f=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms);a.volume=from+(to-from)*p;if(p>=1){clearInterval(a._f);done&&done()}},40)};
   const remember=()=>{try{localStorage.setItem('sff-audio',active)}catch(e){}};
-  const paint=()=>{dock.querySelectorAll('.audio-btn').forEach(b=>{const k=b.dataset.track,on=active===k;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',NAME[k]+(on?', music on. Click to mute':', muted. Click to play'))})};
+  const paint=()=>{dock.querySelectorAll('.audio-btn').forEach(b=>{const k=b.dataset.track,on=active===k&&!!audio[k]&&!audio[k].paused;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',NAME[k]+(on?', music on. Click to mute':', muted. Click to play'))})};
   const stopOthers=k=>Object.keys(audio).forEach(o=>{if(o!==k&&!audio[o].paused)fade(audio[o],0,350,()=>audio[o].pause())});
-  const play=k=>{const a=get(k);stopOthers(k);const p=a.play();if(p&&p.then)return p.then(()=>{started=true;fade(a,VOL,700);return true}).catch(()=>false);started=true;fade(a,VOL,700);return Promise.resolve(true)};
+  const play=k=>{const a=get(k);stopOthers(k);const p=a.play();if(p&&p.then)return p.then(()=>{started=true;fade(a,VOL,700);paint();return true}).catch(()=>false);started=true;fade(a,VOL,700);return Promise.resolve(true)};
   const gesture=e=>{if(dock.contains(e.target))return;if(active==='off'||started)return cleanup();play(active).then(ok=>{if(ok)cleanup()})};
   const evs=['pointerdown','keydown','touchend'];
   const cleanup=()=>evs.forEach(n=>document.removeEventListener(n,gesture,true));
@@ -3852,4 +3853,6 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
     else{active=k;play(k)}
     remember();paint();cleanup();});
   paint();
+  evs.forEach(n=>document.addEventListener(n,gesture,true));
+  play(active).then(ok=>{if(ok)cleanup();paint()});
 })();
