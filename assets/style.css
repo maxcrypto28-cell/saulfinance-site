@@ -2745,3 +2745,7 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 .audio-btn.is-on .wave{display:inline}
 .audio-btn.is-on .mx{display:none}
 @media(max-width:1023.98px){.audio-dock{top:auto;bottom:-2px;left:0;gap:4px}.audio-btn{padding:2px 5px;font-size:8px;letter-spacing:.02em}.audio-btn .audio-ico{width:10px;height:10px}}
+
+/* cc190: mobile audio dock sits in the gap between the page-1 title and the holdings line, taking no space */
+.audio-slot{display:none}
+@media(max-width:1023.98px){.audio-slot{display:block;grid-column:1;grid-row:3;align-self:start;position:relative;height:0;margin:0;padding:0;z-index:7}.audio-slot .audio-dock{position:absolute;left:0;top:-18px;bottom:auto}}

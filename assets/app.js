@@ -3818,7 +3818,11 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
 /* cc189: ambient music. Calmness autoplays (on first interaction if the browser blocks sound), Dark Ambient starts muted; binary switch, remembers the choice. */
 (function(){
   const dock=document.getElementById('audio-dock');if(!dock)return;
-  const SRC={calmness:'/assets/audio/calmness.mp3?v=cc189',dark:'/assets/audio/dark-ambient.mp3?v=cc189'};
+  /* cc190: on mobile the dock lives in a zero-height slot between the page-1 title and the holdings line */
+  const slot=document.getElementById('audio-slot'),home=dock.nextElementSibling,mq=window.matchMedia('(max-width:1023.98px)');
+  const place=()=>{if(!slot||!home)return;if(mq.matches){if(dock.parentNode!==slot)slot.appendChild(dock)}else if(dock.parentNode===slot){home.parentNode.insertBefore(dock,home)}};
+  place();(mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));
+  const SRC={calmness:'/assets/audio/calmness.mp3?v=cc190',dark:'/assets/audio/dark-ambient.mp3?v=cc190'};
   const NAME={calmness:'Calmness',dark:'Dark Ambient'};
   const VOL=0.35,audio={};let active='calmness',started=false,saved=null;
   try{saved=localStorage.getItem('sff-audio')}catch(e){}
