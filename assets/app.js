@@ -3,6 +3,9 @@ const $=id=>document.getElementById(id);
 const MOBILE=window.matchMedia?window.matchMedia('(max-width: 1023px)'):{matches:false,addEventListener(){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const displayTicker=s=>String(s??'').replace(/\.TO$/i,'').replace('CRT-UN','CRT.UN');
+/* cc198: Dividends page tickers link to their Yahoo Finance quote page (CAD names use the .TO listing) */
+function tkCcy(t,ccy){if(ccy)return String(ccy).toUpperCase();try{const h=(typeof LAST_STATE!=='undefined'&&LAST_STATE&&LAST_STATE.holdings||[]).find(x=>displayTicker(x.symbol)===t);if(h&&h.currency)return String(h.currency).toUpperCase();}catch(e){}return 'CAD';}
+function tkLink(sym,ccy){const t=displayTicker(sym);const y=tkCcy(t,ccy)==='USD'?t:t.replace('.','-')+'.TO';return `<a class="tk-link" href="https://finance.yahoo.com/quote/${encodeURIComponent(y)}" target="_blank" rel="noopener noreferrer">${String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</a>`;}
 const HOLDING_SHORT_NAMES={
   BNS:'Scotiabank',
   CM:'CIBC',
@@ -402,7 +405,7 @@ async function renderDesktop(s){
    let cad=(rate*shares)/pays.length;
    if(h.currency==='USD') cad*=fx;
    const ticker=String(h.symbol||'').replace(/\.TO$/,'').replace('CRT-UN','CRT.UN');
-   if(cad>0) parts.push({ticker,cad});
+   if(cad>0) parts.push({ticker,cad,ccy:h.currency});
   }
   parts.sort((a,b)=>b.cad-a.cad);
   const grossM=parts.reduce((a,p)=>a+p.cad,0);
@@ -443,7 +446,7 @@ async function renderDesktop(s){
     bars+=`<g class="month-bar${peak?' peak':''}">${segs}</g>`;
     labels+=`<span class="bar-val${peak?' peak':''}" style="left:${centerPct.toFixed(3)}%;top:${topPct.toFixed(3)}%">${moneyShort(m.net)}</span><span class="bar-month" style="left:${centerPct.toFixed(3)}%;top:${monthTopPct.toFixed(3)}%">${esc(m.name)}</span>`;
    });
-   const payersStrip=monthStacks.map(m=>`<div class="pay-when-row"><span class="pay-when-m">${m.name}</span><span class="pay-when-tickers">${m.parts.map(p=>esc(p.ticker)).join(' · ')}</span></div>`).join('');
+   const payersStrip=monthStacks.map(m=>`<div class="pay-when-row"><span class="pay-when-m">${m.name}</span><span class="pay-when-tickers">${m.parts.map(p=>tkLink(p.ticker,p.ccy)).join(' · ')}</span></div>`).join('');
    monthlyHost.innerHTML=`<div class="income-totals"><div><span>Annual gross</span><strong>${money(gross)}</strong></div><div><span>Net reinvestable</span><strong>${money(net)}</strong></div></div><div class="income-chart-wrap"><svg class="income-barchart" viewBox="0 0 ${chartW} ${chartH}" preserveAspectRatio="none" role="img" aria-label="Monthly net dividend calendar from current holdings">${bars}</svg><div class="income-chart-labels" aria-hidden="true">${labels}</div></div><div class="pay-when" aria-label="Who pays when"><div class="pay-when-head">Who pays when</div><div class="pay-when-grid">${payersStrip}</div></div><p class="native-note income-footnote">Bars = indicated monthly CAD (stacked by payer) · labels show net reinvestable · not receipts</p>`;
   }
  }
@@ -2642,7 +2645,7 @@ function paintDividendsReceived(){
     }else{
       amt=esc(fmt(cads[i]));
     }
-    return `<li><span class="received-div-date">${date}</span><span class="received-div-sym">${sym}</span><span class="received-div-amt">${amt}</span></li>`;
+    return `<li><span class="received-div-date">${date}</span><span class="received-div-sym">${tkLink(e.ticker||e.symbol,e.currency)}</span><span class="received-div-amt">${amt}</span></li>`;
   }).join('');
   const fxNote=entries.some(isUsdDividendEntry)?(fx!=null?`USD converted at feed FX ${fx.toFixed(4)} CAD per USD.`:'USD CAD total pending live feed FX.'):'Credited amounts.';
   const face=(typeof pnlFace==='function')?`<span class="received-div-face" aria-hidden="true">${pnlFace(total==null||total>=0)}</span>`:'';
@@ -2893,7 +2896,7 @@ function paintNextDividend(){
     const exTxt=entries[0]._ex?formatDivDate(entries[0]._ex):'';
     exLine=exTxt?`<span class="next-div-ex">Ex-div ${esc(exTxt)}${dateNote}</span>`:'';
   }else{
-    exLine=`<span class="next-div-ex">${entries.map(e=>`${esc(displayTicker(e.symbol))} ex ${e._ex?esc(formatDivDate(e._ex)):'—'}`).join(' · ')}</span>`;
+    exLine=`<span class="next-div-ex">${entries.map(e=>`${tkLink(e.symbol,e.currency)} ex ${e._ex?esc(formatDivDate(e._ex)):'—'}`).join(' · ')}</span>`;
   }
   let note;
   if(entries.length===1){
@@ -2903,13 +2906,12 @@ function paintNextDividend(){
     note=`${esc(source)}${esc(amtSource)}`;
   }else{
     const bits=amounts.map(x=>{
-      const sym=displayTicker(x.e.symbol);
       const tag=x.est?' est.':'';
-      return `${sym} ${fmtAmt(x.amt)}${tag}`;
+      return `${tkLink(x.e.symbol,x.e.currency)} ${esc(fmtAmt(x.amt))}${tag}`;
     });
-    note=`Same day · ${esc(bits.join(' · '))} · ineligible payments omitted.`;
+    note=`Same day · ${bits.join(' · ')} · ineligible payments omitted.`;
   }
-  host.innerHTML=`<p class="next-div-kicker">Next payment</p><p class="next-div-ticker">${esc(syms.join(' · '))}</p><p class="next-div-dates">Pays ${esc(payTxt)}${dateNote}${exLine? ' · '+exLine:''}</p><p class="next-div-amount">${esc(fmtAmt(total))} ${amtNote}</p><p class="next-div-note">${note}</p>`;
+  host.innerHTML=`<p class="next-div-kicker">Next payment</p><p class="next-div-ticker">${entries.map(e=>tkLink(e.symbol,e.currency)).join(' · ')}</p><p class="next-div-dates">Pays ${esc(payTxt)}${dateNote}${exLine? ' · '+exLine:''}</p><p class="next-div-amount">${esc(fmtAmt(total))} ${amtNote}</p><p class="next-div-note">${note}</p>`;
 }
 async function loadUpcomingDividends(){
   try{
