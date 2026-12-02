@@ -3277,7 +3277,29 @@ loadUpcomingDividends();
         if(!onTitle()){btnTab.classList.remove('is-compact'); // too narrow (≈1024-1180px): keep the cc110 spot above the Holdings tab
           const put=()=>{btnTab.style.left=Math.round(r.left+EX(btnTab)-hr.left)+'px';btnTab.style.top=Math.round(r.top-hr.top-8.6-btnTab.offsetHeight-6)+'px';};
           put();if(over(box(pl),6)){btnTab.classList.add('is-compact');put();const o=over(box(pl),6);if(o){const cr=header.querySelector('.brand-jaguar-img')?.getBoundingClientRect(),minL=cr&&cr.width?cr.right+4+EX(btnTab):0;btnTab.style.left=Math.round(Math.max(minL,r.left+EX(btnTab)-o)-hr.left)+'px';const P=box(pl);if(P&&over(P,4)){const nav=header.querySelector('.topnav').getBoundingClientRect(),i=btnTab.querySelector('.cat-emo').getBoundingClientRect(),b0=btnTab.getBoundingClientRect(),dy=Math.min(P.bottom+1-i.top,nav.top-2-b0.bottom);if(dy>0)btnTab.style.top=Math.round(b0.top+dy-hr.top)+'px';}}}}}} // cc137: never push the left Truffles onto the car // never cover the launch P&L line
+    placeRight(hr);
   }
+  // cc206: desktop — the right treat button sits on the same line as the left one, mirrored about the centre heading (same gap), left of the live TFSA block; the TFSA block shifts right only as far as needed. Falls back to the under-clock spot when it cannot fit.
+  function placeRight(hr){
+    const aside=header.querySelector('.header-holdings-aside');if(aside)aside.style.transform='';
+    btn.classList.remove('is-compact');
+    if(!desk.matches||!aside)return;
+    const rng=e=>{if(!e||e.hidden)return null;const q=document.createRange();q.selectNodeContents(e);const a=q.getBoundingClientRect();return a.width?a:null;};
+    const head=rng(header.querySelector('.header-holdings-heading')),copyEl=aside.querySelector('.page-one-heading-copy'),copy=rng(copyEl),cr=rng(header.querySelector('.market-clock-open'));
+    const tb=btnTab.getBoundingClientRect();
+    if(!head||!copy||!cr||!tb.width)return;
+    const eT=EXi(btnTab),G=head.left-(tb.right+eT);if(!(G>8))return;
+    const wFor=compact=>{btn.classList.toggle('is-compact',compact);return btn.offsetWidth+2*EXi(btn);};
+    const gapFor=W=>Math.min(G,(cr.left-12-head.right-W-copy.width)/2);
+    let W=wFor(false),g=gapFor(W);
+    if(g<24){W=wFor(true);g=gapFor(W);}
+    if(g<12){btn.classList.remove('is-compact');return;} // not enough room: keep the original spot
+    const e=EXi(btn),left=head.right+g,top=tb.top-hr.top-(btn.offsetHeight-btnTab.offsetHeight)/2;
+    btn.style.left=Math.round(left+e-hr.left)+'px';btn.style.top=Math.round(top)+'px';
+    const shift=Math.max(0,Math.round(left+W+g-copy.left));
+    if(shift)aside.style.transform='translateX('+shift+'px)';
+  }
+  function EXi(b){const i=desk.matches&&b.querySelector('.cat-emo');return i&&i.offsetWidth?i.offsetWidth+4:0;}
   {const pl=document.getElementById('header-launch-pnl');if(pl&&window.MutationObserver)new MutationObserver(()=>requestAnimationFrame(()=>placeBtn(header.getBoundingClientRect()))).observe(pl,{attributes:true,childList:true,characterData:true,subtree:true});} // cc110: re-place when the launch P&L line fills in
   const EXT=Math.max(ORG,1-ORG);const lo=()=>g.cw*EXT, hi=()=>g.w-g.cw*EXT; // keeps whole cat on the line either facing
   const roadAt=c=>(g.hx1>=0&&c>=g.hx1&&c<=g.hx2)?g.hump:g.floor;
