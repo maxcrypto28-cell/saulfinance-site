@@ -1097,6 +1097,48 @@ function bindLandingDivNav(){
     }catch(err){}
   });
 }
+function cssEase(t){
+  // CSS ease: cubic-bezier(0.25, 0.1, 0.25, 1)
+  const cx=3*0.25, bx=3*(0.25-0.25)-cx, ax=1-cx-bx;
+  const cy=3*0.1, by=3*(1-0.1)-cy, ay=1-cy-by;
+  let s=t;
+  for(let i=0;i<8;i++){
+    const x=((ax*s+bx)*s+cx)*s-t;
+    const d=(3*ax*s+2*bx)*s+cx;
+    if(Math.abs(d)<1e-6)break;
+    s-=x/d;
+  }
+  s=Math.max(0,Math.min(1,s));
+  return ((ay*s+by)*s+cy)*s;
+}
+let _divEarnedCountDone=false;
+let _divEarnedRaf=0;
+function startDivEarnedCountUp(el,income,total){
+  if(_divEarnedRaf){cancelAnimationFrame(_divEarnedRaf);_divEarnedRaf=0;}
+  const reduce=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||total==null||!(total>0)||_divEarnedCountDone){
+    income.textContent=total==null?'—':moneySigned(total,'CAD');
+    if(total!=null)_divEarnedCountDone=true;
+    return;
+  }
+  el.dataset.divEarnedTarget=String(total);
+  income.textContent=moneySigned(0,'CAD');
+  const t0=performance.now();
+  const dur=1200;
+  const tick=(now)=>{
+    const target=Number(el.dataset.divEarnedTarget);
+    const p=Math.min(1,(now-t0)/dur);
+    if(p<1&&Number.isFinite(target)){
+      income.textContent=moneySigned(Math.round(target*cssEase(p)*100)/100,'CAD');
+      _divEarnedRaf=requestAnimationFrame(tick);
+      return;
+    }
+    _divEarnedRaf=0;
+    income.textContent=moneySigned(Number.isFinite(target)?target:total,'CAD');
+    _divEarnedCountDone=true;
+  };
+  _divEarnedRaf=requestAnimationFrame(tick);
+}
 function paintLandingDivEarned(){
   try{
     bindLandingDivNav();
@@ -1110,8 +1152,26 @@ function paintLandingDivEarned(){
     const total=totalOk?Math.round(cads.reduce((s,n)=>s+n,0)*100)/100:(entries.length?null:0);
     const amt=total==null?'—':moneySigned(total,'CAD');
     const up=total==null||total>=0;
-    el.innerHTML=`<span class="cc-landing-kicker">Dividends Earned</span><span class="div-landing-figure">${typeof pnlFace==='function'?pnlFace(up):''}<strong class="cc-landing-income">${esc(amt)}</strong></span><a class="cc-landing-more" href="#dividends">see dividends →</a>`;
+    const reduce=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let income=el.querySelector('.cc-landing-income');
+    if(!income){
+      const startAmt=(!_divEarnedCountDone&&total!=null&&total>0&&!reduce)?moneySigned(0,'CAD'):amt;
+      el.innerHTML=`<span class="cc-landing-kicker">Dividends Earned</span><span class="div-landing-figure">${typeof pnlFace==='function'?pnlFace(up):''}<strong class="cc-landing-income">${esc(startAmt)}</strong></span><a class="cc-landing-more" href="#dividends">see dividends →</a>`;
+      income=el.querySelector('.cc-landing-income');
+      el.hidden=false;
+      if(income) startDivEarnedCountUp(el,income,total);
+      return;
+    }
     el.hidden=false;
+    if(_divEarnedRaf){
+      el.dataset.divEarnedTarget=total==null?'':String(total);
+      return;
+    }
+    if(!_divEarnedCountDone&&total!=null&&total>0){
+      startDivEarnedCountUp(el,income,total);
+      return;
+    }
+    income.textContent=amt;
   }catch(e){
     try{const el=$('div-landing-earned');if(el)el.hidden=true;}catch(e2){}
   }
@@ -2584,7 +2644,8 @@ function paintDividendsReceived(){
     return `<li><span class="received-div-date">${date}</span><span class="received-div-sym">${sym}</span><span class="received-div-amt">${amt}</span></li>`;
   }).join('');
   const fxNote=entries.some(isUsdDividendEntry)?(fx!=null?`USD converted at feed FX ${fx.toFixed(4)} CAD per USD.`:'USD CAD total pending live feed FX.'):'Credited amounts.';
-  host.innerHTML=`<p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${total==null?'—':esc(fmt(total))}</p><ul class="received-div-lines">${lines}</ul><p class="next-div-note">${esc(fxNote)}</p>`;
+  const face=(typeof pnlFace==='function')?`<span class="received-div-face" aria-hidden="true">${pnlFace(total==null||total>=0)}</span>`:'';
+  host.innerHTML=`<p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${face}${total==null?'—':esc(fmt(total))}</p><ul class="received-div-lines">${lines}</ul><p class="next-div-note">${esc(fxNote)}</p>`;
 }
 
 async function loadDividendLedger(){

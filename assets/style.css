@@ -2489,9 +2489,6 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 .div-landing-earned .cc-landing-income{font-size:20px}
 .div-landing-earned .cc-landing-more{margin-top:2px;font-size:14px}
 }
-@media(min-width:1024px){
-.div-landing-earned{display:none!important}
-}
 
 /* cc176: mobile landing — YouTube play mark sits inline next to the learn label,
    not absolutely positioned over the ticker row. Desktop unchanged. */
@@ -2523,5 +2520,138 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
   flex:0 0 auto;
   display:block;
   pointer-events:none;
+}
+}
+
+/* cc177: desktop Dividends page — received + next-payment cards sit in the
+   middle band beside the heading and above the monthly chart. Nothing stays
+   stranded in a right-hand column. Heading/intro stay in the left column and
+   are not covered. Mobile layout is unchanged. */
+@media(min-width:1024px){
+#dividends .dividends-heading{
+  display:grid;
+  grid-template-columns:minmax(220px,0.42fr) minmax(0,1fr);
+  grid-template-areas:
+    "eyebrow cards"
+    "title   cards"
+    "lede    cards";
+  column-gap:28px;
+  align-items:start;
+}
+#dividends .dividends-heading > .eyebrow{grid-area:eyebrow}
+#dividends .dividends-heading > h2{grid-area:title}
+#dividends .dividends-heading > .lede{grid-area:lede}
+#dividends .dividends-heading > .dividends-heading-cards{
+  grid-area:cards;
+  justify-self:center;
+  align-self:center;
+  width:max-content;
+  max-width:100%;
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:stretch;
+  gap:12px;
+  margin:0;
+}
+#dividends .dividends-heading-cards .received-div-card,
+#dividends .dividends-heading-cards .next-div-card{
+  flex:0 1 auto;
+  min-width:min(280px,100%);
+  max-width:420px;
+}
+#dividends .received-div-card{
+  text-align:center;
+  padding:10px 20px;
+}
+#dividends .received-div-card .next-div-kicker{margin:0 0 4px}
+#dividends .received-div-card .next-div-amount{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:0;
+  font-size:clamp(28px,2.4vw,36px);
+  color:var(--green);
+}
+#dividends .received-div-card .received-div-face{
+  display:inline-flex;
+  align-items:center;
+  color:var(--green);
+  font-size:.9em;
+  line-height:0;
+}
+#dividends .received-div-card .received-div-lines{
+  margin-left:auto;
+  margin-right:auto;
+  width:max-content;
+  max-width:100%;
+}
+#dividends .received-div-card .next-div-note{text-align:center}
+}
+@media(max-width:1023px){
+#dividends .received-div-card .received-div-face{display:none}
+}
+
+/* cc177: desktop landing — Dividends Earned strip directly above the Covered
+   Calls bar in the pie column. Table top stays aligned with the CC bar so
+   the pie and machine table are not pushed awkwardly. Mobile strip is
+   unchanged from cc176. */
+@media(min-width:1024px){
+#holdings-page .holdings-native{
+  grid-template-rows:auto auto minmax(0,1fr);
+}
+#holdings-page .div-landing-earned:not([hidden]),
+#native-holdings .div-landing-earned:not([hidden]){
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:flex-start;
+  gap:6px 12px;
+  grid-column:1;
+  grid-row:1;
+  margin:0 0 2px;
+  padding:0;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  text-align:left;
+  z-index:1;
+}
+#holdings-page .div-landing-earned .cc-landing-kicker,
+#native-holdings .div-landing-earned .cc-landing-kicker{margin:0}
+#holdings-page .div-landing-earned .div-landing-figure,
+#native-holdings .div-landing-earned .div-landing-figure{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:var(--green);
+  line-height:1.1;
+}
+#holdings-page .div-landing-earned .cc-landing-income,
+#native-holdings .div-landing-earned .cc-landing-income{
+  font-size:clamp(16px,1.5vw,20px);
+}
+#holdings-page .div-landing-earned .cc-landing-more,
+#native-holdings .div-landing-earned .cc-landing-more{
+  margin-top:0;
+  font-size:14px;
+}
+#holdings-page .cc-landing-tracker,
+#native-holdings .cc-landing-tracker{
+  grid-column:1;
+  grid-row:2;
+}
+#holdings-page .native-donut{
+  grid-column:1;
+  grid-row:3;
+}
+#holdings-page .holdings-table-panel{
+  grid-column:2;
+  grid-row:2 / -1;
+  min-width:0;
 }
 }
