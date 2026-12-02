@@ -3800,14 +3800,11 @@ async function loadPortfolioAdditions(){
       e.stopPropagation();
       setOpen(toggle.getAttribute('aria-expanded')!=='true');
     });
-    document.addEventListener('click',e=>{
-      if(panel.hidden)return;
-      if(panel.contains(e.target)||toggle.contains(e.target))return;
-      setOpen(false);
-    });
-    document.addEventListener('keydown',e=>{
-      if(e.key==='Escape')setOpen(false);
-    });
+    /* cc179: no outside-click, Escape or timer close; closes only on '?' re-click or when the page changes */
+    document.querySelectorAll('.topnav [data-page]').forEach(b=>b.addEventListener('click',()=>setOpen(false)));
+    window.addEventListener('hashchange',()=>setOpen(false));
+    const hp=document.querySelector('#holdings-page');
+    if(hp&&window.MutationObserver)new MutationObserver(()=>{if(!panel.hidden&&(hp.hidden||hp.getAttribute('aria-hidden')==='true'))setOpen(false)}).observe(hp,{attributes:true,attributeFilter:['hidden','aria-hidden']});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindTfsaInfo);
   else bindTfsaInfo();
