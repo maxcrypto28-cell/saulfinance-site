@@ -1156,7 +1156,7 @@ function paintLandingDivEarned(){
     let income=el.querySelector('.cc-landing-income');
     if(!income){
       const startAmt=(!_divEarnedCountDone&&total!=null&&total>0&&!reduce)?moneySigned(0,'CAD'):amt;
-      el.innerHTML=`<span class="cc-landing-kicker">Dividends Earned</span><span class="div-landing-figure">${typeof pnlFace==='function'?pnlFace(up):''}<strong class="cc-landing-income">${esc(startAmt)}</strong></span><a class="cc-landing-more" href="#dividends">see dividends →</a>`;
+      el.innerHTML=`<span class="cc-landing-kicker">Dividends Earned</span><span class="div-landing-figure">${typeof pnlFace==='function'?pnlFace(up):''}<strong class="cc-landing-income">${esc(startAmt)}</strong></span><a class="cc-landing-more" href="#dividends">See Dividends →</a>`;
       income=el.querySelector('.cc-landing-income');
       el.hidden=false;
       if(income) startDivEarnedCountUp(el,income,total);

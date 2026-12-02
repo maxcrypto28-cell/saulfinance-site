@@ -2655,3 +2655,17 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
   min-width:0;
 }
 }
+
+
+/* cc178: Dividends Earned strip link — title case comes from the markup;
+   use the same accent green as the +C$ figure, keep the underline. */
+#div-landing-earned a.cc-landing-more,
+#holdings-page .div-landing-earned .cc-landing-more,
+#native-holdings .div-landing-earned .cc-landing-more{
+  color:var(--green);
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+#div-landing-earned a.cc-landing-more:hover,
+#holdings-page .div-landing-earned .cc-landing-more:hover,
+#native-holdings .div-landing-earned .cc-landing-more:hover{color:var(--green)}
