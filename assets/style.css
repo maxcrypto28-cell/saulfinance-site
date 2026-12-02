@@ -2749,3 +2749,14 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 /* cc190: mobile audio dock sits in the gap between the page-1 title and the holdings line, taking no space */
 .audio-slot{display:none}
 @media(max-width:1023.98px){.audio-slot{display:block;grid-column:1;grid-row:3;align-self:start;position:relative;height:0;margin:0;padding:0;z-index:7}.audio-slot .audio-dock{position:absolute;left:0;top:-18px;bottom:auto}}
+
+/* cc191: desktop Dividends page — the most recent received payments (max 4, newest first)
+   sit directly under "Dividends received" + smiley + total, in the left column.
+   The next-payment card moves up beside them so the monthly box below stays put. */
+@media(min-width:1024px){
+#dividends .received-div-card .received-primary{grid-column:1;grid-row:3;align-self:end}
+#dividends .received-div-card .received-secondary{grid-column:1;grid-row:4 / span 2;justify-self:start;align-self:start;text-align:left}
+#dividends .received-div-card .received-secondary .received-div-lines{margin:0;width:max-content}
+#dividends .received-div-card .received-secondary .next-div-note{text-align:left;margin:4px 0 0}
+#dividends .dividends-heading-cards > #next-dividend-card{grid-column:2;grid-row:4 / span 2;align-self:start;margin-top:-7px}
+}

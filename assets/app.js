@@ -2628,7 +2628,9 @@ function paintDividendsReceived(){
   const total=totalOk?Math.round(cads.reduce((s,n)=>s+n,0)*100)/100:null;
   const fmt=n=>n==null?'—':(typeof money==='function'?money(n,'CAD'):'C$'+Number(n).toFixed(2));
   const fx=liveFeedFx();
-  const lines=entries.map((e,i)=>{
+  /* cc191: show only the 4 most recent credited payments, newest first (the running total still sums every payment) */
+  const recentIdx=entries.map((e,i)=>i).sort((x,y)=>{const dx=String(entries[x].paid_date||''),dy=String(entries[y].paid_date||'');if(dx!==dy)return dx<dy?1:-1;return displayTicker(entries[x].ticker||entries[x].symbol).localeCompare(displayTicker(entries[y].ticker||entries[y].symbol));}).slice(0,4);
+  const lines=recentIdx.map(i=>{const e=entries[i];
     const sym=esc(displayTicker(e.ticker||e.symbol));
     const date=e.paid_date?esc(formatDivDate(parseISODate(e.paid_date))):'—';
     let amt;
