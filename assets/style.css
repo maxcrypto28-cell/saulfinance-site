@@ -2770,3 +2770,12 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 .audio-btn::before{font-size:12px;top:-13px}
 @media(max-width:1023.98px){.audio-btn::before{font-size:9px;top:-10px}}
 @media(max-width:1023.98px){#holdings-page #holdings-count-line{padding-top:13px}}
+
+/* cc194: desktop Dividends — the received lines form one centered vertical stack under the total:
+   date | ticker | amount columns line up (Visa US$ directly under Enbridge C$), no FX text anywhere. */
+@media(min-width:1024px){
+#dividends .received-div-card .received-secondary{justify-self:start;text-align:center;width:max-content;min-width:0}
+#dividends .received-div-card .received-secondary .received-div-lines{display:grid;grid-template-columns:auto auto auto;column-gap:10px;row-gap:3px;margin:0 auto;width:max-content;justify-items:start}
+#dividends .received-div-card .received-secondary .received-div-lines li{display:contents}
+#dividends .received-div-card .received-secondary .received-div-amt{justify-self:end;text-align:right}
+}

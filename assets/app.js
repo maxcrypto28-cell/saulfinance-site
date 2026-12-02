@@ -2638,8 +2638,7 @@ function paintDividendsReceived(){
       const native=dividendEntryNative(e);
       const cad=cads[i];
       const usd=native!=null?(typeof money==='function'?money(native,'USD'):'US$'+Number(native).toFixed(2)):'US$—';
-      const cadBit=cad==null?'CAD at feed FX pending':fmt(cad)+' at feed FX';
-      amt=`${esc(usd)} <span class="received-div-fx">· ${esc(cadBit)}</span>`;
+      amt=esc(usd); /* cc194: shown as-is in US$, no conversion text */
     }else{
       amt=esc(fmt(cads[i]));
     }
@@ -2647,7 +2646,9 @@ function paintDividendsReceived(){
   }).join('');
   const fxNote=entries.some(isUsdDividendEntry)?(fx!=null?`USD converted at feed FX ${fx.toFixed(4)} CAD per USD.`:'USD CAD total pending live feed FX.'):'Credited amounts.';
   const face=(typeof pnlFace==='function')?`<span class="received-div-face" aria-hidden="true">${pnlFace(total==null||total>=0)}</span>`:'';
-  host.innerHTML=`<div class="received-primary"><p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${face}${total==null?'—':esc(fmt(total))}</p></div><div class="received-secondary"><ul class="received-div-lines">${lines}</ul><p class="next-div-note">${esc(fxNote)}</p></div>`;
+  host.innerHTML=`<div class="received-primary"><p class="next-div-kicker">Dividends received</p><p class="next-div-amount">${face}${total==null?'—':esc(fmt(total))}</p></div><div class="received-secondary"><ul class="received-div-lines">${lines}</ul></div>`;
+  /* cc194: desktop — make the lines block exactly as wide as the total so the stack is centered under it */
+  try{if(window.ResizeObserver){if(host._ro)host._ro.disconnect();const pr=host.querySelector('.received-primary'),sec=host.querySelector('.received-secondary');if(pr&&sec){host._ro=new ResizeObserver(()=>{const w=pr.offsetWidth;sec.style.width=w?w+'px':''});host._ro.observe(pr)}}}catch(e){}
 }
 
 async function loadDividendLedger(){
