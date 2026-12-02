@@ -2671,4 +2671,4 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 #native-holdings .div-landing-earned .cc-landing-more:hover{color:var(--green)}
 
 /* cc179: temporary 24h joke line under the Dec 1 PZA buy */
-.pa-joke-row td{padding:0 10px 8px;text-align:left}.pa-joke{font-size:11px;font-style:italic;font-weight:600;color:var(--green);letter-spacing:.02em}
+.pa-joke{display:block;margin-top:2px;font-size:10px;line-height:1.2;white-space:nowrap;font-style:italic;font-weight:600;color:var(--green);letter-spacing:.02em}
