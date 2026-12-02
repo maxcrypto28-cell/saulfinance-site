@@ -2712,3 +2712,17 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 @media(max-width:1023px){
 #dividends.slide .slide-heading .received-div-card .received-primary .next-div-amount{font-size:22px}
 }
+
+/* cc186: desktop landing — Dividends Earned strip text +25% and raised so it sits on
+   the same row as the SFF vs Indices pill. Mobile unchanged. */
+@media(min-width:1024px){
+#holdings-page .div-landing-earned:not([hidden]),
+#native-holdings .div-landing-earned:not([hidden]){margin:-36px 0 2px;gap:6px 9px}
+#holdings-page .div-landing-earned .cc-landing-kicker,
+#native-holdings .div-landing-earned .cc-landing-kicker{font-size:12.5px}
+#holdings-page .div-landing-earned .cc-landing-income,
+#native-holdings .div-landing-earned .cc-landing-income{font-size:clamp(20px,1.875vw,25px)}
+#holdings-page .div-landing-earned .cc-landing-more,
+#native-holdings .div-landing-earned .cc-landing-more,
+#div-landing-earned a.cc-landing-more{font-size:17.5px}
+}
