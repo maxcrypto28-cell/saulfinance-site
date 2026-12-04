@@ -3176,6 +3176,7 @@ loadUpcomingDividends();
     });
   }
   function layoutCc63(){
+    try{fitHeaderRow();}catch(e){}
     layoutHeaderRoad();
     placeHoldingsExtras();
     layoutHeaderLasers();
@@ -3225,6 +3226,7 @@ loadUpcomingDividends();
   const ROOF=[[.014,.297],[.049,.272],[.083,.272],[.118,.259],[.153,.177],[.188,.142],[.222,.108],[.257,.099],[.292,.078],[.326,.056],[.361,.039],[.396,.03],[.431,.03],[.465,.034],[.5,.052],[.535,.099],[.569,.134],[.604,.168],[.639,.224],[.674,.302],[.708,.31],[.743,.28],[.778,.289],[.812,.302],[.847,.319],[.882,.384],[.917,.397],[.951,.405],[.986,.47]]; // cc105: Jaguar top silhouette (fractions of the car image box), measured from jaguar-wheels.webp
   let g={w:390,floor:97,hx1:-1,hx2:-1,hump:0,h:76,k:0.5,cw:106,tx:-1,car:null};
   function geom(){
+    try{fitHeaderRow();}catch(e){}
     const hr=header.getBoundingClientRect();
     g.w=header.clientWidth;
     let h=80;
@@ -3269,15 +3271,24 @@ loadUpcomingDividends();
     if(tb){const r=tb.getBoundingClientRect(),pl=document.getElementById('header-launch-pnl');
       const box=e=>{if(!e||e.hidden)return null;const q=document.createRange();q.selectNodeContents(e);const a=q.getBoundingClientRect();return a.width?a:null;};
       const over=(a,pad)=>{if(!a)return 0;const b0=btnTab.getBoundingClientRect(),e=EX(btnTab),q={left:b0.left-e,right:b0.right+e,top:b0.top,bottom:b0.bottom};return q.right>a.left-pad&&q.left<a.right+pad&&q.bottom>a.top&&q.top<a.bottom?q.right-(a.left-pad):0;};
-      btnTab.classList.remove('is-compact');
+      btnTab.classList.remove('is-compact','is-micro');
+      btnTab.style.visibility='';
       // cc111: on the "SAUL FINANCE FUND" title line (same vertical centre), left edge at the Holdings tab or just right of the title
       const t=box(header.querySelector('.brand-title-block h1')),blk=[header.querySelector('.header-holdings-kicker'),header.querySelector('.header-holdings-title'),header.querySelector('.header-holdings-launch'),pl].map(box);
       const onTitle=()=>{if(!t)return false;{const ic=btnTab.querySelector('.cat-emo'),iw=ic&&ic.offsetWidth?ic.offsetWidth:0;btnTab.style.left=Math.round(Math.max(r.left-12+4+iw/2,t.right+10+EX(btnTab))-hr.left)+'px';} /* cc209: left cat emoji centred over the left 90-degree road corner (x1 = first tab left - 12) */btnTab.style.top=Math.round((t.top+t.bottom)/2-btnTab.offsetHeight/2-hr.top)+'px';return !blk.some(a=>over(a,8));};
       if(!onTitle()){btnTab.classList.add('is-compact');
         if(!onTitle()){btnTab.classList.remove('is-compact'); // too narrow (≈1024-1180px): keep the cc110 spot above the Holdings tab
           const put=()=>{btnTab.style.left=Math.round(r.left+EX(btnTab)-hr.left)+'px';btnTab.style.top=Math.round(r.top-hr.top-8.6-btnTab.offsetHeight-6)+'px';};
-          put();if(over(box(pl),6)){btnTab.classList.add('is-compact');put();const o=over(box(pl),6);if(o){const cr=header.querySelector('.brand-jaguar-img')?.getBoundingClientRect(),minL=cr&&cr.width?cr.right+4+EX(btnTab):0;btnTab.style.left=Math.round(Math.max(minL,r.left+EX(btnTab)-o)-hr.left)+'px';const P=box(pl);if(P&&over(P,4)){const nav=header.querySelector('.topnav').getBoundingClientRect(),i=btnTab.querySelector('.cat-emo').getBoundingClientRect(),b0=btnTab.getBoundingClientRect(),dy=Math.min(P.bottom+1-i.top,nav.top-2-b0.bottom);if(dy>0)btnTab.style.top=Math.round(b0.top+dy-hr.top)+'px';}}}}}} // cc137: never push the left Truffles onto the car // never cover the launch P&L line
+          const hitAny=pad=>Math.max(0,...blk.map(a=>over(a,pad)));put();if(hitAny(6)){btnTab.classList.add('is-compact');put();const o=hitAny(6);if(o){const cr=header.querySelector('.brand-jaguar-img')?.getBoundingClientRect(),minL=cr&&cr.width?cr.right+4+EX(btnTab):0;btnTab.style.left=Math.round(Math.max(minL,r.left+EX(btnTab)-o)-hr.left)+'px';const P=box(pl);if(P&&over(P,4)){const nav=header.querySelector('.topnav').getBoundingClientRect(),i=btnTab.querySelector('.cat-emo').getBoundingClientRect(),b0=btnTab.getBoundingClientRect(),dy=Math.min(P.bottom+1-i.top,nav.top-2-b0.bottom);if(dy>0)btnTab.style.top=Math.round(b0.top+dy-hr.top)+'px';}}}
+          /* cc217: still touching a heading line? slide down, never past the road hump over the tabs */
+          for(const a of blk){if(!a)continue;const b0=btnTab.getBoundingClientRect(),e=EX(btnTab);if(b0.right+e>a.left-4&&b0.left-e<a.right+4&&b0.bottom>a.top&&b0.top<a.bottom+1){const dy=a.bottom+2-b0.top;if(b0.bottom+dy<=r.top-8.6-1)btnTab.style.top=Math.round(b0.top+dy-hr.top)+'px';}}
+          {const hit=()=>{const b0=btnTab.getBoundingClientRect(),e=EX(btnTab);return blk.some(a=>a&&b0.right+e>a.left-4&&b0.left-e<a.right+4&&b0.bottom>a.top&&b0.top<a.bottom+1);};
+           if(hit()){btnTab.classList.remove('is-compact');btnTab.classList.add('is-micro'); /* last resort on very small windows: micro button (no cat icons) tucked right of the car, above the hump */
+             const cr=header.querySelector('.brand-jaguar-img')?.getBoundingClientRect(),minL=cr&&cr.width?cr.right+4:r.left;
+             btnTab.style.left=Math.round(Math.max(minL,r.left-btnTab.offsetWidth/2)-hr.left)+'px';btnTab.style.top=Math.round(r.top-8.6-btnTab.offsetHeight-3-hr.top)+'px';
+             if(hit())btnTab.style.visibility='hidden';}} /* truly no room (≈1024px and short): hide this copy; the right-hand treat button still feeds Truffles */}}} // cc137: never push the left Truffles onto the car // never cover the launch P&L line
     placeRight(hr);
+    try{window.fitAudioDock&&window.fitAudioDock();}catch(e){}
   }
   // cc206: desktop — the right treat button sits on the same line as the left one, mirrored about the centre heading (same gap), left of the live TFSA block; the TFSA block shifts right only as far as needed. Falls back to the under-clock spot when it cannot fit.
   function placeRight(hr){
@@ -3285,10 +3296,13 @@ loadUpcomingDividends();
     btn.classList.remove('is-compact','is-micro');
     if(!desk.matches||!aside)return;
     const rng=e=>{if(!e||e.hidden)return null;const q=document.createRange();q.selectNodeContents(e);const a=q.getBoundingClientRect();return a.width?a:null;};
-    const head=rng(header.querySelector('.header-holdings-heading')),copyEl=aside.querySelector('.page-one-heading-copy'),copy=rng(copyEl),cr=rng(header.querySelector('.market-clock-open'));
+    const head=rng(header.querySelector('.header-holdings-heading')),copyEl=aside.querySelector('.page-one-heading-copy');let copy=rng(copyEl),cr=(a=>a.length?{left:Math.min(...a.map(r=>r.left)),right:Math.max(...a.map(r=>r.right)),top:Math.min(...a.map(r=>r.top)),bottom:Math.max(...a.map(r=>r.bottom)),width:1}:null)([rng(header.querySelector('.market-clock-close')),rng(header.querySelector('.market-clock-open'))].filter(Boolean)); /* cc217: leftmost visible clock (MARKET CLOSES shows in session) */
     const tb=btnTab.getBoundingClientRect();
     const ck_row=()=>{return rng(document.getElementById('open-countdown'))};
-    if(!head||!copy||!cr||!tb.width)return;
+    if(!head||!cr||!tb.width)return;
+    /* cc217: TFSA block parked under the clocks (market hours) is not in this row: never shift it, treat it as zero-width */
+    const parked=!copy||copy.top>hr.bottom-4;const setSh=v=>{if(!parked)aside.style.transform=v;};
+    if(parked)copy={left:cr.left-12,right:cr.left-12,top:0,bottom:0,width:0};
     /* cc209: right edge of the right treat button sits directly above the right 90-degree road corner (x2 = last tab right + 12, see layoutHeaderRoad); the TFSA block moves out of its way */
     {const nb=[...header.querySelectorAll('.topnav button')];if(nb.length){const lastR=nb[nb.length-1].getBoundingClientRect().right+12;
       for(const mode of ['','is-compact','is-micro']){btn.classList.remove('is-compact','is-micro');if(mode)btn.classList.add(mode);
@@ -3299,7 +3313,7 @@ loadUpcomingDividends();
           const sr=visR+10-copy.left,sl=copy.right+10-visL,okR=copy.right+sr+10<=cr.left,okL=copy.left-sl>=head.right+10;
           if(okR&&(!okL||sr<=sl))sh=sr;else if(okL)sh=-sl;else continue;}
         btn.style.left=Math.round(left-hr.left)+'px';btn.style.top=Math.round(tb.top-hr.top-(btn.offsetHeight-btnTab.offsetHeight)/2)+'px';
-        if(sh)aside.style.transform='translateX('+Math.round(sh)+'px)';
+        if(sh)setSh('translateX('+Math.round(sh)+'px)');
         return;}
       btn.classList.remove('is-compact','is-micro');}}
     const eT=EXi(btnTab),G=head.left-(tb.right+eT);if(!(G>8))return;
@@ -3311,14 +3325,14 @@ loadUpcomingDividends();
       /* cc208: narrower windows — micro-size button (no cat icons) in the gap left of the clock, on the clock's row */
       btn.classList.add('is-micro');const bw=btn.offsetWidth,bh=btn.offsetHeight,cl=ck_row();
       let space=cr.left-copy.right-14-bw,sh=0;
-      if(space<0){sh=Math.min(-space,Math.max(0,copy.left-head.right-10));space+=sh;if(sh)aside.style.transform='translateX('+(-Math.round(sh))+'px)';}
+      if(space<0){sh=Math.min(-space,Math.max(0,copy.left-head.right-10));space+=sh;if(sh)setSh('translateX('+(-Math.round(sh))+'px)');}
       if(cl&&space>=0){btn.style.left=Math.round(copy.right-sh+7+space/2-hr.left)+'px';btn.style.top=Math.round((cl.top+cl.bottom)/2-bh/2-hr.top)+'px';return;}
       btn.classList.remove('is-micro');return;} // not enough room: keep the original spot
     btn.classList.remove('is-micro');
     const e=EXi(btn),left=head.right+g,top=tb.top-hr.top-(btn.offsetHeight-btnTab.offsetHeight)/2;
     btn.style.left=Math.round(left+e-hr.left)+'px';btn.style.top=Math.round(top)+'px';
     const shift=Math.max(0,Math.round(left+W+g-copy.left));
-    if(shift)aside.style.transform='translateX('+shift+'px)';
+    if(shift)setSh('translateX('+shift+'px)');
   }
   function EXi(b){const i=desk.matches&&b.querySelector('.cat-emo');return i&&i.offsetWidth?i.offsetWidth+4:0;}
   {const pl=document.getElementById('header-launch-pnl');if(pl&&window.MutationObserver)new MutationObserver(()=>requestAnimationFrame(()=>placeBtn(header.getBoundingClientRect()))).observe(pl,{attributes:true,childList:true,characterData:true,subtree:true});} // cc110: re-place when the launch P&L line fills in
@@ -3910,11 +3924,94 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
      arrow, which puts it in the space above the word "Ambient". No viewport
      pinning, no scrollTop compensation, no 400ms timer. */
   const capI=()=>{const sp=lbl&&(lbl.querySelector('span')||lbl);if(!sp)return{w:12,h:12};const cs=getComputedStyle(sp),c=document.createElement('canvas').getContext('2d');c.font=(cs.fontWeight||'700')+' '+cs.fontSize+' '+cs.fontFamily;const m=c.measureText('I'),h=Math.round(m.actualBoundingBoxAscent||parseFloat(cs.fontSize)*0.75),w=Math.max(10,h);return{w,h}};
-  const arrowBox=btn=>{const D=btn.getBoundingClientRect(),cs=getComputedStyle(btn,'::before'),c=document.createElement('canvas').getContext('2d');c.font=(cs.fontWeight||'700')+' '+cs.fontSize+' '+(cs.fontFamily||'ui-monospace, monospace');const md=c.measureText('\u2193'),ink=(md.actualBoundingBoxLeft||0)+(md.actualBoundingBoxRight||0),aw=ink>0?ink:md.width,cx=D.left+D.width/2,top=D.top+(parseFloat(cs.top)||0),h=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)||0;return{l:cx-aw/2,r:cx+aw/2,t:top,b:top+h,w:aw,h}};
-  const placeMute=()=>{if(!lbl||!db||!dock)return;const dockR=dock.getBoundingClientRect();if(!dockR.width)return;const size=capI();mAll.style.position='absolute';mAll.style.transform='none';mAll.style.width=size.w+'px';mAll.style.height=size.h+'px';const A=arrowBox(db),gap=6,x=A.r+gap-dockR.left,y=A.t+A.h/2-size.h/2-dockR.top;/* cc216: back to the right of the Dark Ambient arrow, 6px gap, vertically centred on the arrow; still a dock child at the cc215 25% scale */if(mAll._x!==x||mAll._y!==y){mAll._x=x;mAll._y=y;mAll.style.left=x+'px';mAll.style.top=y+'px'}};
+  const arrowBox=(btn,k=1)=>{const D=btn.getBoundingClientRect(),cs=getComputedStyle(btn,'::before'),c=document.createElement('canvas').getContext('2d');c.font=(cs.fontWeight||'700')+' '+cs.fontSize+' '+(cs.fontFamily||'ui-monospace, monospace');const md=c.measureText('\u2193'),ink=(md.actualBoundingBoxLeft||0)+(md.actualBoundingBoxRight||0),aw=(ink>0?ink:md.width)*k,cx=D.left+D.width/2,top=D.top+(parseFloat(cs.top)||0)*k,h=(parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)||0)*k;return{l:cx-aw/2,r:cx+aw/2,t:top,b:top+h,w:aw,h}};
+  const placeMute=()=>{if(!lbl||!db||!dock)return;const dockR=dock.getBoundingClientRect();if(!dockR.width)return;const size=capI();mAll.style.position='absolute';mAll.style.transform='none';mAll.style.width=size.w+'px';mAll.style.height=size.h+'px';const k=parseFloat(dock.dataset.s)||1,A=arrowBox(db,k),gap=6,x=(A.r-dockR.left)/k+gap,y=(A.t+A.h/2-dockR.top)/k-size.h/2; /* cc217: dock may be scaled on desktop; work in the dock's own (unscaled) px *//* cc216: back to the right of the Dark Ambient arrow, 6px gap, vertically centred on the arrow; still a dock child at the cc215 25% scale */if(mAll._x!==x||mAll._y!==y){mAll._x=x;mAll._y=y;mAll.style.left=x+'px';mAll.style.top=y+'px'}};
   placeMute();window.addEventListener('resize',placeMute);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeMute);if(window.ResizeObserver)new ResizeObserver(placeMute).observe(dock);mq.addEventListener&&mq.addEventListener('change',()=>setTimeout(placeMute,0));
+  /* cc217: desktop audio dock never collides. Rule-based: measure every header piece
+     (brand, car, nav tabs, heading lines, treat buttons + cat icons, TFSA copy, clocks, SFF, rev button),
+     then take the largest scale (1 down to .5) at which the dock fits either in its home slot
+     (right of the brand, bottom kept above the nav tabs) or in the right gutter (right of the tabs,
+     under the clock, sitting on the road). Home slot wins ties and keeps full size whenever it fits,
+     so wide screens look exactly as before. Mobile is untouched. */
+  const fitDock=()=>{
+    const clear=()=>{dock.style.left='';dock.style.top='';dock.style.transform='';dock.style.transformOrigin='';dock.dataset.s='';dock.classList.remove('is-gutter');};
+    if(mq.matches||dock.parentNode===slot){if(dock.dataset.s||dock.style.left){clear();placeMute();}return;}
+    clear();placeMute();
+    const header=document.querySelector('.site-header');if(!header)return;
+    const P=dock.offsetParent;if(!P)return;const H=header.getBoundingClientRect(),d=dock.getBoundingClientRect();if(!d.width)return;
+    const btns=[...dock.querySelectorAll('.audio-btn')];
+    const rel=r=>({l:r.left-d.left,t:r.top-d.top,r:r.right-d.left,b:r.bottom-d.top});
+    const parts=[...btns.map(b=>rel(b.getBoundingClientRect())),...btns.map(b=>{const a=arrowBox(b,1);return rel({left:a.l,top:a.t,right:a.r,bottom:a.b})}),lbl?rel((()=>{const q=document.createRange();q.selectNodeContents(lbl);return q.getBoundingClientRect()})()):null,rel(mAll.getBoundingClientRect())].filter(Boolean);
+    const U={l:Math.min(...parts.map(p=>p.l)),t:Math.min(...parts.map(p=>p.t)),r:Math.max(...parts.map(p=>p.r)),b:Math.max(...parts.map(p=>p.b))};
+    const rg=e=>{if(!e||e.hidden)return null;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return null;const q=document.createRange();q.selectNodeContents(e);const a=q.getBoundingClientRect();return a.width?a:null;};
+    const bx=e=>{if(!e||e.hidden)return null;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return null;const a=e.getBoundingClientRect();return a.width?a:null;};
+    const navB=[...header.querySelectorAll('.topnav button')].map(bx).filter(Boolean);if(!navB.length)return;
+    const navEl=bx(header.querySelector('.topnav')),navTop=Math.min(...navB.map(r=>r.top)),navBot=Math.max(...navB.map(r=>r.bottom)),navR=Math.max(navEl?navEl.right:0,...navB.map(r=>r.right)); /* the nav box (z above the dock) is wider than its buttons */
+    const obs=[rg(header.querySelector('.brand-title-block h1')),bx(header.querySelector('.brand-jaguar-img')),bx(header.querySelector('.brand-row .sff')),...navB,
+      ...['.header-holdings-kicker','.header-holdings-title','.header-holdings-launch','#header-launch-pnl','.header-holdings-aside .page-one-heading-copy','.market-clock-open','.market-clock-close'].map(q=>rg(header.querySelector(q))),
+      bx(header.querySelector('.tfsa-info-toggle')),bx(document.querySelector('.sff-rev-btn')),
+      ...[...document.querySelectorAll('.sff-feed-btn,.sff-feed-btn .cat-emo')].map(bx)].filter(Boolean);
+    let PAD=1;
+    const ok=(X,Y,k)=>{for(const p of parts){const a={l:X+(p.l-U.l)*k,t:Y+(p.t-U.t)*k,r:X+(p.r-U.l)*k,b:Y+(p.b-U.t)*k};
+        if(a.t<H.top+2||a.l<H.left+4||a.r>H.right-6||a.b>H.bottom-1)return false;
+        for(const o of obs)if(a.r+PAD>o.left&&a.l-PAD<o.right&&a.b+PAD>o.top&&a.t-PAD<o.bottom)return false;}return true;};
+    const W=U.r-U.l,Hh=U.b-U.t;if(!(W>0&&Hh>0))return;
+    const slotA=k=>({X:d.left+U.l,Y:Math.min(d.top+U.b,navTop-PAD)-Hh*k});
+    const ck=[rg(header.querySelector('.market-clock-open')),rg(header.querySelector('.market-clock-close'))].filter(Boolean);
+    const rightEdge=Math.min(H.right-12,ck.length?Math.max(...ck.map(r=>r.right)):H.right-12);
+    const slotB=k=>({X:Math.max(navR+14,rightEdge-W*k),Y:navBot-3-Hh*k});
+    const tries=[];for(let k=1;k>=0.849;k-=0.05)tries.push(['A',k]);
+    for(let k=1;k>=0.499;k-=0.025){tries.push(['B',k]);if(k<0.85)tries.push(['A',k]);}
+    if(ok(d.left+U.l,d.top+U.t,1)){dock.dataset.s='1';return;} // cc216 home spot still clear: untouched
+    PAD=4;
+    let pick=null;for(const [w,k] of tries){const c=(w==='A'?slotA:slotB)(k);if(ok(c.X,c.Y,k)){pick={w,k,...c};break;}}
+    if(!pick)pick={w:'B',k:0.5,...slotB(0.5)}; // last resort: smallest dock in the gutter
+    if(pick.w==='A'&&pick.k===1&&Math.abs(pick.Y-(d.top+U.t))<0.5){dock.dataset.s='1';return;} // home spot, full size: untouched
+    const k=+pick.k.toFixed(3),pr=P.getBoundingClientRect();
+    dock.style.left=(pick.X-U.l*k-pr.left-P.clientLeft)+'px';dock.style.top=(pick.Y-U.t*k-pr.top-P.clientTop)+'px';
+    dock.style.transformOrigin='0 0';dock.style.transform=k===1?'':'scale('+k+')';dock.dataset.s=String(k);dock.classList.toggle('is-gutter',pick.w==='B');
+    placeMute();
+  };
+  window.fitAudioDock=fitDock;
+  {let t;const later=()=>{clearTimeout(t);t=setTimeout(fitDock,180);};window.addEventListener('resize',later);window.addEventListener('load',later);mq.addEventListener&&mq.addEventListener('change',later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);later();setTimeout(fitDock,1500);}
   mAll.addEventListener('click',e=>{e.stopPropagation();active='off';Object.keys(audio).forEach(k=>{const a=audio[k];fade(a,0,350,()=>a.pause())});remember();paint();cleanup();});
   paint();
   evs.forEach(n=>document.addEventListener(n,gesture,true));
   play(active).then(ok=>{if(ok)cleanup();paint()});
 })();
+
+/* cc217: desktop heading row never collides. "Get Rich Slowly." stays centred when there is room;
+   on narrow desktops the TFSA copy slides right (up to the clock) and the heading slides left
+   (not past the brand/car) until nothing touches. Uses the CSS `translate` property so the
+   existing transform-based treat-button shift on the TFSA block still composes. */
+function fitHeaderRow(){
+  const H=document.querySelector('.site-header');if(!H)return;
+  const head=H.querySelector('.header-holdings-heading'),aside=H.querySelector('.header-holdings-aside');
+  const nav=H.querySelector('.topnav');
+  if(head){head.style.translate='';head.style.scale='';head.style.transformOrigin='';}if(aside)aside.style.translate='';if(nav)nav.style.left='';
+  if(!window.matchMedia('(min-width:1024px)').matches||!head)return;
+  if(nav){nav.classList.remove('is-tight');if(nav.scrollWidth>nav.clientWidth+1)nav.classList.add('is-tight');}
+  {const car=H.querySelector('.brand-jaguar-img'),cr=car&&car.getBoundingClientRect(),nr=nav&&nav.getBoundingClientRect();if(cr&&nr&&cr.width&&cr.right+12>nr.left)nav.style.left=Math.round(cr.right+12-H.getBoundingClientRect().left)+'px';}
+  if(nav&&nav.style.left&&!nav.classList.contains('is-tight')&&nav.scrollWidth>nav.clientWidth+1)nav.classList.add('is-tight'); // tabs never slide under the car
+  const rg=e=>{if(!e||e.hidden)return null;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return null;const q=document.createRange();q.selectNodeContents(e);const a=q.getBoundingClientRect();return a.width?a:null;};
+  const un=a=>{a=a.filter(Boolean);return a.length?{left:Math.min(...a.map(r=>r.left)),right:Math.max(...a.map(r=>r.right)),top:Math.min(...a.map(r=>r.top)),bottom:Math.max(...a.map(r=>r.bottom))}:null;};
+  const hb=un(['.header-holdings-kicker','.header-holdings-title','.header-holdings-launch','#header-launch-pnl'].map(q=>rg(H.querySelector(q))));if(!hb)return;
+  const hr=H.getBoundingClientRect(),GAP=12;
+  const left=un([rg(H.querySelector('.brand-title-block h1')),(e=>e&&e.getBoundingClientRect().width?e.getBoundingClientRect():null)(H.querySelector('.brand-jaguar-img'))]);
+  const ck=un([rg(H.querySelector('.market-clock-open')),rg(H.querySelector('.market-clock-close'))]);
+  const minL=left?left.right+GAP:hr.left+8,maxR=ck?ck.left-GAP:hr.right-8;
+  const copyEl=aside&&aside.querySelector('.page-one-heading-copy');
+  let cb=copyEl?un([rg(copyEl),(e=>e&&e.getBoundingClientRect().width?e.getBoundingClientRect():null)(aside.querySelector('.tfsa-info-toggle'))]):null;
+  if(cb&&cb.top>hr.bottom-4)cb=null; // TFSA block parked under the clocks (session hours): not in this row
+  let ha=0,aa=0;
+  if(cb){
+    if(cb.right>maxR)aa=maxR-cb.right; // keep the TFSA block clear of the clock
+    const need=hb.right+GAP-(cb.left+aa);
+    if(need>0){const room=Math.max(0,maxR-(cb.right+aa)),m=Math.min(need,room);aa+=m;const rest=need-m;if(rest>0)ha=-Math.min(rest,Math.max(0,hb.left-minL));}
+  }else if(hb.right>maxR)ha=-Math.min(hb.right-maxR,Math.max(0,hb.left-minL));
+  if(hb.left+ha<minL)ha=minL-hb.left;
+  const limR=cb?cb.left+aa-GAP:maxR;
+  if(hb.right+ha>limR&&limR-minL>40){const k=Math.max(0.6,(limR-minL)/(hb.right-hb.left));head.style.transformOrigin='50% 0';head.style.scale=String(+k.toFixed(3));ha=(minL+limR)/2-(hb.left+hb.right)/2;} // no room at all: shrink the heading into the gap
+  if(ha)head.style.translate=Math.round(ha)+'px 0';
+  if(aa&&aside)aside.style.translate=Math.round(aa)+'px 0';
+}

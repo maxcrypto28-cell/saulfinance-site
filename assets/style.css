@@ -2921,3 +2921,10 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 /* cc216: mute returns to the cc214 spot — right of the Dark Ambient down-arrow,
    6px gap, vertically centred on that arrow — at the cc215 25% dock scale.
    Dock left/top anchors are unchanged from cc214. */
+
+/* cc217: desktop header fit. The audio dock is placed/scaled by fitAudioDock() (home slot or right
+   gutter); tabs tighten only if their labels would overflow the tab row. Mobile untouched. */
+@media(min-width:1024px){
+.site-header .topnav.is-tight{gap:5px}
+.site-header .topnav.is-tight button{padding:5px 6px;font-size:11px;letter-spacing:0}
+}
