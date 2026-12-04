@@ -2878,3 +2878,16 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
    header; it is switched to position:fixed as well. The button is parented to
    document.body so no ancestor transform/filter can change the containing block. */
 .audio-mute-all,body>.audio-mute-all,.site-header>.audio-mute-all{position:fixed;z-index:20;transform:none}
+
+
+/* cc214: mute is a child of the audio dock so it scrolls with the controls.
+   Sized to the capital-I cap-height of the "Audio" label (JS sets the exact px).
+   Placed to the right of the Dark Ambient down-arrow, in the space above "Ambient".
+   Removes the cc213 viewport-fixed / body-parented pinning. */
+.audio-dock,.audio-slot,.audio-slot .audio-dock{overflow:visible}
+.audio-mute-all,body>.audio-mute-all,.site-header>.audio-mute-all,.audio-dock>.audio-mute-all{
+  position:absolute;z-index:8;transform:none;width:12px;height:12px;padding:0;margin:0;left:auto;top:auto
+}
+@media(min-width:1024px){
+.audio-mute-all,.audio-dock>.audio-mute-all{width:15px;height:15px}
+}
