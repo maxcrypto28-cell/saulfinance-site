@@ -3797,10 +3797,10 @@ window.addEventListener('resize',()=>{try{paintFxBadge();}catch(e){}});
   const mq=window.matchMedia('(max-width:1023px)'),hd=document.querySelector('.site-header'),nav=hd&&hd.querySelector('.topnav'),root=document.documentElement;
   if(!hd||!nav)return;
   function fit(){
-    root.style.removeProperty('--header-height');
-    if(!mq.matches)return;
+    if(!mq.matches){if(root.dataset.hhMobile){root.style.removeProperty('--header-height');delete root.dataset.hhMobile;}return;} // cc218: desktop height belongs to fitAudioDock
+    root.style.removeProperty('--header-height');delete root.dataset.hhMobile;delete root.dataset.hhDesk;
     const h=hd.getBoundingClientRect(),need=Math.ceil(nav.getBoundingClientRect().bottom-h.top+1);
-    if(need>h.height+0.5)root.style.setProperty('--header-height',need+'px');
+    if(need>h.height+0.5){root.style.setProperty('--header-height',need+'px');root.dataset.hhMobile='1';}
   }
   fit();
   window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);window.addEventListener('load',fit);
@@ -3935,7 +3935,7 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
      so wide screens look exactly as before. Mobile is untouched. */
   const fitDock=()=>{
     const clear=()=>{dock.style.left='';dock.style.top='';dock.style.transform='';dock.style.transformOrigin='';dock.dataset.s='';dock.classList.remove('is-gutter');};
-    if(mq.matches||dock.parentNode===slot){if(dock.dataset.s||dock.style.left){clear();placeMute();}return;}
+    if(mq.matches||dock.parentNode===slot){const R=document.documentElement;if(R.dataset.hhDesk){R.style.removeProperty('--header-height');delete R.dataset.hhDesk;}if(dock.dataset.s||dock.style.left){clear();placeMute();}return;}
     clear();placeMute();
     const header=document.querySelector('.site-header');if(!header)return;
     const P=dock.offsetParent;if(!P)return;const H=header.getBoundingClientRect(),d=dock.getBoundingClientRect();if(!d.width)return;
@@ -3951,22 +3951,44 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
       ...['.header-holdings-kicker','.header-holdings-title','.header-holdings-launch','#header-launch-pnl','.header-holdings-aside .page-one-heading-copy','.market-clock-open','.market-clock-close'].map(q=>rg(header.querySelector(q))),
       bx(header.querySelector('.tfsa-info-toggle')),bx(document.querySelector('.sff-rev-btn')),
       ...[...document.querySelectorAll('.sff-feed-btn,.sff-feed-btn .cat-emo')].map(bx)].filter(Boolean);
-    let PAD=1;
-    const ok=(X,Y,k)=>{for(const p of parts){const a={l:X+(p.l-U.l)*k,t:Y+(p.t-U.t)*k,r:X+(p.r-U.l)*k,b:Y+(p.b-U.t)*k};
-        if(a.t<H.top+2||a.l<H.left+4||a.r>H.right-6||a.b>H.bottom-1)return false;
-        for(const o of obs)if(a.r+PAD>o.left&&a.l-PAD<o.right&&a.b+PAD>o.top&&a.t-PAD<o.bottom)return false;}return true;};
+    /* cc218: 8px clearance from every header piece and from the road line. When the current header
+       is too short for a full-size dock with that clearance, the desktop header grows (up to 44px over its
+       CSS height); tabs, car and road ride down with it and the page/pie start that much lower. */
+    const PAD=8,root=document.documentElement,prevVar=root.style.getPropertyValue('--header-height');
+    root.style.removeProperty('--header-height');const base=parseFloat(getComputedStyle(root).getPropertyValue('--header-height'))||H.height;if(prevVar)root.style.setProperty('--header-height',prevVar);
+    const curH=H.height,navL=Math.min(...navB.map(r=>r.left));
+    const t1=document.querySelector('.sff-feed-btn.is-tab'),t1r=bx(t1),t1moves=!!(t1r&&t1r.bottom>navTop-40);
+    const t0=document.querySelector('.sff-feed-btn.is-right'),t0r=bx(t0),t0moves=!!(t0r&&t1moves&&Math.abs((t0r.top+t0r.bottom)/2-(t1r.top+t1r.bottom)/2)<3); // right treat mirrors the left one's line
+    const moving=[...(t0moves?[t0r,...[...t0.querySelectorAll('.cat-emo')].map(bx)]:[]),...navB,navEl,bx(header.querySelector('.brand-jaguar-img')),bx(document.querySelector('.sff-rev-btn')),...(t1moves?[t1r,...[...t1.querySelectorAll('.cat-emo')].map(bx)]:[])].filter(Boolean);
+    const fixed=obs.filter(o=>!moving.some(m=>m.left===o.left&&m.top===o.top&&m.right===o.right&&m.bottom===o.bottom));
+    const road=[];{const rp=header.querySelector('.header-road path');if(rp&&rp.getTotalLength){const L=rp.getTotalLength();for(let i=0;i<=L;i+=4){const q=rp.getPointAtLength(i);road.push({left:H.left+q.x-0.6,right:H.left+q.x+0.6,top:H.top+q.y-0.6,bottom:H.top+q.y+0.6});}}}
+    const sh=(r,dy)=>({left:r.left,right:r.right,top:r.top+dy,bottom:r.bottom+dy});
     const W=U.r-U.l,Hh=U.b-U.t;if(!(W>0&&Hh>0))return;
-    const slotA=k=>({X:d.left+U.l,Y:Math.min(d.top+U.b,navTop-PAD)-Hh*k});
+    const okAt=(X,Y,k,dy,F,M)=>{const bot=H.top+curH+dy;
+      for(const p of parts){const a={l:X+(p.l-U.l)*k,t:Y+(p.t-U.t)*k,r:X+(p.r-U.l)*k,b:Y+(p.b-U.t)*k};
+        if(a.t<H.top+PAD||a.l<H.left+PAD||a.r>H.right-PAD||a.b>bot-PAD)return false;
+        for(const o of F)if(a.r+PAD>o.left&&a.l-PAD<o.right&&a.b+PAD>o.top&&a.t-PAD<o.bottom)return false;
+        for(const o of M)if(a.r+PAD>o.left&&a.l-PAD<o.right&&a.b+PAD>o.top+dy&&a.t-PAD<o.bottom+dy)return false;}return true;};
+    const near=(X,w)=>{const l=X-PAD,r=X+w+PAD;const inX=o=>o.right>l&&o.left<r;return [fixed.filter(inX),[...moving,...road].filter(inX)];};
     const ck=[rg(header.querySelector('.market-clock-open')),rg(header.querySelector('.market-clock-close'))].filter(Boolean);
-    const rightEdge=Math.min(H.right-12,ck.length?Math.max(...ck.map(r=>r.right)):H.right-12);
-    const slotB=k=>({X:Math.max(navR+14,rightEdge-W*k),Y:navBot-3-Hh*k});
-    const tries=[];for(let k=1;k>=0.849;k-=0.05)tries.push(['A',k]);
-    for(let k=1;k>=0.499;k-=0.025){tries.push(['B',k]);if(k<0.85)tries.push(['A',k]);}
-    if(ok(d.left+U.l,d.top+U.t,1)){dock.dataset.s='1';return;} // cc216 home spot still clear: untouched
-    PAD=4;
-    let pick=null;for(const [w,k] of tries){const c=(w==='A'?slotA:slotB)(k);if(ok(c.X,c.Y,k)){pick={w,k,...c};break;}}
-    if(!pick)pick={w:'B',k:0.5,...slotB(0.5)}; // last resort: smallest dock in the gutter
-    if(pick.w==='A'&&pick.k===1&&Math.abs(pick.Y-(d.top+U.t))<0.5){dock.dataset.s='1';return;} // home spot, full size: untouched
+    const sffR=bx(header.querySelector('.brand-row .sff'));const rightEdge=Math.min(H.right-PAD,Math.max(sffR?sffR.right:0,...ck.map(r=>r.right),H.right-36)); // align with the header's right content edge (SFF logo)
+    const x2=Math.max(...navB.map(r=>r.right))+12; // right road corner drops from the hump to the floor here
+    const natY=d.top+U.t;
+    const findY=(X,k,dy,from,F,M,pref=from)=>{const lo=H.top+PAD,ys=[];for(let Y=from;Y>=lo-0.01;Y-=2)ys.push(Y);ys.sort((a,b)=>Math.abs(a-pref)-Math.abs(b-pref));for(const Y of ys)if(okAt(X,Y,k,dy,F,M))return Y;return null;};
+    const tryA=(k,dy)=>{const X=d.left+U.l;const [F,M]=near(X,W*k);const lim=H.top+curH+dy-PAD-Hh*k;const Y=findY(X,k,dy,lim,F,M,natY);return Y==null?null:{w:'A',k,X,Y,dy};};
+    const tryB=(k,dy)=>{const X=Math.max(navR+PAD,x2+PAD+2,rightEdge-W*k);if(X+W*k>H.right-PAD)return null;const [F,M]=near(X,W*k);const Y=findY(X,k,dy,H.top+curH+dy-PAD-Hh*k,F,M);return Y==null?null:{w:'B',k,X,Y,dy};};
+    /* best = biggest dock for the least extra header: score = scale - 0.006 per extra px (+0.06 for the home slot) */
+    const now0=performance.now();if(!fitDock._t0||now0-fitDock._t0>3000){fitDock._t0=now0;fitDock._n=0;}
+    const frozen=fitDock._n>=3; // settled enough: stop resizing the header, just place the dock in it
+    let pick=null,best=-1e9;for(const CAP of [48,80]){if(pick)break;
+    for(const k of [1,0.95,0.9,0.85,0.8,0.75,0.7,0.65,0.6]){
+      for(const f of [tryA,tryB]){for(let T=frozen?curH:base;T<=(frozen?curH:base+CAP);T+=4){const c=f(k,T-curH);if(c){const sc=k-0.006*(T-base)+(c.w==='A'?0.06:0);if(sc>best){best=sc;pick=c;}break;}}}
+      if(pick&&best>=k)break;}}
+    if(!pick)pick={w:'B',k:0.5,X:rightEdge-W*0.5,Y:H.top+curH-PAD-Hh*0.5,dy:0};
+    if(frozen)pick.dy=0;
+    const T=Math.round(curH+pick.dy);
+    if(Math.abs(T-base)<0.5){root.style.removeProperty('--header-height');delete root.dataset.hhDesk;}else{root.style.setProperty('--header-height',T+'px');root.dataset.hhDesk='1';}
+    if(Math.abs(T-curH)>0.5){fitDock._n++;clearTimeout(fitDock._rz);fitDock._rz=setTimeout(()=>window.dispatchEvent(new Event('resize')),0);} // let road, tabs, treat buttons, cat and lasers re-measure the new header
     const k=+pick.k.toFixed(3),pr=P.getBoundingClientRect();
     dock.style.left=(pick.X-U.l*k-pr.left-P.clientLeft)+'px';dock.style.top=(pick.Y-U.t*k-pr.top-P.clientTop)+'px';
     dock.style.transformOrigin='0 0';dock.style.transform=k===1?'':'scale('+k+')';dock.dataset.s=String(k);dock.classList.toggle('is-gutter',pick.w==='B');
@@ -4015,3 +4037,25 @@ function fitHeaderRow(){
   if(ha)head.style.translate=Math.round(ha)+'px 0';
   if(aa&&aside)aside.style.translate=Math.round(aa)+'px 0';
 }
+
+/* cc218: the "SFF vs Indices" pill hangs centred under the header; on narrower desktops it ran over
+   "Dividends earned … See Dividends →". Slide the pill right just far enough (12px gap), never past
+   the right page margin; if that is still not enough, the dividends row moves down below the pill. */
+function fitFoldRow(){
+  const idx=document.getElementById('index-strip-header'),dv=document.getElementById('div-landing-earned');
+  if(idx)idx.style.translate='';if(dv)dv.style.marginTop='';
+  if(!window.matchMedia('(min-width:1024px)').matches||!idx||!dv||idx.hidden||dv.hidden)return;
+  const ir=idx.getBoundingClientRect();if(!ir.width)return;
+  const kids=[...dv.children].filter(e=>e.getBoundingClientRect().width>0);if(!kids.length)return;
+  const rs=kids.map(e=>{const q=document.createRange();q.selectNodeContents(e);return q.getBoundingClientRect();}).filter(r=>r.width);
+  const L={left:Math.min(...rs.map(r=>r.left)),right:Math.max(...rs.map(r=>r.right)),top:Math.min(...rs.map(r=>r.top)),bottom:Math.max(...rs.map(r=>r.bottom))};
+  if(!(L.bottom+4>ir.top&&L.top-4<ir.bottom))return;
+  const need=L.right+12-ir.left;if(need<=0)return;
+  const room=Math.max(0,window.innerWidth-36-ir.right);
+  if(need<=room){idx.style.translate=Math.ceil(need)+'px 0';return;}
+  dv.style.marginTop=Math.ceil(ir.bottom+6-L.top)+'px';
+}
+(function(){let q=0;const run=()=>{q=0;try{fitFoldRow();}catch(e){}};const later=()=>{if(!q)q=requestAnimationFrame(run);};
+  window.addEventListener('resize',later);window.addEventListener('load',later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
+  const go=()=>{const t=document.getElementById('portfolio-deck'),h=document.querySelector('.header-market-stack');if(window.MutationObserver){const mo=new MutationObserver(later);if(t)mo.observe(t,{childList:true,subtree:true,characterData:true});if(h)mo.observe(h,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});}later();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
