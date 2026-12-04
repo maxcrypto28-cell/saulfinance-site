@@ -2868,3 +2868,13 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #holdings-page .page-one-heading-copy{position:relative;top:-14px}
 .audio-mute-all{width:auto;height:auto}
 }
+
+
+/* cc213: pin the mute-all button to the viewport on desktop and mobile.
+   Root cause: placeMute rewrote top/left from the audio dock's getBoundingClientRect
+   every 400ms, and on mobile that dock lives in #audio-slot inside the scrolling
+   #holdings-page, so the button tracked scroll 1:1 (and appeared to sit in the
+   page content). Desktop already stayed put because its dock is in the fixed
+   header; it is switched to position:fixed as well. The button is parented to
+   document.body so no ancestor transform/filter can change the containing block. */
+.audio-mute-all,body>.audio-mute-all,.site-header>.audio-mute-all{position:fixed;z-index:20;transform:none}
