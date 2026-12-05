@@ -2972,3 +2972,16 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #sectors.slide .sectors-native{min-height:272px}
 #outlook.slide .outlook-grid{min-height:384px}
 }
+
+/* cc220: mobile mute-all is 45% larger (15→22) at the same left edge and vertical
+   centre (6px right of the Dark Ambient arrow). Desktop is unchanged.
+   On mobile the whole audio block (buttons + "27 holdings. Every dollar at work.")
+   sits at the bottom of the holdings landing page so the Since-Nov box and pie
+   can sit directly under the Get Rich Slowly heading. Internal audio layout is
+   unchanged: the slot and count line still share one row so the arrows sit above
+   the buttons and the count text sits below them. */
+@media(max-width:1023.98px){
+.audio-mute-all,.audio-dock>.audio-mute-all{width:22px;height:22px}
+#audio-landing-block{display:grid;margin-top:24px;padding-bottom:4px}
+#audio-landing-block>.audio-slot,#audio-landing-block>#holdings-count-line{grid-row:1;grid-column:1;align-self:start}
+}

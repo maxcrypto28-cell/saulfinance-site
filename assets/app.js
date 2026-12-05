@@ -3887,7 +3887,27 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   const dock=document.getElementById('audio-dock');if(!dock)return;
   /* cc190: on mobile the dock lives in a zero-height slot between the page-1 title and the holdings line */
   const slot=document.getElementById('audio-slot'),home=dock.nextElementSibling,mq=window.matchMedia('(max-width:1023.98px)');
-  const place=()=>{if(!slot||!home)return;if(mq.matches){if(dock.parentNode!==slot)slot.appendChild(dock)}else if(dock.parentNode===slot){home.parentNode.insertBefore(dock,home)}};
+  /* cc220: on mobile, lift the Since-Nov box + pie under the title by sending the
+     whole audio block (slot + "27 holdings / every dollar at work") to the bottom
+     of the holdings landing page. Desktop keeps the original heading order. */
+  const placeAudioBlock=()=>{
+    const page=document.getElementById('holdings-page');
+    const heading=page&&page.querySelector('.slide-heading');
+    const count=document.getElementById('holdings-count-line');
+    if(!page||!heading||!slot||!count)return;
+    let wrap=document.getElementById('audio-landing-block');
+    if(mq.matches){
+      if(!wrap){wrap=document.createElement('div');wrap.id='audio-landing-block';}
+      if(wrap.parentNode!==page)page.appendChild(wrap);
+      if(slot.parentNode!==wrap)wrap.appendChild(slot);
+      if(count.parentNode!==wrap)wrap.appendChild(count);
+    }else{
+      if(slot.parentNode!==heading)heading.appendChild(slot);
+      if(count.parentNode!==heading)heading.appendChild(count);
+      if(wrap&&wrap.parentNode)wrap.remove();
+    }
+  };
+  const place=()=>{if(!slot||!home)return;placeAudioBlock();if(mq.matches){if(dock.parentNode!==slot)slot.appendChild(dock)}else if(dock.parentNode===slot){home.parentNode.insertBefore(dock,home)}};
   place();(mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));
   /* cc197: center the "← Audio →" header on the gap between the two buttons */
   const lbl=dock.querySelector('.audio-label'),cb=dock.querySelector('.audio-btn');
@@ -3927,7 +3947,7 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
      pinning, no scrollTop compensation, no 400ms timer. */
   const capI=()=>{const sp=lbl&&(lbl.querySelector('span')||lbl);if(!sp)return{w:12,h:12};const cs=getComputedStyle(sp),c=document.createElement('canvas').getContext('2d');c.font=(cs.fontWeight||'700')+' '+cs.fontSize+' '+cs.fontFamily;const m=c.measureText('I'),h=Math.round(m.actualBoundingBoxAscent||parseFloat(cs.fontSize)*0.75),w=Math.max(10,h);return{w,h}};
   const arrowBox=(btn,k=1)=>{const D=btn.getBoundingClientRect(),cs=getComputedStyle(btn,'::before'),c=document.createElement('canvas').getContext('2d');c.font=(cs.fontWeight||'700')+' '+cs.fontSize+' '+(cs.fontFamily||'ui-monospace, monospace');const md=c.measureText('\u2193'),ink=(md.actualBoundingBoxLeft||0)+(md.actualBoundingBoxRight||0),aw=(ink>0?ink:md.width)*k,cx=D.left+D.width/2,top=D.top+(parseFloat(cs.top)||0)*k,h=(parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)||0)*k;return{l:cx-aw/2,r:cx+aw/2,t:top,b:top+h,w:aw,h}};
-  const placeMute=()=>{if(!lbl||!db||!dock)return;const dockR=dock.getBoundingClientRect();if(!dockR.width)return;const size=capI();mAll.style.position='absolute';mAll.style.transform='none';mAll.style.width=size.w+'px';mAll.style.height=size.h+'px';const k=parseFloat(dock.dataset.s)||1,A=arrowBox(db,k),gap=6,x=(A.r-dockR.left)/k+gap,y=(A.t+A.h/2-dockR.top)/k-size.h/2; /* cc217: dock may be scaled on desktop; work in the dock's own (unscaled) px *//* cc216: back to the right of the Dark Ambient arrow, 6px gap, vertically centred on the arrow; still a dock child at the cc215 25% scale */if(mAll._x!==x||mAll._y!==y){mAll._x=x;mAll._y=y;mAll.style.left=x+'px';mAll.style.top=y+'px'}};
+  const placeMute=()=>{if(!lbl||!db||!dock)return;const dockR=dock.getBoundingClientRect();if(!dockR.width)return;const size=capI();if(mq.matches){size.w=Math.round(size.w*1.45);size.h=Math.round(size.h*1.45);}/* cc220: mobile mute 45% larger, same left edge and vertical centre */mAll.style.position='absolute';mAll.style.transform='none';mAll.style.width=size.w+'px';mAll.style.height=size.h+'px';const k=parseFloat(dock.dataset.s)||1,A=arrowBox(db,k),gap=6,x=(A.r-dockR.left)/k+gap,y=(A.t+A.h/2-dockR.top)/k-size.h/2; /* cc217: dock may be scaled on desktop; work in the dock's own (unscaled) px *//* cc216: back to the right of the Dark Ambient arrow, 6px gap, vertically centred on the arrow; still a dock child at the cc215 25% scale */if(mAll._x!==x||mAll._y!==y){mAll._x=x;mAll._y=y;mAll.style.left=x+'px';mAll.style.top=y+'px'}};
   placeMute();window.addEventListener('resize',placeMute);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeMute);if(window.ResizeObserver)new ResizeObserver(placeMute).observe(dock);mq.addEventListener&&mq.addEventListener('change',()=>setTimeout(placeMute,0));
   /* cc217: desktop audio dock never collides. Rule-based: measure every header piece
      (brand, car, nav tabs, heading lines, treat buttons + cat icons, TFSA copy, clocks, SFF, rev button),
