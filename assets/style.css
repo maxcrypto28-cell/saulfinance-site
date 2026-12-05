@@ -1433,7 +1433,7 @@ body:has(#holdings-page:not([aria-hidden="true"])) .header-holdings-aside{
 #holdings-page .native-donut{
   grid-column:1;
   grid-row:2;
-  justify-self:start;
+  justify-self:end;
   align-self:stretch;
   min-width:0;
   min-height:0;
@@ -1444,7 +1444,7 @@ body:has(#holdings-page:not([aria-hidden="true"])) .header-holdings-aside{
   aspect-ratio:720 / 600;
   margin:0;
   object-fit:contain;
-  object-position:left top;
+  object-position:right center;
 }
 #holdings-page .holdings-table-panel{
   grid-column:2;
@@ -1971,7 +1971,7 @@ body:has(.site-header) .header-lasers{
   align-self:stretch;
   aspect-ratio:720 / 600;
   object-fit:contain;
-  object-position:left center;
+  object-position:right center;
 }
 }
 

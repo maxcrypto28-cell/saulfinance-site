@@ -311,6 +311,7 @@ function spreadDesktopDonutLabels(){
     svg.setAttribute('viewBox', orig);
     const group=svg.querySelector('.donut-labels');
     if(!group)return;
+    group.removeAttribute('transform');
     const texts=[...group.querySelectorAll('.donut-ticker')];
     const lines=[...group.querySelectorAll('.donut-leader')];
     texts.forEach(t=>{
@@ -406,6 +407,37 @@ function spreadDesktopDonutLabels(){
         if(edge<br.right+pad)shift(rights,toSvgX(br.right+pad)-toSvgX(edge));
       }
     }
+    // cc223: slide the assembled pie (ring, short leaders, tickers, center
+    // text) toward The Machine. Ring size and leader lengths stay as in cc222.
+    const table=document.querySelector('#holdings-page .holdings-table-panel, #native-holdings .holdings-table-panel');
+    const lefts2=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='end');
+    const rights2=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='start');
+    const ctm2=svg.getScreenCTM();
+    if(table&&lefts2.length&&rights2.length&&ctm2){
+      const TARGET_GAP=20;
+      const tL=table.getBoundingClientRect().left;
+      const rightEdge=Math.max(...rights2.map(t=>t.getBoundingClientRect().right));
+      let dxPx=(tL-TARGET_GAP)-rightEdge;
+      const col=document.querySelector('#holdings-page .cc-landing-tracker, #native-holdings .cc-landing-tracker');
+      const colLeft=(col||svg).getBoundingClientRect().left;
+      const leftEdge=Math.min(...lefts2.map(t=>t.getBoundingClientRect().left));
+      const minLeft=colLeft+8;
+      if(leftEdge+dxPx<minLeft)dxPx=minLeft-leftEdge;
+      if(Math.abs(dxPx)>=0.5){
+        const p0=svg.createSVGPoint();p0.x=0;p0.y=0;
+        const p1=svg.createSVGPoint();p1.x=dxPx;p1.y=0;
+        const inv=ctm2.inverse();
+        const dxUser=p1.matrixTransform(inv).x-p0.matrixTransform(inv).x;
+        const prepend=el=>{
+          const cur=el.getAttribute('transform')||'';
+          el.setAttribute('transform',`translate(${dxUser} 0)`+(cur?' '+cur:''));
+        };
+        [...svg.children].filter(e=>e.tagName.toLowerCase()==='circle').forEach(prepend);
+        svg.querySelectorAll('.donut-center-value, .donut-center-label, .donut-center-asof').forEach(prepend);
+        group.setAttribute('transform',`translate(${dxUser} 0)`);
+      }
+    }
+    try{if(typeof paintFxBadge==='function')paintFxBadge();}catch(e){}
   }catch(e){}
 }
 function fitDonut(){const svg=document.querySelector('#native-holdings .native-donut');if(!svg)return;
@@ -3832,9 +3864,10 @@ function paintFxBadge(data){
   el.hidden=false;
   const op=el.offsetParent||document.body,opr=op.getBoundingClientRect(),hr={left:opr.left+op.clientLeft-op.scrollLeft,top:opr.top+op.clientTop-op.scrollTop},texts=[...svg.querySelectorAll('text')]; // host may be display:contents: position against the real containing block
   const find=t=>{const n=texts.find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width>0);return n&&n.getBoundingClientRect();};
-  const pep=find('PEP'),cu=find('CU'),ring=svg.querySelector('path')?.getBoundingClientRect();
+  const pep=find('PEP'),cu=find('CU');
   const sr=svg.getBoundingClientRect();
-  const cx=ring&&ring.width?(()=>{const ps=[...svg.querySelectorAll('path')].map(q=>q.getBoundingClientRect()).filter(r=>r.width);const l=Math.min(...ps.map(r=>r.left)),r=Math.max(...ps.map(r=>r.right));return (l+r)/2;})():sr.left+sr.width/2;
+  const slices=[...svg.children].filter(e=>e.tagName.toLowerCase()==='circle').map(q=>q.getBoundingClientRect()).filter(r=>r.width>2);
+  const cx=slices.length?(Math.min(...slices.map(r=>r.left))+Math.max(...slices.map(r=>r.right)))/2:sr.left+sr.width/2;
   const rowMid=pep&&cu?((pep.top+pep.bottom)/2+(cu.top+cu.bottom)/2)/2:(pep?(pep.top+pep.bottom)/2:sr.bottom-20);
   el.style.left=Math.round(cx-hr.left-el.offsetWidth/2)+'px';
   el.style.top=Math.round(rowMid-hr.top-el.offsetHeight/2)+'px';
