@@ -2173,14 +2173,16 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 }
 /* cc130: opaque backing under the header Jaguar (rain no longer bleeds through the car; still visible all around it) */
 /* cc222: isolate backing+image at every size so rain cannot composite through the animated WebP */
+/* cc225: drop the detailed jaguar-mask. One slightly padded solid crop of the
+   whole car box (wheels and under-body gaps included), filled with the page
+   background, sits behind the car and in front of the rain. Because it lives
+   inside .brand-jaguar it follows the rev-shake transform. */
 .site-header .brand-jaguar{position:relative;isolation:isolate}
 .site-header .brand-jaguar-img{position:relative;z-index:1}
-/* cc147: on mobile the transparent header lets rain show through the car; isolate the mask backing + image as one layer above the rain */
 @media(max-width:1023px){
 .site-header .brand-jaguar{isolation:isolate;z-index:1}
-.sff-jag-back{z-index:0;-webkit-mask:url(/assets/jaguar-mask.png?v=cc147) center/100% 100% no-repeat;mask:url(/assets/jaguar-mask.png?v=cc147) center/100% 100% no-repeat}
 }
-.sff-jag-back{position:absolute;left:0;top:0;z-index:0;pointer-events:none;background:var(--bg,#050b07);-webkit-mask:url(/assets/jaguar-mask.png?v=cc130) center/100% 100% no-repeat;mask:url(/assets/jaguar-mask.png?v=cc130) center/100% 100% no-repeat}
+.sff-jag-back{position:absolute;left:0;top:0;z-index:0;pointer-events:none;background:var(--bg,#050b07);-webkit-mask:none;mask:none}
 /* cc133: thin separator between the green gain line and the hottest-stock line (only when both show) */
 .daily-pnl-strip:has(.daily-pnl-since.last-close:not([hidden]))+.daily-pnl-hot .hot-line{position:relative}
 .daily-pnl-strip:has(.daily-pnl-since.last-close:not([hidden]))+.daily-pnl-hot .hot-line::before{content:"";position:absolute;left:0;right:0;top:-3px;height:1px;background:rgba(0,255,120,.25);pointer-events:none}

@@ -730,8 +730,8 @@ function clockNow(){
 (()=>{
  const canvas=$('matrix-rain');if(!canvas?.getContext)return;const ctx=canvas.getContext('2d');if(!ctx)return;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let width=0,height=0,columns=0,raf=null,last=0,resizeTimer;
- const carMask=new Image();carMask.src='/assets/jaguar-mask.png?v=cc147'; // cc147: punch the car silhouette out of the rain so it never draws over the Jaguar
- function punchCar(){try{const car=document.querySelector('.site-header .brand-jaguar-img');if(!car||!carMask.complete||!carMask.naturalWidth)return;const r=car.getBoundingClientRect();if(!r.width)return;ctx.save();ctx.globalCompositeOperation='destination-out';ctx.drawImage(carMask,r.left,r.top,r.width,r.height);ctx.restore();const side=document.querySelector('div.rain');if(side){const sr=side.getBoundingClientRect(),cut=Math.ceil(sr.right-r.left+1);side.style.clipPath=cut>0?'inset(0 '+cut+'px 0 0)':'';}}catch(e){}}
+ // cc225: punchCar clears a padded rectangle of the car box out of the rain canvas
+ function punchCar(){try{const car=document.querySelector('.site-header .brand-jaguar-img');if(!car)return;const r=car.getBoundingClientRect();if(!r.width)return;const pad=6;ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';ctx.fillRect(r.left-pad,r.top-pad,r.width+pad*2,r.height+pad*2);ctx.restore();const side=document.querySelector('div.rain');if(side){const sr=side.getBoundingClientRect(),cut=Math.ceil(sr.right-(r.left-pad)+1);side.style.clipPath=cut>0?'inset(0 '+cut+'px 0 0)':'';}}catch(e){}}
  function size(){const ratio=Math.min(window.devicePixelRatio||1,1.5);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);columns=Math.min(width<700?14:42,Math.ceil(width/36));draw(0)}
  function draw(time){ctx.clearRect(0,0,width,height);ctx.font='14px ui-monospace, monospace';ctx.textAlign='center';const letters='SAULFINANCE';
   for(let c=0;c<columns;c++){const x=(c+.5)*width/columns,period=height+460,speed=23+(c%4)*7,head=((time/1000*speed+c*91)%period)-40;
@@ -3807,13 +3807,17 @@ loadUpcomingDividends();
   window.addEventListener('load',place);(car.complete?place():car.addEventListener('load',place,{once:true}));place();
 })();
 
-/* cc130: solid backing under the header Jaguar so the matrix rain can't show through the car's semi-transparent pixels.
-   A dark silhouette (CSS mask from /assets/jaguar-mask.png, the union of every frame's alpha) sits directly under the car image. */
+/* cc225: one slightly padded solid crop of the whole Jaguar box (wheels and
+   under-body gaps included), filled with the page background, sits under the
+   car image. It is a child of .brand-jaguar, so the rev-shake transform carries
+   it. No detailed mask — every pixel of the crop is opaque. */
 (function(){
   const car=document.querySelector('.site-header .brand-jaguar-img'),pic=car&&car.closest('.brand-jaguar');if(!car||!pic)return;
   const back=document.createElement('span');back.className='sff-jag-back';back.setAttribute('aria-hidden','true');pic.insertBefore(back,pic.firstChild);
-  const fit=()=>{const pr=pic.getBoundingClientRect(),r=car.getBoundingClientRect();if(!r.width){back.style.display='none';return;}back.style.display='';
-    back.style.left=(r.left-pr.left)+'px';back.style.top=(r.top-pr.top)+'px';back.style.width=r.width+'px';back.style.height=r.height+'px';};
+  const PAD=6;
+  const fit=()=>{if(!car.offsetWidth){back.style.display='none';return;}back.style.display='';
+    back.style.left=(car.offsetLeft-PAD)+'px';back.style.top=(car.offsetTop-PAD)+'px';
+    back.style.width=(car.offsetWidth+PAD*2)+'px';back.style.height=(car.offsetHeight+PAD*2)+'px';};
   if(window.ResizeObserver)new ResizeObserver(fit).observe(car);
   window.addEventListener('resize',fit);window.addEventListener('load',fit);(car.complete?fit():car.addEventListener('load',fit,{once:true}));fit();
 })();
