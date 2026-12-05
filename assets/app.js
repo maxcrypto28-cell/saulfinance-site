@@ -731,7 +731,12 @@ function clockNow(){
  const canvas=$('matrix-rain');if(!canvas?.getContext)return;const ctx=canvas.getContext('2d');if(!ctx)return;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let width=0,height=0,columns=0,raf=null,last=0,resizeTimer;
  // cc225: punchCar clears a padded rectangle of the car box out of the rain canvas
- function punchCar(){try{const car=document.querySelector('.site-header .brand-jaguar-img');if(!car)return;const r=car.getBoundingClientRect();if(!r.width)return;const pad=6;ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';ctx.fillRect(r.left-pad,r.top-pad,r.width+pad*2,r.height+pad*2);ctx.restore();const side=document.querySelector('div.rain');if(side){const sr=side.getBoundingClientRect(),cut=Math.ceil(sr.right-(r.left-pad)+1);side.style.clipPath=cut>0?'inset(0 '+cut+'px 0 0)':'';}}catch(e){}}
+ const MOBQ=window.matchMedia('(max-width:1023.98px)');
+ function punchCar(){try{const car=document.querySelector('.site-header .brand-jaguar-img');if(!car)return;const r=car.getBoundingClientRect();if(!r.width)return;
+  if(MOBQ.matches){ // cc226 (mobile only): clear the rain in the car's real silhouette (alpha-built, holes filled, ~1.5px dilated), not a rectangle
+   const S=window.__sffCarSil;if(S&&S.ready&&S.canvas){const q=S.padCss;ctx.save();ctx.globalCompositeOperation='destination-out';ctx.drawImage(S.canvas,r.left-q,r.top-q,r.width+q*2,r.height+q*2);ctx.restore();}
+   const sd=document.querySelector('div.rain');if(sd&&sd.style.clipPath)sd.style.clipPath='';return;}
+  const pad=6;ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';ctx.fillRect(r.left-pad,r.top-pad,r.width+pad*2,r.height+pad*2);ctx.restore();const side=document.querySelector('div.rain');if(side){const sr=side.getBoundingClientRect(),cut=Math.ceil(sr.right-(r.left-pad)+1);side.style.clipPath=cut>0?'inset(0 '+cut+'px 0 0)':'';}}catch(e){}}
  function size(){const ratio=Math.min(window.devicePixelRatio||1,1.5);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);columns=Math.min(width<700?14:42,Math.ceil(width/36));draw(0)}
  function draw(time){ctx.clearRect(0,0,width,height);ctx.font='14px ui-monospace, monospace';ctx.textAlign='center';const letters='SAULFINANCE';
   for(let c=0;c<columns;c++){const x=(c+.5)*width/columns,period=height+460,speed=23+(c%4)*7,head=((time/1000*speed+c*91)%period)-40;
@@ -3807,19 +3812,56 @@ loadUpcomingDividends();
   window.addEventListener('load',place);(car.complete?place():car.addEventListener('load',place,{once:true}));place();
 })();
 
-/* cc225: one slightly padded solid crop of the whole Jaguar box (wheels and
-   under-body gaps included), filled with the page background, sits under the
-   car image. It is a child of .brand-jaguar, so the rev-shake transform carries
-   it. No detailed mask — every pixel of the crop is opaque. */
+/* cc225 (desktop, unchanged in cc226): one slightly padded solid crop of the whole Jaguar box
+   (wheels and under-body gaps included), filled with the page background, sits under the
+   car image. It is a child of .brand-jaguar, so the rev-shake transform carries it.
+   cc226 (mobile only, max-width 1023.98px): the backing takes the car's real outline instead.
+   The silhouette is built at runtime from the car's own alpha (union of jaguar-mask.png and sampled
+   WebP frames, alpha>8), interior holes flood-filled, dilated ~1.5 CSS px, and used as the backing's
+   mask (solid bg fill) and by punchCar's destination-out, so semi-transparent body pixels sit on a solid fill. */
 (function(){
   const car=document.querySelector('.site-header .brand-jaguar-img'),pic=car&&car.closest('.brand-jaguar');if(!car||!pic)return;
   const back=document.createElement('span');back.className='sff-jag-back';back.setAttribute('aria-hidden','true');pic.insertBefore(back,pic.firstChild);
-  const PAD=6;
-  const fit=()=>{if(!car.offsetWidth){back.style.display='none';return;}back.style.display='';
-    back.style.left=(car.offsetLeft-PAD)+'px';back.style.top=(car.offsetTop-PAD)+'px';
-    back.style.width=(car.offsetWidth+PAD*2)+'px';back.style.height=(car.offsetHeight+PAD*2)+'px';};
-  if(window.ResizeObserver)new ResizeObserver(fit).observe(car);
-  window.addEventListener('resize',fit);window.addEventListener('load',fit);(car.complete?fit():car.addEventListener('load',fit,{once:true}));fit();
+  const PAD=6,DIL=1.5,W=720,H=232,mq=window.matchMedia('(max-width:1023.98px)');
+  const S=window.__sffCarSil={ready:false,canvas:null,padCss:DIL};
+  let acc=null,dirty=false,sampT=0,maskLoaded=false,builtFor=0;
+  const work=document.createElement('canvas');work.width=W;work.height=H;const wctx=work.getContext('2d',{willReadFrequently:true});
+  function addAlpha(minA,zeroOnly){try{wctx.clearRect(0,0,W,H);wctx.drawImage(zeroOnly,0,0,W,H);const d=wctx.getImageData(0,0,W,H).data;if(!acc)acc=new Uint8Array(W*H);
+    for(let i=0,k=3;i<acc.length;i++,k+=4){if(d[k]>minA&&!acc[i]){acc[i]=1;dirty=true;}}}catch(e){}}
+  function build(){ // fill interior holes, dilate, publish as mask + punch canvas
+    if(!acc||!car.offsetWidth)return;
+    const m=Math.max(2,Math.ceil(DIL*W/car.offsetWidth)),OW=W+2*m,OH=H+2*m;
+    const sil=new Uint8Array(W*H);sil.set(acc);
+    const out=new Uint8Array(W*H),q=new Int32Array(W*H);let qh=0,qt=0; // flood the outside from the image border; whatever is not reached is car
+    const push=i=>{if(!sil[i]&&!out[i]){out[i]=1;q[qt++]=i;}};
+    for(let x=0;x<W;x++){push(x);push((H-1)*W+x);}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1);}
+    while(qh<qt){const i=q[qh++],x=i%W,y=(i/W)|0;if(x>0)push(i-1);if(x<W-1)push(i+1);if(y>0)push(i-W);if(y<H-1)push(i+W);}
+    for(let i=0;i<W*H;i++)if(!out[i])sil[i]=1;
+    const res=new Uint8Array(OW*OH);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!sil[i])continue;
+      const edge=x===0||y===0||x===W-1||y===H-1||!sil[i-1]||!sil[i+1]||!sil[i-W]||!sil[i+W];
+      if(!edge){res[(y+m)*OW+x+m]=1;continue;}
+      for(let dy=-m;dy<=m;dy++){const hw=Math.floor(Math.sqrt(m*m-dy*dy)),row=(y+m+dy)*OW+x+m;for(let dx=-hw;dx<=hw;dx++)res[row+dx]=1;}}
+    const c=document.createElement('canvas');c.width=OW;c.height=OH;const cx=c.getContext('2d'),img=cx.createImageData(OW,OH);
+    for(let i=0;i<OW*OH;i++)if(res[i]){img.data[i*4+3]=255;}
+    cx.putImageData(img,0,0);
+    S.canvas=c;S.padCss=m*car.offsetWidth/W;S.ready=true;builtFor=car.offsetWidth;dirty=false;
+    const url='url('+c.toDataURL('image/png')+')';back.style.webkitMaskImage=url;back.style.maskImage=url;
+  }
+  function sample(){if(!mq.matches||!car.complete||!car.naturalWidth)return;addAlpha(8,car);if(maskLoaded&&(dirty||!S.ready||Math.abs(builtFor-car.offsetWidth)>0.5)){build();fit();}}
+  function startSampling(){if(sampT||!mq.matches)return;let n=0;sample();sampT=setInterval(()=>{if(document.hidden)return;sample();if(++n>150||!mq.matches){clearInterval(sampT);sampT=0;}},100);}
+  const mimg=new Image();mimg.onload=()=>{try{addAlpha(0,mimg);}catch(e){}maskLoaded=true;if(mq.matches){sample();fit();}};mimg.src='/assets/jaguar-mask.png?v=cc147';
+  const fit=()=>{if(!car.offsetWidth){back.style.display='none';return;}
+    let pad=PAD;
+    if(mq.matches){if(!S.ready){back.style.display='none';return;}pad=S.padCss;}
+    else if(back.style.maskImage){back.style.webkitMaskImage='';back.style.maskImage='';}
+    back.style.display='';
+    back.style.left=(car.offsetLeft-pad)+'px';back.style.top=(car.offsetTop-pad)+'px';
+    back.style.width=(car.offsetWidth+pad*2)+'px';back.style.height=(car.offsetHeight+pad*2)+'px';};
+  const refit=()=>{if(mq.matches){startSampling();if(maskLoaded&&Math.abs(builtFor-car.offsetWidth)>0.5)build();}fit();};
+  if(window.ResizeObserver)new ResizeObserver(refit).observe(car);
+  mq.addEventListener&&mq.addEventListener('change',refit);
+  window.addEventListener('resize',refit);window.addEventListener('load',refit);(car.complete?refit():car.addEventListener('load',refit,{once:true}));refit();
 })();
 /* cc135: desktop FX badge under the pie (between the PEP and CU outside labels):
    FX-only P&L since Nov 9 (published fx_pnl_cad = USD holdings' USD MV x (fx_now - Nov 9 baseline fx)) + currency weights. */

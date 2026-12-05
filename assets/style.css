@@ -2183,6 +2183,8 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 .site-header .brand-jaguar{isolation:isolate;z-index:1}
 }
 .sff-jag-back{position:absolute;left:0;top:0;z-index:0;pointer-events:none;background:var(--bg,#050b07);-webkit-mask:none;mask:none}
+/* cc226: mobile only — the runtime silhouette (set inline as mask-image) fills the backing box exactly */
+@media(max-width:1023.98px){.sff-jag-back{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}}
 /* cc133: thin separator between the green gain line and the hottest-stock line (only when both show) */
 .daily-pnl-strip:has(.daily-pnl-since.last-close:not([hidden]))+.daily-pnl-hot .hot-line{position:relative}
 .daily-pnl-strip:has(.daily-pnl-since.last-close:not([hidden]))+.daily-pnl-hot .hot-line::before{content:"";position:absolute;left:0;right:0;top:-3px;height:1px;background:rgba(0,255,120,.25);pointer-events:none}
