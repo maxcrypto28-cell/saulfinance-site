@@ -322,20 +322,38 @@ function spreadDesktopDonutLabels(){
       if(!p.hasAttribute('data-orig-points'))p.setAttribute('data-orig-points',p.getAttribute('points')||'');
       p.setAttribute('points',p.getAttribute('data-orig-points'));
     });
-    const cx=ox+ow/2,cy=oy+oh/2,baseR=160,baseSw=46,baseOuter=baseR+baseSw/2;
+    const cx=ox+ow/2,cy=oy+oh/2,baseR=160,baseSw=46,baseOuter=baseR+baseSw/2,baseInner=baseR-baseSw/2;
     const yPx=oh/rect.height;
-    const padVB=6*yPx;
-    let sMax=(Math.min(cy-(oy+padVB),(oy+oh)-padVB-cy))/baseOuter;
-    const pep=texts.find(t=>t.textContent.trim()==='PEP');
-    const cu=texts.find(t=>t.textContent.trim()==='CU');
-    const midYs=[pep,cu].filter(Boolean).map(t=>+t.getAttribute('y')).filter(n=>Number.isFinite(n));
-    if(midYs.length){
-      const rowMid=midYs.reduce((a,b)=>a+b,0)/midYs.length;
-      const badgeTop=rowMid-(38*yPx)/2;
-      const limit=badgeTop-16*yPx;
-      if(limit>cy)sMax=Math.min(sMax,(limit-cy)/baseOuter);
+    const screenScale=Math.min(rect.width/ow,rect.height/oh);
+    const vbAspect=ow/oh,recAspect=rect.width/rect.height;
+    let origX=rect.x,origY=rect.y;
+    if(recAspect>vbAspect)origX=rect.x+(rect.width-ow*screenScale)/2;
+    else origY=rect.y+(rect.height-oh*screenScale)/2;
+    const cyScreen=origY+(cy-oy)*screenScale;
+    const PAD=12,TARGET_GAP=20,LEFT_PAD=20;
+    const ccEl=document.querySelector('#holdings-page .cc-landing-tracker, #native-holdings .cc-landing-tracker');
+    const table=document.querySelector('#holdings-page .holdings-table-panel, #native-holdings .holdings-table-panel');
+    const status=[...document.querySelectorAll('button,a,summary,.chip')].find(e=>/dollar details|data status/i.test(e.textContent||''));
+    const ccR=ccEl&&ccEl.getBoundingClientRect();
+    const tR=table&&table.getBoundingClientRect();
+    const stR=status&&status.getBoundingClientRect();
+    let sMax=3;
+    if(ccR)sMax=Math.min(sMax,(cyScreen-(ccR.bottom+PAD))/(baseOuter*screenScale));
+    const bottomLimit=stR?stR.top-PAD:(rect.bottom-6);
+    sMax=Math.min(sMax,(bottomLimit-cyScreen)/(baseOuter*screenScale));
+    const lefts0=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='end');
+    const rights0=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='start');
+    const maxW=els=>els.length?Math.max(...els.map(t=>t.getBoundingClientRect().width)):0;
+    const leftW=maxW(lefts0),rightW=maxW(rights0);
+    const leaderPx=14;
+    if(tR&&ccR){
+      const maxGroup=(tR.left-TARGET_GAP)-(ccR.left+LEFT_PAD);
+      const ringMax=maxGroup-leftW-rightW-2*leaderPx;
+      if(ringMax>40)sMax=Math.min(sMax,ringMax/(2*baseOuter*screenScale));
     }
-    const s=Math.max(1,Math.min(1.3,sMax));
+    // cc224: grow as large as the column and vertical clearances allow (no 1.3 cap).
+    // The +$440 CAD tag moves into the hole so it no longer caps ring height.
+    const s=Math.max(1,sMax);
     svg.dataset.donutScale=String(s);
     const tf=`translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`;
     [...svg.children].filter(e=>e.tagName.toLowerCase()==='circle').forEach(c=>{
@@ -349,8 +367,7 @@ function spreadDesktopDonutLabels(){
       t.setAttribute('transform',tf+(base?' '+base:''));
     });
     const outer=baseOuter*s;
-    // Short leaders: readable gap from the scaled ring to the ticker column.
-    const gapVB=Math.max(14,14*yPx);
+    const gapVB=Math.max(14,leaderPx*yPx);
     const stubVB=Math.max(6,8*yPx);
     const inset=outer+gapVB;
     texts.forEach(t=>{
@@ -372,56 +389,16 @@ function spreadDesktopDonutLabels(){
         line.setAttribute('points',[p0,p1,p2,p3].map(pt=>pt.map(n=>n.toFixed(3)).join(',')).join(' '));
       }
     });
-    try{if(typeof paintFxBadge==='function')paintFxBadge();}catch(e){}
-    // If tight vertical space would park a ticker under the FX badge, push
-    // that column out just enough to clear it (leaders stay short otherwise).
-    const badge=document.querySelector('.fx-badge');
-    const br=badge&&!badge.hidden&&badge.getBoundingClientRect();
-    const ctm=svg.getScreenCTM();
-    if(br&&br.width>2&&ctm){
-      const inv=ctm.inverse();
-      const toSvgX=screenX=>{const p=svg.createSVGPoint();p.x=screenX;p.y=0;return p.matrixTransform(inv).x;};
-      const shift=(els,dx)=>{
-        if(!els.length||Math.abs(dx)<0.05)return;
-        els.forEach(t=>{
-          t.setAttribute('x',((+t.getAttribute('x'))||0)+dx);
-          const line=t.previousElementSibling;
-          if(line&&line.classList.contains('donut-leader')){
-            const pts=(line.getAttribute('points')||'').trim().split(/\s+/).filter(Boolean).map(v=>v.split(',').map(Number));
-            if(pts.length>=1){
-              pts[pts.length-1][0]+=dx;
-              line.setAttribute('points',pts.map(pt=>pt.map(n=>n.toFixed(3)).join(',')).join(' '));
-            }
-          }
-        });
-      };
-      const lefts=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='end');
-      const rights=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='start');
-      const pad=6;
-      if(lefts.length){
-        const edge=Math.max(...lefts.map(t=>t.getBoundingClientRect().right));
-        if(edge>br.left-pad)shift(lefts,toSvgX(br.left-pad)-toSvgX(edge));
-      }
-      if(rights.length){
-        const edge=Math.min(...rights.map(t=>t.getBoundingClientRect().left));
-        if(edge<br.right+pad)shift(rights,toSvgX(br.right+pad)-toSvgX(edge));
-      }
-    }
-    // cc223: slide the assembled pie (ring, short leaders, tickers, center
-    // text) toward The Machine. Ring size and leader lengths stay as in cc222.
-    const table=document.querySelector('#holdings-page .holdings-table-panel, #native-holdings .holdings-table-panel');
     const lefts2=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='end');
     const rights2=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='start');
     const ctm2=svg.getScreenCTM();
     if(table&&lefts2.length&&rights2.length&&ctm2){
-      const TARGET_GAP=20;
       const tL=table.getBoundingClientRect().left;
       const rightEdge=Math.max(...rights2.map(t=>t.getBoundingClientRect().right));
       let dxPx=(tL-TARGET_GAP)-rightEdge;
-      const col=document.querySelector('#holdings-page .cc-landing-tracker, #native-holdings .cc-landing-tracker');
-      const colLeft=(col||svg).getBoundingClientRect().left;
+      const colLeft=(ccEl||svg).getBoundingClientRect().left;
       const leftEdge=Math.min(...lefts2.map(t=>t.getBoundingClientRect().left));
-      const minLeft=colLeft+8;
+      const minLeft=colLeft+LEFT_PAD;
       if(leftEdge+dxPx<minLeft)dxPx=minLeft-leftEdge;
       if(Math.abs(dxPx)>=0.5){
         const p0=svg.createSVGPoint();p0.x=0;p0.y=0;
@@ -3864,13 +3841,53 @@ function paintFxBadge(data){
   el.hidden=false;
   const op=el.offsetParent||document.body,opr=op.getBoundingClientRect(),hr={left:opr.left+op.clientLeft-op.scrollLeft,top:opr.top+op.clientTop-op.scrollTop},texts=[...svg.querySelectorAll('text')]; // host may be display:contents: position against the real containing block
   const find=t=>{const n=texts.find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width>0);return n&&n.getBoundingClientRect();};
-  const pep=find('PEP'),cu=find('CU');
+    const pep=find('PEP'),cu=find('CU');
   const sr=svg.getBoundingClientRect();
   const slices=[...svg.children].filter(e=>e.tagName.toLowerCase()==='circle').map(q=>q.getBoundingClientRect()).filter(r=>r.width>2);
   const cx=slices.length?(Math.min(...slices.map(r=>r.left))+Math.max(...slices.map(r=>r.right)))/2:sr.left+sr.width/2;
-  const rowMid=pep&&cu?((pep.top+pep.bottom)/2+(cu.top+cu.bottom)/2)/2:(pep?(pep.top+pep.bottom)/2:sr.bottom-20);
-  el.style.left=Math.round(cx-hr.left-el.offsetWidth/2)+'px';
-  el.style.top=Math.round(rowMid-hr.top-el.offsetHeight/2)+'px';
+  const cy=slices.length?(Math.min(...slices.map(r=>r.top))+Math.max(...slices.map(r=>r.bottom)))/2:sr.top+sr.height/2;
+  const s=+svg.dataset.donutScale||1;
+  const vb=(svg.dataset.fullOrig||svg.getAttribute('viewBox')||'0 0 720 702').split(/\s+/).map(Number);
+  const ss=Math.min(sr.width/(vb[2]||720),sr.height/(vb[3]||702));
+  const inner=137*s*ss;
+  const asof=svg.querySelector('.donut-center-asof');
+  const asofR=asof&&asof.getBoundingClientRect();
+  const holeBottom=cy+inner-6;
+  const fitsHole=(left,top)=>{
+    const r={l:left,t:top,r:left+el.offsetWidth,b:top+el.offsetHeight};
+    if(asofR&&asofR.width&&!(r.b<asofR.top||r.t>asofR.bottom||r.r<asofR.left||r.l>asofR.right))return false;
+    const corners=[[r.l,r.t],[r.r,r.t],[r.l,r.b],[r.r,r.b]];
+    return corners.every(([x,y])=>Math.hypot(x-cx,y-cy)<=inner-1);
+  };
+  let left=cx-el.offsetWidth/2, top=null;
+  if(asofR&&asofR.width){
+    const t=asofR.bottom+6;
+    if(fitsHole(left,t))top=t;
+  }
+  if(top==null){
+    const t=cy+8;
+    if(fitsHole(left,t))top=t;
+  }
+  if(top==null){
+    // Short windows: the hole is too small, so sit in the leftover left-column gap.
+    const tickers=[...svg.querySelectorAll('.donut-labels .donut-ticker')].map(t=>t.getBoundingClientRect()).filter(r=>r.width>0);
+    const col=document.querySelector('#holdings-page .cc-landing-tracker, #native-holdings .cc-landing-tracker');
+    const colL=(col||svg).getBoundingClientRect().left;
+    const leftEdge=tickers.length?Math.min(...tickers.map(r=>r.left)):sr.left;
+    const gap=leftEdge-colL;
+    if(gap>el.offsetWidth+16){
+      left=colL+(gap-el.offsetWidth)/2;
+      top=cy-el.offsetHeight/2;
+    }else if(pep&&cu){
+      left=cx-el.offsetWidth/2;
+      top=((pep.top+pep.bottom)/2+(cu.top+cu.bottom)/2)/2-el.offsetHeight/2;
+    }else{
+      left=cx-el.offsetWidth/2;
+      top=sr.bottom-20-el.offsetHeight/2;
+    }
+  }
+  el.style.left=Math.round(left-hr.left)+'px';
+  el.style.top=Math.round(top-hr.top)+'px';
 }
 window.addEventListener('resize',()=>{try{paintFxBadge();}catch(e){}});
 
