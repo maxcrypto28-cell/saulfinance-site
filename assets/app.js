@@ -157,6 +157,8 @@ $('refresh').addEventListener('click',load);document.addEventListener('visibilit
  const viewport=$('portfolio-deck');
  viewport.addEventListener('wheel',event=>{
   if(event.ctrlKey||event.metaKey||dialogOpen()||event.target.closest('[data-scroll-region]'))return;
+  // cc219: desktop pages that are taller than the window scroll inside the page; wheel scrolls it until the end, then pages
+  if(!MOBILE.matches&&Math.abs(event.deltaY)>=Math.abs(event.deltaX)){const sl=event.target.closest('.content-slide');if(sl&&sl.scrollHeight>sl.clientHeight+1&&((event.deltaY>0&&sl.scrollTop+sl.clientHeight<sl.scrollHeight-1)||(event.deltaY<0&&sl.scrollTop>0)))return;}
   // Mobile pages scroll vertically; only a horizontal wheel/trackpad gesture changes pages there.
   if(MOBILE.matches&&Math.abs(event.deltaY)>=Math.abs(event.deltaX))return;
   const now=performance.now(),scale=event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1;
@@ -3995,7 +3997,7 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
     placeMute();
   };
   window.fitAudioDock=fitDock;
-  {let t;const later=()=>{clearTimeout(t);t=setTimeout(fitDock,180);};window.addEventListener('resize',later);window.addEventListener('load',later);mq.addEventListener&&mq.addEventListener('change',later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);later();setTimeout(fitDock,1500);}
+  {let t;const later=()=>{clearTimeout(t);t=setTimeout(fitDock,180);};window.addEventListener('resize',later);window.addEventListener('load',later);mq.addEventListener&&mq.addEventListener('change',later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);later();setTimeout(fitDock,1500);window.addEventListener('load',()=>[3500,7000].forEach(t=>setTimeout(()=>{fitDock._n=0;fitDock();},t)));} /* cc218: late re-fits once data, fonts and treat buttons have settled */
   mAll.addEventListener('click',e=>{e.stopPropagation();active='off';Object.keys(audio).forEach(k=>{const a=audio[k];fade(a,0,350,()=>a.pause())});remember();paint();cleanup();});
   paint();
   evs.forEach(n=>document.addEventListener(n,gesture,true));
@@ -4059,3 +4061,23 @@ function fitFoldRow(){
   window.addEventListener('resize',later);window.addEventListener('load',later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
   const go=()=>{const t=document.getElementById('portfolio-deck'),h=document.querySelector('.header-market-stack');if(window.MutationObserver){const mo=new MutationObserver(later);if(t)mo.observe(t,{childList:true,subtree:true,characterData:true});if(h)mo.observe(h,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});}later();};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
+/* cc219: pages 2-5 on desktop: the Rev hint hangs below the header at the far left and used to sit on the
+   "CONTENT PAGE n / 5" eyebrow when the header grows. Push each of those pages' content down just far enough
+   (8px clear of the hint). Holdings has its own layout and is left alone. */
+function fitRevClear(){
+  const desk=window.matchMedia('(min-width:1024px)').matches,hint=document.querySelector('.sff-rev-hint');
+  const slides=[...document.querySelectorAll('.content-slide')].filter(x=>x.id!=='holdings-page');
+  slides.forEach(x=>{x.style.paddingTop='';x.classList.remove('rev-mask');});
+  if(!desk||!hint)return;
+  const hr=hint.getBoundingClientRect();if(!hr.width)return;
+  slides.forEach(x=>{const e=x.querySelector('.eyebrow');if(!e)return;const q=document.createRange();q.selectNodeContents(e);const r=q.getBoundingClientRect(),sl=x.getBoundingClientRect().left;
+    if(!r.width||r.left-sl>hr.right+8)return;
+    const need=hr.bottom+8-r.top;if(need>0)x.style.paddingTop=Math.ceil(parseFloat(getComputedStyle(x).paddingTop)+need)+'px';
+    const st=x.getBoundingClientRect().top;x.style.setProperty('--rev-x',Math.ceil(hr.right+8-(document.getElementById('portfolio-deck')||document.body).getBoundingClientRect().left)+'px');x.style.setProperty('--rev-y',Math.ceil(hr.bottom+8-st)+'px');});
+  /* a page taller than the window scrolls inside itself: keep scrolled content from passing under the hint */
+  slides.forEach(x=>{x.classList.toggle('rev-mask',x.scrollHeight>x.clientHeight+1&&x.style.getPropertyValue('--rev-x')!=='');});
+}
+(function(){let t;const later=d=>{clearTimeout(t);t=setTimeout(()=>{try{fitRevClear();}catch(e){}},d||350);};
+  window.addEventListener('resize',()=>later(500));window.addEventListener('load',()=>{later(300);[1500,3800,7300].forEach(d=>setTimeout(()=>later(10),d));});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>later(100));})();

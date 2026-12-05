@@ -2948,3 +2948,27 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #holdings-page .holdings-table-panel .machine-count{justify-self:start;text-align:left}
 }
 }
+
+/* cc219: Dividends page on desktop. The header/heading cards take a fixed height, so on short windows the Monthly
+   payments box (a 1fr row) was squeezed to ~66px and its chart, month labels and everything below were cut off.
+   The box now has a guaranteed minimum height and the page scrolls inside itself when the window is shorter. */
+@media(min-width:1024px){
+#dividends.slide{overflow-x:hidden;overflow-y:auto;grid-template-rows:max-content minmax(430px,1fr) max-content max-content;scrollbar-width:thin;scrollbar-color:#244331 transparent}
+#dividends.slide .income-native{height:100%;min-height:430px}
+#dividends .monthly-panel{min-height:430px}
+#dividends .income-chart-wrap{min-height:162px}
+}
+
+@media(min-width:1024px){
+.content-slide.rev-mask{-webkit-mask-image:linear-gradient(to right,transparent 0,transparent var(--rev-x),#000 var(--rev-x)),linear-gradient(to bottom,transparent 0,transparent var(--rev-y),#000 var(--rev-y));mask-image:linear-gradient(to right,transparent 0,transparent var(--rev-x),#000 var(--rev-x)),linear-gradient(to bottom,transparent 0,transparent var(--rev-y),#000 var(--rev-y))}
+}
+
+/* cc219: Sectors and Outlook on desktop: same rule. Their content box keeps a guaranteed minimum height (so the sector
+   rows and the 5-year table are never cut) and the page scrolls inside itself when the window is shorter. */
+@media(min-width:1024px){
+#sectors.slide,#outlook.slide{overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#244331 transparent}
+#sectors.slide{grid-template-rows:max-content minmax(272px,1fr) max-content}
+#outlook.slide{grid-template-rows:max-content minmax(384px,1fr) max-content}
+#sectors.slide .sectors-native{min-height:272px}
+#outlook.slide .outlook-grid{min-height:384px}
+}
