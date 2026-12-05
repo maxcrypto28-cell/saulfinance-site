@@ -306,11 +306,9 @@ function spreadDesktopDonutLabels(){
     const [ox,oy,ow,oh]=parts;
     const rect=svg.getBoundingClientRect();
     if(rect.width<2||rect.height<2||oh<2)return;
-    // Widen the viewBox to the SVG's display aspect so side labels can
-    // reach the covered-calls box edges, without scaling Y or the ring.
-    const W=oh*(rect.width/rect.height);
-    const minX=(ox+ow/2)-W/2;
-    svg.setAttribute('viewBox', minX+' '+oy+' '+W+' '+oh);
+    // cc222: keep the authored viewBox so the ring stays centered in the pie
+    // cell; do not stretch labels out to the covered-calls chip edges.
+    svg.setAttribute('viewBox', orig);
     const group=svg.querySelector('.donut-labels');
     if(!group)return;
     const texts=[...group.querySelectorAll('.donut-ticker')];
@@ -323,39 +321,90 @@ function spreadDesktopDonutLabels(){
       if(!p.hasAttribute('data-orig-points'))p.setAttribute('data-orig-points',p.getAttribute('points')||'');
       p.setAttribute('points',p.getAttribute('data-orig-points'));
     });
-    const ctm=svg.getScreenCTM();
-    if(!ctm)return;
-    const inv=ctm.inverse();
-    const toSvgX=screenX=>{
-      const p=svg.createSVGPoint();
-      p.x=screenX;p.y=0;
-      return p.matrixTransform(inv).x;
-    };
-    const chip=document.querySelector('#holdings-page .cc-landing-tracker, #native-holdings .cc-landing-tracker');
-    const target=chip&&chip.getBoundingClientRect().width>2?chip.getBoundingClientRect():rect;
-    const shift=(els,dx)=>{
-      if(!els.length||Math.abs(dx)<0.05)return;
-      els.forEach(t=>{
-        t.setAttribute('x',((+t.getAttribute('x'))||0)+dx);
-        const line=t.previousElementSibling;
-        if(line&&line.classList.contains('donut-leader')){
-          const pts=(line.getAttribute('points')||'').trim().split(/\s+/).filter(Boolean).map(s=>s.split(',').map(Number));
-          if(pts.length>=1){
-            pts[pts.length-1][0]+=dx;
-            line.setAttribute('points',pts.map(pt=>pt.map(n=>n.toFixed(3)).join(',')).join(' '));
-          }
-        }
-      });
-    };
-    const lefts=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='end');
-    const rights=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='start');
-    if(lefts.length){
-      const edge=Math.min(...lefts.map(t=>t.getBoundingClientRect().left));
-      shift(lefts, toSvgX(target.left)-toSvgX(edge));
+    const cx=ox+ow/2,cy=oy+oh/2,baseR=160,baseSw=46,baseOuter=baseR+baseSw/2;
+    const yPx=oh/rect.height;
+    const padVB=6*yPx;
+    let sMax=(Math.min(cy-(oy+padVB),(oy+oh)-padVB-cy))/baseOuter;
+    const pep=texts.find(t=>t.textContent.trim()==='PEP');
+    const cu=texts.find(t=>t.textContent.trim()==='CU');
+    const midYs=[pep,cu].filter(Boolean).map(t=>+t.getAttribute('y')).filter(n=>Number.isFinite(n));
+    if(midYs.length){
+      const rowMid=midYs.reduce((a,b)=>a+b,0)/midYs.length;
+      const badgeTop=rowMid-(38*yPx)/2;
+      const limit=badgeTop-16*yPx;
+      if(limit>cy)sMax=Math.min(sMax,(limit-cy)/baseOuter);
     }
-    if(rights.length){
-      const edge=Math.max(...rights.map(t=>t.getBoundingClientRect().right));
-      shift(rights, toSvgX(target.right)-toSvgX(edge));
+    const s=Math.max(1,Math.min(1.3,sMax));
+    svg.dataset.donutScale=String(s);
+    const tf=`translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`;
+    [...svg.children].filter(e=>e.tagName.toLowerCase()==='circle').forEach(c=>{
+      if(!c.hasAttribute('data-orig-tf'))c.setAttribute('data-orig-tf',c.getAttribute('transform')||'');
+      const base=c.getAttribute('data-orig-tf');
+      c.setAttribute('transform',tf+(base?' '+base:''));
+    });
+    svg.querySelectorAll('.donut-center-value, .donut-center-label, .donut-center-asof').forEach(t=>{
+      if(!t.hasAttribute('data-orig-tf'))t.setAttribute('data-orig-tf',t.getAttribute('transform')||'');
+      const base=t.getAttribute('data-orig-tf');
+      t.setAttribute('transform',tf+(base?' '+base:''));
+    });
+    const outer=baseOuter*s;
+    // Short leaders: readable gap from the scaled ring to the ticker column.
+    const gapVB=Math.max(14,14*yPx);
+    const stubVB=Math.max(6,8*yPx);
+    const inset=outer+gapVB;
+    texts.forEach(t=>{
+      const line=t.previousElementSibling;
+      const origPts=(line&&(line.getAttribute('data-orig-points')||line.getAttribute('points'))||'').trim();
+      const pts=origPts.split(/\s+/).filter(Boolean).map(v=>v.split(',').map(Number));
+      if(!pts.length||!Number.isFinite(pts[0][0]))return;
+      const side=(t.getAttribute('text-anchor')||'')==='end'?'left':'right';
+      const sign=side==='right'?1:-1;
+      const y=+t.getAttribute('y')||pts[pts.length-1][1];
+      const a=Math.atan2(pts[0][1]-cy,pts[0][0]-cx);
+      const p0=[cx+outer*Math.cos(a),cy+outer*Math.sin(a)];
+      const p1=[cx+(outer+stubVB)*Math.cos(a),cy+(outer+stubVB)*Math.sin(a)];
+      const xLabel=cx+sign*inset;
+      const p2=[cx+sign*(outer+stubVB),y];
+      const p3=[xLabel,y];
+      t.setAttribute('x',xLabel.toFixed(3));
+      if(line&&line.classList.contains('donut-leader')){
+        line.setAttribute('points',[p0,p1,p2,p3].map(pt=>pt.map(n=>n.toFixed(3)).join(',')).join(' '));
+      }
+    });
+    try{if(typeof paintFxBadge==='function')paintFxBadge();}catch(e){}
+    // If tight vertical space would park a ticker under the FX badge, push
+    // that column out just enough to clear it (leaders stay short otherwise).
+    const badge=document.querySelector('.fx-badge');
+    const br=badge&&!badge.hidden&&badge.getBoundingClientRect();
+    const ctm=svg.getScreenCTM();
+    if(br&&br.width>2&&ctm){
+      const inv=ctm.inverse();
+      const toSvgX=screenX=>{const p=svg.createSVGPoint();p.x=screenX;p.y=0;return p.matrixTransform(inv).x;};
+      const shift=(els,dx)=>{
+        if(!els.length||Math.abs(dx)<0.05)return;
+        els.forEach(t=>{
+          t.setAttribute('x',((+t.getAttribute('x'))||0)+dx);
+          const line=t.previousElementSibling;
+          if(line&&line.classList.contains('donut-leader')){
+            const pts=(line.getAttribute('points')||'').trim().split(/\s+/).filter(Boolean).map(v=>v.split(',').map(Number));
+            if(pts.length>=1){
+              pts[pts.length-1][0]+=dx;
+              line.setAttribute('points',pts.map(pt=>pt.map(n=>n.toFixed(3)).join(',')).join(' '));
+            }
+          }
+        });
+      };
+      const lefts=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='end');
+      const rights=texts.filter(t=>(t.getAttribute('text-anchor')||'')==='start');
+      const pad=6;
+      if(lefts.length){
+        const edge=Math.max(...lefts.map(t=>t.getBoundingClientRect().right));
+        if(edge>br.left-pad)shift(lefts,toSvgX(br.left-pad)-toSvgX(edge));
+      }
+      if(rights.length){
+        const edge=Math.min(...rights.map(t=>t.getBoundingClientRect().left));
+        if(edge<br.right+pad)shift(rights,toSvgX(br.right+pad)-toSvgX(edge));
+      }
     }
   }catch(e){}
 }

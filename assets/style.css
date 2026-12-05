@@ -2172,7 +2172,8 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 .header-holdings-aside .page-one-heading-copy>span:first-child{margin-bottom:1px}
 }
 /* cc130: opaque backing under the header Jaguar (rain no longer bleeds through the car; still visible all around it) */
-.site-header .brand-jaguar{position:relative}
+/* cc222: isolate backing+image at every size so rain cannot composite through the animated WebP */
+.site-header .brand-jaguar{position:relative;isolation:isolate}
 .site-header .brand-jaguar-img{position:relative;z-index:1}
 /* cc147: on mobile the transparent header lets rain show through the car; isolate the mask backing + image as one layer above the rain */
 @media(max-width:1023px){
