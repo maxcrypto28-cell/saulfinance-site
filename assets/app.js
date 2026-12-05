@@ -4068,15 +4068,17 @@ function fitFoldRow(){
 function fitRevClear(){
   const desk=window.matchMedia('(min-width:1024px)').matches,hint=document.querySelector('.sff-rev-hint');
   const slides=[...document.querySelectorAll('.content-slide')].filter(x=>x.id!=='holdings-page');
-  slides.forEach(x=>{x.style.paddingTop='';x.classList.remove('rev-mask');});
-  if(!desk||!hint)return;
-  const hr=hint.getBoundingClientRect();if(!hr.width)return;
-  slides.forEach(x=>{const e=x.querySelector('.eyebrow');if(!e)return;const q=document.createRange();q.selectNodeContents(e);const r=q.getBoundingClientRect(),sl=x.getBoundingClientRect().left;
-    if(!r.width||r.left-sl>hr.right+8)return;
-    const need=hr.bottom+8-r.top;if(need>0)x.style.paddingTop=Math.ceil(parseFloat(getComputedStyle(x).paddingTop)+need)+'px';
-    const st=x.getBoundingClientRect().top;x.style.setProperty('--rev-x',Math.ceil(hr.right+8-(document.getElementById('portfolio-deck')||document.body).getBoundingClientRect().left)+'px');x.style.setProperty('--rev-y',Math.ceil(hr.bottom+8-st)+'px');});
-  /* a page taller than the window scrolls inside itself: keep scrolled content from passing under the hint */
-  slides.forEach(x=>{x.classList.toggle('rev-mask',x.scrollHeight>x.clientHeight+1&&x.style.getPropertyValue('--rev-x')!=='');});
+  const setPad=(x,add)=>{const cur=x._revAdd||0;if(add===cur)return;const st=x.scrollTop,base=parseFloat(getComputedStyle(x).paddingTop)-cur;x.style.paddingTop=add?(base+add)+'px':'';x._revAdd=add;x.scrollTop=st;};
+  const hr=hint&&hint.getBoundingClientRect();
+  if(!desk||!hr||!hr.width){slides.forEach(x=>{setPad(x,0);x.classList.remove('rev-mask');});return;}
+  const dl=(document.getElementById('portfolio-deck')||document.body).getBoundingClientRect().left;
+  slides.forEach(x=>{const e=x.querySelector('.eyebrow');if(!e){x.classList.remove('rev-mask');return;}
+    const q=document.createRange();q.selectNodeContents(e);const r=q.getBoundingClientRect(),sr=x.getBoundingClientRect();
+    if(!r.width||r.left-sr.left>hr.right+8){setPad(x,0);x.classList.remove('rev-mask');return;}
+    const natural=r.top+x.scrollTop-(x._revAdd||0);setPad(x,Math.max(0,Math.ceil(hr.bottom+8-natural)));
+    x.style.setProperty('--rev-x',Math.ceil(hr.right+8-dl)+'px');x.style.setProperty('--rev-y',Math.ceil(hr.bottom+8-sr.top)+'px');
+    /* a page taller than the window scrolls inside itself: keep scrolled content from passing under the hint */
+    x.classList.toggle('rev-mask',x.scrollHeight>x.clientHeight+1);});
 }
 (function(){let t;const later=d=>{clearTimeout(t);t=setTimeout(()=>{try{fitRevClear();}catch(e){}},d||350);};
   window.addEventListener('resize',()=>later(500));window.addEventListener('load',()=>{later(300);[1500,3800,7300].forEach(d=>setTimeout(()=>later(10),d));});
