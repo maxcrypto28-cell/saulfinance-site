@@ -3279,7 +3279,20 @@ loadUpcomingDividends();
   // cc131: scare frames (native art faces LEFT -> nat:-1 so dir=-1 still means 'facing left')
   const SCARE={look:{...F('scare_look_left',210,111,94.9),nat:-1},prone:[{...F('scare_prone_1',255,73,115.2),nat:-1},{...F('scare_prone_2',268,76,118.4),nat:-1}],pounce:{...F('scare_pounce_open',210,106,100.4),nat:-1}};
   const TREAT=F('treat',56,39,27.3),EAT_FRONT=(139-62.3-6); // treat ~27px wide on desktop; mouth reach in frame px
-  [...WALK,...Object.values(POSE),...LEAP,FEED.crouch,...FEED.run,...FEED.eat,FEED.happy,TREAT,SCARE.look,SCARE.pounce].forEach(f=>{const i=new Image();i.src=f.src;i.decode?.().catch(()=>{});});
+  /* cc228: fetch+decode every cat frame once into a kept blob: URL so walk swaps never revalidate on the network.
+     Throwaway preloads (cc113) were eligible for GC; live cache-control is max-age=0, so each img.src swap could hitch. */
+  const CAT_CACHE=new Map(),CAT_KEEP=[]; // src -> blob URL; CAT_KEEP holds decoded Images for the page lifetime
+  const catUrl=src=>CAT_CACHE.get(src)||src;
+  const ALL_CAT=[...WALK,...Object.values(POSE),...LEAP,FEED.crouch,...FEED.run,...FEED.eat,FEED.happy,TREAT,SCARE.look,SCARE.pounce,...SCARE.prone,{src:'/assets/cat/truffles_icon.png?v=cc134'}];
+  const catReady=Promise.all(ALL_CAT.map(async f=>{
+    if(!f||!f.src||CAT_CACHE.has(f.src))return;
+    try{
+      const r=await fetch(f.src,{cache:'force-cache'});if(!r.ok)return;
+      const url=URL.createObjectURL(await r.blob());
+      const im=new Image();im.src=url;await im.decode().catch(()=>{});
+      CAT_KEEP.push(im);CAT_CACHE.set(f.src,url);
+    }catch(e){}
+  }));
   const img=document.createElement('img');
   img.className='sff-cat';img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';img.draggable=false;
   img.src=POSE.idle.src;header.appendChild(img);
@@ -3423,7 +3436,7 @@ loadUpcomingDividends();
   function edgeTurn(now){pendPose=null;state='pose';fr=POSE.idle;until=now+rnd(650,950);edgeHold=true;}
   function draw(){
     const k=g.k;
-    if(cur!==fr){cur=fr;img.src=fr.src;img.style.width=(fr.w*k)+'px';img.style.height=(fr.h*k)+'px';img.style.transformOrigin=(fr.cx/fr.w*100).toFixed(2)+'% 100%';}
+    const src=catUrl(fr.src);if(cur!==fr){cur=fr;img.src=src;img.style.width=(fr.w*k)+'px';img.style.height=(fr.h*k)+'px';img.style.transformOrigin=(fr.cx/fr.w*100).toFixed(2)+'% 100%';}
     img.style.transform=`translate3d(${(c-fr.cx*k).toFixed(1)}px,${(y-fr.h*k).toFixed(1)}px,0) scaleX(${dir*(fr.nat||1)})`;
   }
   function edgeAhead(){ // road step within reach in the walking direction
@@ -3657,7 +3670,10 @@ loadUpcomingDividends();
   let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{geom();if(state==='leap'){c=L.c1;state='walk';L=null;}if(state==='feed'){FD=null;treat.hidden=true;state='walk';mark('done');}c=Math.max(lo(),Math.min(hi(),c));y=floorAt(c);if(target>hi()||target<lo())pickTarget();draw();},120);});
   window.addEventListener('load',()=>{geom();if(state!=='leap')y=floorAt(c);});
   still.addEventListener?.('change',()=>{if(!still.matches)start();else{geom();state='pose';fr=POSE.sit;L=null;draw();}});
-  start();
+  const applyCached=()=>{if(CAT_CACHE.has(POSE.idle.src))img.src=catUrl(POSE.idle.src);if(CAT_CACHE.has(TREAT.src))treat.src=catUrl(TREAT.src);
+    const ico='/assets/cat/truffles_icon.png?v=cc134';if(CAT_CACHE.has(ico))BTNS.forEach(b=>b.querySelectorAll('img.cat-emo').forEach(i=>{i.src=catUrl(ico);}));cur=null;};
+  const go=()=>{applyCached();start();};
+  Promise.race([catReady,new Promise(r=>setTimeout(r,8000))]).then(go,go);
 })();
 
 /* cc112: "Rev the Car" — hold-only pedal button; overlays a spinning rear wheel + tyre smoke on the existing Jaguar (the Jaguar itself is untouched). */
