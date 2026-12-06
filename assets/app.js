@@ -736,7 +736,10 @@ function clockNow(){
   if(MOBQ.matches){ // cc226 (mobile only): clear the rain in the car's real silhouette (alpha-built, holes filled, ~1.5px dilated), not a rectangle
    const S=window.__sffCarSil;if(S&&S.ready&&S.canvas){const q=S.padCss;ctx.save();ctx.globalCompositeOperation='destination-out';ctx.drawImage(S.canvas,r.left-q,r.top-q,r.width+q*2,r.height+q*2);ctx.restore();}
    const sd=document.querySelector('div.rain');if(sd&&sd.style.clipPath)sd.style.clipPath='';return;}
-  const pad=6;ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';ctx.fillRect(r.left-pad,r.top-pad,r.width+pad*2,r.height+pad*2);ctx.restore();const side=document.querySelector('div.rain');if(side){const sr=side.getBoundingClientRect(),cut=Math.ceil(sr.right-(r.left-pad)+1);side.style.clipPath=cut>0?'inset(0 '+cut+'px 0 0)':'';}}catch(e){}}
+  const pad=6;let px=r.left-pad,py=r.top-pad,pw=r.width+pad*2,ph=r.height+pad*2;
+  // cc227: clip the punched rect above the header-road stroke so the continuous green line is not erased under the car
+  const hd=document.querySelector('.site-header');if(hd){const cap=hd.getBoundingClientRect().bottom-1.625;if(py+ph>cap)ph=Math.max(0,cap-py);}
+  ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';ctx.fillRect(px,py,pw,ph);ctx.restore();const side=document.querySelector('div.rain');if(side){const sr=side.getBoundingClientRect(),cut=Math.ceil(sr.right-(r.left-pad)+1);side.style.clipPath=cut>0?'inset(0 '+cut+'px 0 0)':'';}}catch(e){}}
  function size(){const ratio=Math.min(window.devicePixelRatio||1,1.5);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);columns=Math.min(width<700?14:42,Math.ceil(width/36));draw(0)}
  function draw(time){ctx.clearRect(0,0,width,height);ctx.font='14px ui-monospace, monospace';ctx.textAlign='center';const letters='SAULFINANCE';
   for(let c=0;c<columns;c++){const x=(c+.5)*width/columns,period=height+460,speed=23+(c%4)*7,head=((time/1000*speed+c*91)%period)-40;
@@ -3857,7 +3860,9 @@ loadUpcomingDividends();
     else if(back.style.maskImage){back.style.webkitMaskImage='';back.style.maskImage='';}
     back.style.display='';
     back.style.left=(car.offsetLeft-pad)+'px';back.style.top=(car.offsetTop-pad)+'px';
-    back.style.width=(car.offsetWidth+pad*2)+'px';back.style.height=(car.offsetHeight+pad*2)+'px';};
+    back.style.width=(car.offsetWidth+pad*2)+'px';back.style.height=(car.offsetHeight+pad*2)+'px';
+    // cc227 (desktop): clip the solid backing just above the header-road stroke (1.25px at y=h-0.5, plus 0.5px AA cushion)
+    if(!mq.matches){const hd=document.querySelector('.site-header');if(hd){const cap=hd.getBoundingClientRect().bottom-1.625,top=back.getBoundingClientRect().top;if(cap>top)back.style.height=(cap-top)+'px';}}};
   const refit=()=>{if(mq.matches){startSampling();if(maskLoaded&&Math.abs(builtFor-car.offsetWidth)>0.5)build();}fit();};
   if(window.ResizeObserver)new ResizeObserver(refit).observe(car);
   mq.addEventListener&&mq.addEventListener('change',refit);
