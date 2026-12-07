@@ -2119,6 +2119,32 @@ function paintIndexes(data){
 }
 
 const BRAND_EMOJI={MCD:'🍟'};
+/* cc230: self-hosted circular logos for the Best performer line. Only tickers with a real file under /assets/logos/ are listed; missing names render no logo. */
+const HOLDING_LOGOS=Object.freeze({
+  /* none yet: Wealthsimple no longer publishes logged-out quote pages or logo assets for these holdings */
+});
+function hotLogoSrc(sym){
+  const t=displayTicker(sym);
+  return Object.prototype.hasOwnProperty.call(HOLDING_LOGOS,t)?`/assets/logos/${encodeURIComponent(t)}.png?v=cc230`:'';
+}
+const HOT_LOGO_KEEP=[];
+function preloadHoldingLogos(){
+  for(const t of Object.keys(HOLDING_LOGOS)){
+    const src=hotLogoSrc(t);if(!src)continue;
+    const im=new Image();im.src=src;HOT_LOGO_KEEP.push(im);
+    const link=document.createElement('link');link.rel='preload';link.as='image';link.href=src;document.head.appendChild(link);
+  }
+}
+preloadHoldingLogos();
+function hotLogoHtml(winners){
+  const seen=new Set();let html='';
+  for(const w of winners||[]){
+    const t=displayTicker(w&&w.symbol),src=hotLogoSrc(t);
+    if(!src||seen.has(t))continue;seen.add(t);
+    html+=`<img class="hot-logo" src="${esc(src)}" alt="" width="18" height="18" decoding="async">`;
+  }
+  return html;
+}
 function paintHotOtd(data=lastPnlData, marketOpen=lastPnlOpen){
   lastPnlData=data;
   lastPnlOpen=marketOpen;
@@ -2158,7 +2184,7 @@ function paintHotOtd(data=lastPnlData, marketOpen=lastPnlOpen){
       const h=holdingLookup(w.symbol),url=h?stockAnalysisUrl(h):'',lbl=esc(name?(w.symbol+' '+name):w.symbol);
       return (url?`<a class="hot-link" href="${esc(url)}" target="_blank" rel="noopener">${lbl}</a>`:lbl)+' '+esc(formatHotPct(w.pct));
     });
-    return '<span class="hot-line">🔥'+brandAll+' '+items.join(' · ')+' · Best performer OTD '+brandAll+'🔥</span>';
+    return '<span class="hot-line">🔥'+hotLogoHtml(winners)+brandAll+' '+items.join(' · ')+' · Best performer OTD '+brandAll+'🔥</span>';
   };
   const nodes=[...document.querySelectorAll('.daily-pnl-hot')];
   nodes.forEach(el=>{
