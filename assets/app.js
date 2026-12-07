@@ -3569,15 +3569,28 @@ loadUpcomingDividends();
       mark('scare');return true;
     }catch(e){SC=null;if(state==='scare')state='walk';return false;}
   }
-  function hiss(){const AC=window.sffAudio(false);if(!AC)return; // cc133: synthesized cat hiss (high-passed white noise, attack/sustain/decay ~0.95 s)
+  /* cc229: real CC0 cat hiss (Zabuhailo). Preload fetch+decode so the scare plays instantly; fall back to the cc133 synth only if the file fails. */
+  const HISS_URL='/assets/cat/hiss.mp3?v=cc229',HISS_GAIN=1.035; // sample -18.1 LUFS vs old render -18.4 LUFS
+  let hissBuf=null,hissRaw=null;
+  const hissDecode=()=>{const AC=window.sffAudio&&window.sffAudio(false);if(!AC||!hissRaw||hissBuf)return;
+    AC.decodeAudioData(hissRaw.slice(0)).then(b=>{hissBuf=b;}).catch(()=>{});};
+  (async()=>{try{const r=await fetch(HISS_URL,{cache:'force-cache'});if(!r.ok)return;hissRaw=await r.arrayBuffer();hissDecode();
+    document.addEventListener('pointerdown',hissDecode,{passive:true});}catch(e){}})();
+  function hissSynth(){const AC=window.sffAudio(false);if(!AC)return; // cc133 fallback: synthesized cat hiss (high-passed white noise, attack/sustain/decay ~0.95 s)
     try{const t=AC.currentTime+0.02,D=0.95,out=AC.createGain();out.gain.value=0.15;out.connect(AC.destination);
       const nb=AC.createBuffer(1,Math.round(AC.sampleRate*(D+0.1)),AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
       const ns=AC.createBufferSource();ns.buffer=nb;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;hp.Q.value=0.8;
       const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=4800;pk.Q.value=1.5;pk.gain.value=6;
       const env=AC.createGain();env.gain.setValueAtTime(0.0001,t);env.gain.exponentialRampToValueAtTime(1,t+0.06);env.gain.setValueAtTime(1,t+0.62);env.gain.exponentialRampToValueAtTime(0.0001,t+D);
-      const fl=AC.createOscillator(),fd=AC.createGain();fl.frequency.value=31;fd.gain.value=0.15;fl.connect(fd);fd.connect(env.gain); // slight breathy flutter
+      const fl=AC.createOscillator(),fd=AC.createGain();fl.frequency.value=31;fd.gain.value=0.15;fl.connect(fd);fd.connect(env.gain);
       ns.connect(hp);hp.connect(pk);pk.connect(env);env.connect(out);ns.start(t);fl.start(t);ns.stop(t+D+0.05);fl.stop(t+D+0.05);
       setTimeout(()=>{try{out.disconnect();}catch(e){}},(D+0.4)*1000);}catch(e){}}
+  function hiss(){const AC=window.sffAudio(false);if(!AC)return;
+    const play=buf=>{const t=AC.currentTime+0.02,src=AC.createBufferSource();src.buffer=buf;const out=AC.createGain();out.gain.value=HISS_GAIN;src.connect(out);out.connect(AC.destination);src.start(t);setTimeout(()=>{try{out.disconnect();}catch(e){}},(buf.duration+0.5)*1000);};
+    if(hissBuf){try{play(hissBuf);return;}catch(e){}}
+    if(hissRaw){AC.decodeAudioData(hissRaw.slice(0)).then(b=>{hissBuf=b;try{play(b);}catch(e){hissSynth();}}).catch(()=>hissSynth());return;}
+    hissSynth();
+  }
   function scareFinish(){SC=null;if(state==='scare'){state='walk';dir=-1;const n=performance.now();pickTarget();resume(n);mark('scare-end');}}
   function scareEnd(){if(!SC){if(state==='scare')scareFinish();return;}
     if(SC.hissUntil){if(document.hidden)scareFinish();return;} // already hissing: let it finish (the rev reset calls end() again)
