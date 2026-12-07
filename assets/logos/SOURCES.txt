@@ -1,0 +1,190 @@
+Company logos on the Best performer line (cc231)
+Source: Wikimedia Commons, or the English Wikipedia infobox file when that is the official current mark.
+Files are self-hosted at assets/logos/<DISPLAY_TICKER>.png, about 128×128 px, for a cap-height circle on the site.
+Only freely licensed files are used. Wikipedia non-free / fair-use-only infobox logos were not copied.
+
+HOLDINGS WITH A LOGO
+====================
+BNS
+  file:     assets/logos/BNS.png
+  source:   File:Scotiabank logo.svg
+  page:     https://commons.wikimedia.org/wiki/File:Scotiabank_logo.svg
+  licence:  Public domain
+  artist:   Scotiabank
+  credit:   scotiabank.com
+  notes:    Current English Scotiabank wordmark
+
+CM
+  file:     assets/logos/CM.png
+  source:   File:CIBC logo 2021.svg
+  page:     https://en.wikipedia.org/wiki/File:CIBC_logo_2021.svg
+  licence:  PD
+  artist:   Canadian Imperial Bank of Commerce
+  credit:   https://www.cibc.com/en/brand/ambitions-made-real.html
+  notes:    Current 2021 CIBC identity; cropped to the official diamond mark so it reads at cap height
+
+CNR
+  file:     assets/logos/CNR.png
+  source:   File:CN Railway logo.svg
+  page:     https://commons.wikimedia.org/wiki/File:CN_Railway_logo.svg
+  licence:  Public domain
+  artist:   Allan Fleming
+  credit:   This vector image was created by converting the Encapsulated PostScript file available at Brands of the World (view • download). Remember not all content there is in general free, see Commons:Fair use for more.This tag does not indicate the copyright status of the attached work. A normal copyright tag is still required. See Commons:Licensing. redrawn per CN branding guidelines
+  notes:    CN “wet noodle” wordmark
+
+H
+  file:     assets/logos/H.png
+  source:   File:Hydro-one-teal-new-logo.svg
+  page:     https://commons.wikimedia.org/wiki/File:Hydro-one-teal-new-logo.svg
+  licence:  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  artist:   Jasonsomai
+  credit:   Own work
+  notes:    Hydro One current swirl mark, cropped from the official logo file (CC BY-SA 4.0; attribution below)
+
+IRM
+  file:     assets/logos/IRM.png
+  source:   File:Iron Mountain (logo).svg
+  page:     https://en.wikipedia.org/wiki/File:Iron_Mountain_(logo).svg
+  licence:  PD
+  artist:   iron Mountain
+  credit:   http://www.ironmountain.com/media/IM_logo.svg
+  notes:    Iron Mountain mountain-peaks mark, cropped from the official logo file
+
+JNJ
+  file:     assets/logos/JNJ.png
+  source:   File:JNJ Logo New.svg
+  page:     https://commons.wikimedia.org/wiki/File:JNJ_Logo_New.svg
+  licence:  Public domain
+  artist:   Johnson & Johnson Services, Inc.
+  credit:   https://jnj-content-lab2.brightspotcdn.com/ac/25/bd2078f54d5992dd486ed26140ce/johnson-johnson-logo.svg
+  notes:    Current Johnson & Johnson wordmark
+
+KO
+  file:     assets/logos/KO.png
+  source:   File:Coca-Cola logo.svg
+  page:     https://commons.wikimedia.org/wiki/File:Coca-Cola_logo.svg
+  licence:  Public domain
+  artist:   The Coca-Cola Company
+  credit:   https://www.coca-cola.com
+  notes:    Coca-Cola script wordmark (brand mark of The Coca-Cola Company)
+
+LMT
+  file:     assets/logos/LMT.png
+  source:   File:Lockheed Martin logo (2).svg
+  page:     https://commons.wikimedia.org/wiki/File:Lockheed_Martin_logo_(2).svg
+  licence:  Public domain
+  artist:   Lockheed Martin
+  credit:   Own work using: https://www.lockheedmartin.com/content/dam/lockheed-martin/general/lm-logo.svg
+  notes:    Current Lockheed Martin wordmark (post-2022)
+
+MCD
+  file:     assets/logos/MCD.png
+  source:   File:McDonald's Golden Arches.svg
+  page:     https://commons.wikimedia.org/wiki/File:McDonald%27s_Golden_Arches.svg
+  licence:  Public domain
+  artist:   McDonald's
+  credit:   Unknown sourceUnknown source, but may be obtained from McDonald's
+  notes:    McDonald’s golden arches
+
+NNN
+  file:     assets/logos/NNN.png
+  source:   File:NNN-REIT NYSE R-logo rgb.svg
+  page:     https://commons.wikimedia.org/wiki/File:NNN-REIT_NYSE_R-logo_rgb.svg
+  licence:  Public domain
+  artist:   NNNIRTeam
+  credit:   Own work
+  notes:    NNN REIT official diamond-N mark, cropped from the current logo lockup
+
+NOC
+  file:     assets/logos/NOC.png
+  source:   File:Northrop Grumman logo blue-on-clear 2020.svg
+  page:     https://commons.wikimedia.org/wiki/File:Northrop_Grumman_logo_blue-on-clear_2020.svg
+  licence:  Public domain
+  artist:   Northrop Grumman
+  credit:   https://www.northropgrumman.com/who-we-are/new-northrop-grumman-logo/ (source PDF)
+  notes:    Current Northrop Grumman wordmark (2020)
+
+O
+  file:     assets/logos/O.png
+  source:   File:Realty Income logo.svg
+  page:     https://commons.wikimedia.org/wiki/File:Realty_Income_logo.svg
+  licence:  Public domain
+  artist:   Realty Income Corporation
+  credit:   https://s21.q4cdn.com/421822989/files/doc_financials/2017/annual/Realty-Income-2017-Annual-Report.pdf
+  notes:    Realty Income house/cube mark, cropped from the official wordmark lockup
+
+PEP
+  file:     assets/logos/PEP.png
+  source:   File:Pepsi 2023.svg
+  page:     https://commons.wikimedia.org/wiki/File:Pepsi_2023.svg
+  licence:  Public domain
+  artist:   ™/®PepsiCo, Inc.
+  credit:   Logopedia
+  notes:    Current Pepsi globe (PepsiCo brand mark; reads in a circle)
+
+POW
+  file:     assets/logos/POW.png
+  source:   File:Power-Corporation-of-Canada-Logo.svg
+  page:     https://commons.wikimedia.org/wiki/File:Power-Corporation-of-Canada-Logo.svg
+  licence:  Public domain
+  artist:   Power Corporation of Canada
+  credit:   https://ised-isde.canada.ca/cipo/trademark-search/1004232
+  notes:    Power Corporation of Canada monogram
+
+RTX
+  file:     assets/logos/RTX.png
+  source:   File:RTX Raytheon Technologies logo.svg
+  page:     https://commons.wikimedia.org/wiki/File:RTX_Raytheon_Technologies_logo.svg
+  licence:  Public domain
+  artist:   RTX Corporation
+  credit:   Own work using: https://prd-sc101-cdn.rtx.com/-/media/themes/raytheon-technologies/rtx-shared/rtx-theme/images/rtx_logo.svg?rev=57e660dbd2ee4ef6895a84799210c5bf&w=354&hash=31622B399A01E1F4EADA1A61EE2E0101
+  notes:    Current RTX wordmark and starburst
+
+RY
+  file:     assets/logos/RY.png
+  source:   File:RBC logo.jpg
+  page:     https://commons.wikimedia.org/wiki/File:RBC_logo.jpg
+  licence:  CC0  http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  artist:   Raysonho @ Open Grid Scheduler / Grid Engine
+  credit:   This file was derived from: KingStreetWRBC.jpg:
+  notes:    Royal Bank of Canada shield (Commons photo of the official mark, CC0)
+
+V
+  file:     assets/logos/V.png
+  source:   File:Visa Inc. logo (2021–present).svg
+  page:     https://commons.wikimedia.org/wiki/File:Visa_Inc._logo_(2021%E2%80%93present).svg
+  licence:  Public domain
+  artist:   Visa Inc., Nikon1803, Gameposo, and Tokyoship
+  credit:   Own work using: https://www.visa.com/
+  notes:    Current Visa wordmark (2021–present)
+
+WM
+  file:     assets/logos/WM.png
+  source:   File:Waste Management partial logo.svg
+  page:     https://commons.wikimedia.org/wiki/File:Waste_Management_partial_logo.svg
+  licence:  Public domain
+  artist:   Waste Management
+  credit:   SVG code found on official website
+  notes:    Waste Management WM mark
+
+WMT
+  file:     assets/logos/WMT.png
+  source:   File:Walmart spark (2025).svg
+  page:     https://commons.wikimedia.org/wiki/File:Walmart_spark_(2025).svg
+  licence:  Public domain
+  artist:   Walmart
+  credit:   https://brandcenter.walmart.com/brand/brand-identity/spark
+  notes:    Current 2025 Walmart spark
+
+HOLDINGS WITH NO LOGO
+=====================
+CNQ     Canadian Natural Resources — English Wikipedia has File:Canadian Natural Logo.svg (infobox) but it is tagged non-free / fair use, so it was not copied. No freely licensed Commons file.
+CRT.UN  CT REIT — no Wikimedia Commons or English Wikipedia page/file for the issuer logo.
+CU      Canadian Utilities Limited — English Wikipedia (via the ATCO article) has File:Canadian-utilities-ltd-logo.PNG but it is tagged non-free / fair use, so it was not copied. The ATCO Group logo was not used (parent, not CU). No freely licensed Commons file for CU itself.
+EIF     Exchange Income Corporation — no Wikimedia Commons or English Wikipedia logo file found.
+ENB     Enbridge Inc. — English Wikipedia has File:Enbridge Inc, Logo 2022.svg (infobox) but it is tagged non-free / fair use, so it was not copied. No freely licensed Commons file.
+PPL     Pembina Pipeline — English Wikipedia has File:Pembinalogo.svg (infobox) but it is tagged non-free / fair use, so it was not copied. No freely licensed Commons file.
+PZA     Pizza Pizza Royalty — English Wikipedia has File:Pizza Pizza Logo.svg (infobox) but it is tagged non-free / fair use, so it was not copied. No freely licensed Commons file.
+SOBO    South Bow Corporation — no Wikimedia Commons or English Wikipedia logo file found (newer issuer).
+
+CTGO and VGFCQ are excluded from the public site and were not researched.

@@ -2119,13 +2119,11 @@ function paintIndexes(data){
 }
 
 const BRAND_EMOJI={MCD:'🍟'};
-/* cc230: self-hosted circular logos for the Best performer line. Only tickers with a real file under /assets/logos/ are listed; missing names render no logo. */
-const HOLDING_LOGOS=Object.freeze({
-  /* none yet: Wealthsimple no longer publishes logged-out quote pages or logo assets for these holdings */
-});
+/* cc231: self-hosted circular logos for the Best performer line. Only tickers with a real file under /assets/logos/ are listed; missing names render no logo. */
+const HOLDING_LOGOS=Object.freeze({BNS:1,CM:1,CNR:1,H:1,IRM:1,JNJ:1,KO:1,LMT:1,MCD:1,NNN:1,NOC:1,O:1,PEP:1,POW:1,RTX:1,RY:1,V:1,WM:1,WMT:1});
 function hotLogoSrc(sym){
   const t=displayTicker(sym);
-  return Object.prototype.hasOwnProperty.call(HOLDING_LOGOS,t)?`/assets/logos/${encodeURIComponent(t)}.png?v=cc230`:'';
+  return Object.prototype.hasOwnProperty.call(HOLDING_LOGOS,t)?`/assets/logos/${encodeURIComponent(t)}.png?v=cc231`:'';
 }
 const HOT_LOGO_KEEP=[];
 function preloadHoldingLogos(){
@@ -2218,6 +2216,14 @@ function paintHotOtd(data=lastPnlData, marketOpen=lastPnlOpen){
     }
   }
 }
+
+
+window.sffForceBest=function(sym,pct){
+  const saved=lastPnlData,savedOpen=lastPnlOpen;
+  const p=Number(pct),t=displayTicker(sym);
+  try{paintHotOtd({holdings_day_pct:[{symbol:t,pct:Number.isFinite(p)?p:1.6}]},"force");}
+  finally{lastPnlData=saved;lastPnlOpen=savedOpen;}
+};
 
 function paintDonutSlices(s){
   const host=document.querySelector('#native-holdings .allocation-overview');
