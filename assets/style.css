@@ -3005,3 +3005,8 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 @media(max-width:1023.98px){
 #audio-desk-host{display:none!important}
 }
+/* cc233: mobile after close — the last session's result (green or red) takes the meta line's place, between Since Nov 9 and Best performer; meta stays during the session or when no close data exists */
+@media(max-width:1023.98px){
+#daily-pnl-strip:has(.daily-pnl-since.last-close:not([hidden])) .daily-pnl-meta{display:none}
+#daily-pnl-strip .daily-pnl-since.last-close{order:4}
+}
