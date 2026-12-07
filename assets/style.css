@@ -160,9 +160,9 @@ html{scroll-behavior:smooth}body{overflow-wrap:anywhere}header,main{width:100%;m
 .daily-pnl-hot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:2px 8px;margin:0 0 8px;min-width:0;line-height:1.25;font:600 13px/1.25 ui-monospace,monospace;color:var(--green);font-variant-numeric:tabular-nums}
 .daily-pnl-hot[hidden]{display:none!important}
 /* cc230: circular issuer logo beside the fire on the Best performer line, sized to the text */
-/* cc231: logo circle is cap-height of the line (~0.85em), vertically centered with the text */
+/* cc232: logo circle is cap-height of the line, vertically centered, with a 0.25em gap before the ticker */
 .daily-pnl-hot .hot-line{display:inline-flex;align-items:center;white-space:nowrap;min-width:0}
-.daily-pnl-hot .hot-logo{display:inline-block;font:inherit;width:1cap;height:1cap;border-radius:50%;object-fit:contain;background:#fff;flex:none;pointer-events:none;margin:0 .14em 0 .08em;box-shadow:inset 0 0 0 1px rgba(0,255,120,.22)}
+.daily-pnl-hot .hot-logo{display:inline-block;font:inherit;width:1cap;height:1cap;border-radius:50%;object-fit:contain;background:#fff;flex:none;pointer-events:none;margin:0 .25em 0 .08em;box-shadow:inset 0 0 0 1px rgba(0,255,120,.22)}
 .daily-pnl-streak{display:flex;align-items:baseline;justify-content:flex-start;margin:0 0 6px;min-width:0;font:500 11px/1.2 ui-monospace,monospace;color:var(--green);font-variant-numeric:tabular-nums;letter-spacing:.2px}
 .daily-pnl-streak[hidden]{display:none!important}
 .hot-otd{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font:600 10px/1.2 ui-monospace,monospace;color:var(--green);white-space:nowrap;vertical-align:middle}

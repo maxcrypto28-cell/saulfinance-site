@@ -1,4 +1,4 @@
-Company logos on the Best performer line (cc231)
+Company logos on the Best performer line (cc232)
 Source: Wikimedia Commons, or the English Wikipedia infobox file when that is the official current mark.
 Files are self-hosted at assets/logos/<DISPLAY_TICKER>.png, about 128×128 px, for a cap-height circle on the site.
 Only freely licensed files are used. Wikipedia non-free / fair-use-only infobox logos were not copied.
@@ -7,12 +7,12 @@ HOLDINGS WITH A LOGO
 ====================
 BNS
   file:     assets/logos/BNS.png
-  source:   File:Scotiabank logo.svg
-  page:     https://commons.wikimedia.org/wiki/File:Scotiabank_logo.svg
+  source:   File:Logo Scotiabank (Kanada).svg
+  page:     https://commons.wikimedia.org/wiki/File:Logo_Scotiabank_(Kanada).svg
   licence:  Public domain
-  artist:   Scotiabank
-  credit:   scotiabank.com
-  notes:    Current English Scotiabank wordmark
+  artist:   Not mentioned by the uploader (SVG produced with Inkscape by de:Benutzer:Sa-se)
+  credit:   Logo der Scotiabank (Wikimedia Commons)
+  notes:    Official Scotiabank S-globe symbol, cropped from the PD lockup so it reads at cap height (the English wordmark File:Scotiabank logo.svg is unreadable at this size)
 
 CM
   file:     assets/logos/CM.png
@@ -39,7 +39,7 @@ H
   licence:  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
   artist:   Jasonsomai
   credit:   Own work
-  notes:    Hydro One current swirl mark, cropped from the official logo file (CC BY-SA 4.0; attribution below)
+  notes:    Hydro One current swirl mark, cropped from the official logo file so the complete swirl is centred in the circle (CC BY-SA 4.0; attribution below). Not Hydro-Québec.
 
 IRM
   file:     assets/logos/IRM.png
@@ -49,15 +49,6 @@ IRM
   artist:   iron Mountain
   credit:   http://www.ironmountain.com/media/IM_logo.svg
   notes:    Iron Mountain mountain-peaks mark, cropped from the official logo file
-
-JNJ
-  file:     assets/logos/JNJ.png
-  source:   File:JNJ Logo New.svg
-  page:     https://commons.wikimedia.org/wiki/File:JNJ_Logo_New.svg
-  licence:  Public domain
-  artist:   Johnson & Johnson Services, Inc.
-  credit:   https://jnj-content-lab2.brightspotcdn.com/ac/25/bd2078f54d5992dd486ed26140ce/johnson-johnson-logo.svg
-  notes:    Current Johnson & Johnson wordmark
 
 KO
   file:     assets/logos/KO.png
@@ -75,7 +66,7 @@ LMT
   licence:  Public domain
   artist:   Lockheed Martin
   credit:   Own work using: https://www.lockheedmartin.com/content/dam/lockheed-martin/general/lm-logo.svg
-  notes:    Current Lockheed Martin wordmark (post-2022)
+  notes:    Official star from the current (post-2022) Lockheed Martin mark, cropped from the PD lockup so it reads at cap height
 
 MCD
   file:     assets/logos/MCD.png
@@ -94,15 +85,6 @@ NNN
   artist:   NNNIRTeam
   credit:   Own work
   notes:    NNN REIT official diamond-N mark, cropped from the current logo lockup
-
-NOC
-  file:     assets/logos/NOC.png
-  source:   File:Northrop Grumman logo blue-on-clear 2020.svg
-  page:     https://commons.wikimedia.org/wiki/File:Northrop_Grumman_logo_blue-on-clear_2020.svg
-  licence:  Public domain
-  artist:   Northrop Grumman
-  credit:   https://www.northropgrumman.com/who-we-are/new-northrop-grumman-logo/ (source PDF)
-  notes:    Current Northrop Grumman wordmark (2020)
 
 O
   file:     assets/logos/O.png
@@ -138,7 +120,7 @@ RTX
   licence:  Public domain
   artist:   RTX Corporation
   credit:   Own work using: https://prd-sc101-cdn.rtx.com/-/media/themes/raytheon-technologies/rtx-shared/rtx-theme/images/rtx_logo.svg?rev=57e660dbd2ee4ef6895a84799210c5bf&w=354&hash=31622B399A01E1F4EADA1A61EE2E0101
-  notes:    Current RTX wordmark and starburst
+  notes:    Official RTX starburst, cropped from the current PD lockup so it reads at cap height
 
 RY
   file:     assets/logos/RY.png
@@ -183,6 +165,8 @@ CRT.UN  CT REIT — no Wikimedia Commons or English Wikipedia page/file for the 
 CU      Canadian Utilities Limited — English Wikipedia (via the ATCO article) has File:Canadian-utilities-ltd-logo.PNG but it is tagged non-free / fair use, so it was not copied. The ATCO Group logo was not used (parent, not CU). No freely licensed Commons file for CU itself.
 EIF     Exchange Income Corporation — no Wikimedia Commons or English Wikipedia logo file found.
 ENB     Enbridge Inc. — English Wikipedia has File:Enbridge Inc, Logo 2022.svg (infobox) but it is tagged non-free / fair use, so it was not copied. No freely licensed Commons file.
+JNJ     Johnson & Johnson — only freely licensed Commons/enwiki files are wordmarks (File:JNJ Logo New.svg, File:Johnson and Johnson Logo.svg, File:The new logo of Johnson & Johnson.png). Those are unreadable at cap height, and no freely licensed symbol mark was found, so the file was not kept.
+NOC     Northrop Grumman — only freely licensed Commons files are wordmarks (File:Northrop Grumman logo blue-on-clear 2020.svg and earlier wordmarks). No freely licensed symbol mark was found, so the file was not kept.
 PPL     Pembina Pipeline — English Wikipedia has File:Pembinalogo.svg (infobox) but it is tagged non-free / fair use, so it was not copied. No freely licensed Commons file.
 PZA     Pizza Pizza Royalty — English Wikipedia has File:Pizza Pizza Logo.svg (infobox) but it is tagged non-free / fair use, so it was not copied. No freely licensed Commons file.
 SOBO    South Bow Corporation — no Wikimedia Commons or English Wikipedia logo file found (newer issuer).

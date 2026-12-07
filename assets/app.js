@@ -2119,11 +2119,11 @@ function paintIndexes(data){
 }
 
 const BRAND_EMOJI={MCD:'🍟'};
-/* cc231: self-hosted circular logos for the Best performer line. Only tickers with a real file under /assets/logos/ are listed; missing names render no logo. */
-const HOLDING_LOGOS=Object.freeze({BNS:1,CM:1,CNR:1,H:1,IRM:1,JNJ:1,KO:1,LMT:1,MCD:1,NNN:1,NOC:1,O:1,PEP:1,POW:1,RTX:1,RY:1,V:1,WM:1,WMT:1});
+/* cc232: self-hosted circular logos for the Best performer line. Only tickers with a real file under /assets/logos/ are listed; missing names render no logo. */
+const HOLDING_LOGOS=Object.freeze({BNS:1,CM:1,CNR:1,H:1,IRM:1,KO:1,LMT:1,MCD:1,NNN:1,O:1,PEP:1,POW:1,RTX:1,RY:1,V:1,WM:1,WMT:1});
 function hotLogoSrc(sym){
   const t=displayTicker(sym);
-  return Object.prototype.hasOwnProperty.call(HOLDING_LOGOS,t)?`/assets/logos/${encodeURIComponent(t)}.png?v=cc231`:'';
+  return Object.prototype.hasOwnProperty.call(HOLDING_LOGOS,t)?`/assets/logos/${encodeURIComponent(t)}.png?v=cc232`:'';
 }
 const HOT_LOGO_KEEP=[];
 function preloadHoldingLogos(){
@@ -2180,7 +2180,7 @@ function paintHotOtd(data=lastPnlData, marketOpen=lastPnlOpen){
     const items=winners.map(w=>{
       const name=withName?(desktop?holdingFullName(w.symbol):holdingShortName(w.symbol)):'';
       const h=holdingLookup(w.symbol),url=h?stockAnalysisUrl(h):'',lbl=esc(name?(w.symbol+' '+name):w.symbol);
-      return (url?`<a class="hot-link" href="${esc(url)}" target="_blank" rel="noopener">${lbl}</a>`:lbl)+' '+esc(formatHotPct(w.pct));
+      return (url?`<a class="hot-link" href="${esc(url)}" target="_blank" rel="noopener">${lbl}</a>`:lbl)+'\u00a0'+esc(formatHotPct(w.pct));
     });
     return '<span class="hot-line">🔥'+hotLogoHtml(winners)+brandAll+' '+items.join(' · ')+' · Best performer OTD '+brandAll+'🔥</span>';
   };
