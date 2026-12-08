@@ -3010,3 +3010,24 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #daily-pnl-strip:has(.daily-pnl-since.last-close:not([hidden])) .daily-pnl-meta{display:none}
 #daily-pnl-strip .daily-pnl-since.last-close{order:4}
 }
+/* cc234: laptop/desktop fixes (min-width 1024px); mobile is unchanged from cc233 */
+@media(min-width:1024px) and (max-width:1599.98px){
+/* "?" sits inline to the right of "1/5 accounts" instead of hanging onto the tab bar */
+.header-holdings-aside .tfsa-info-toggle{top:auto;bottom:-1px;left:calc(50% + 38px);transform:none;margin:0;width:14px;height:14px;min-width:14px;font-size:10px}
+}
+@media(min-width:1024px){
+/* expanded Trades stay inside The Machine panel and scroll there, never over the header */
+#holdings-page .holdings-table-panel:has(.portfolio-additions.is-open),#native-holdings .holdings-table-panel:has(.portfolio-additions.is-open){position:relative}
+.holdings-table-panel .portfolio-additions{position:static}
+.holdings-table-panel .portfolio-additions .pa-body{top:8px;bottom:auto;left:8px;right:8px;max-height:calc(100% - 62px);overflow:auto;margin:0;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+/* Dividends: one compact top row — received total + list, next payment beside it */
+#dividends.slide .dividends-heading{display:grid!important;grid-template-columns:max-content max-content minmax(0,1fr) auto;grid-template-rows:auto auto auto auto;grid-template-areas:none;column-gap:32px;row-gap:0;align-items:start;margin-bottom:0!important;height:auto}
+#dividends.slide .dividends-heading>.eyebrow{grid-area:auto;grid-column:1;grid-row:1}
+#dividends.slide .dividends-heading>h2{grid-area:auto;grid-column:1;grid-row:2}
+#dividends.slide .dividends-heading>.lede{display:none}
+#dividends.slide .dividends-heading .received-div-card .received-primary{grid-column:1;grid-row:3 / span 2;align-self:start}
+#dividends.slide .dividends-heading .received-div-card .received-secondary{grid-column:2;grid-row:2 / span 3;align-self:center;justify-self:start}
+#dividends.slide .dividends-heading .dividends-heading-cards>#next-dividend-card{grid-column:3;grid-row:1 / span 4;justify-self:start;align-self:center;position:relative;top:0!important;margin:0}
+#dividends .dividends-heading>.income-totals{grid-column:4;grid-row:1 / span 4;display:flex!important;flex-direction:column;gap:8px;align-self:center;justify-self:end;width:min(360px,100%);margin:0}
+#dividends .dividends-heading>.income-totals>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+}
