@@ -299,6 +299,19 @@ function formatShares(n){
  if(Number.isInteger(v)||Math.abs(v-Math.round(v))<1e-9)return Math.round(v).toLocaleString('en-CA')+' sh';
  return v.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2})+' sh';
 }
+function placeCoveredCallIncome(){
+  // cc235: desktop/laptop — lift the covered-call income summary into the page-title row (compact, no box).
+  try{
+   const host0=document.querySelector('#native-covered-calls');
+   const inc=document.querySelector('#native-covered-calls > .cc-income')||document.querySelector('#covered-calls .slide-heading > .cc-income');if(!inc)return; // prefer the freshly rendered copy
+   const heading=document.querySelector('#covered-calls .slide-heading');
+   const host=host0;if(!heading||!host)return;
+   const desk=window.matchMedia('(min-width:1024px)').matches;
+   heading.querySelectorAll(':scope > .cc-income').forEach(x=>{if(x!==inc)x.remove();}); // drop a stale copy left from an earlier render
+   if(desk){if(inc.parentElement!==heading)heading.appendChild(inc);}
+   else if(inc.parentElement!==host)host.insertBefore(inc,host.firstChild);
+  }catch(e){}
+ }
 // cc234: desktop Dividends — move the Annual gross / Net reinvestable totals into the top heading row (right of Next payment); mobile gets them back.
 function placeDividendTotals(){
  try{
@@ -311,6 +324,7 @@ function placeDividendTotals(){
  }catch(e){}
 }
 window.matchMedia('(min-width:1024px)').addEventListener?.('change',placeDividendTotals);
+window.matchMedia('(min-width:1024px)').addEventListener?.('change',()=>{try{placeCoveredCallIncome();ccStrikeNoteAlign();}catch(e){}});
 // Desktop: full labelled viewBox. Mobile: taller labelled viewBox for top-N tickers (not ring crop).
 function spreadDesktopDonutLabels(){
   try{
@@ -425,6 +439,8 @@ function spreadDesktopDonutLabels(){
         const p1=svg.createSVGPoint();p1.x=dxPx;p1.y=0;
         const inv=ctm2.inverse();
         const dxUser=p1.matrixTransform(inv).x-p0.matrixTransform(inv).x;
+        // cc235: no horizontal shift toward The Machine — keep the donut centred in its column.
+        dxUser=0;
         const prepend=el=>{
           const cur=el.getAttribute('transform')||'';
           el.setAttribute('transform',`translate(${dxUser} 0)`+(cur?' '+cur:''));
@@ -1383,6 +1399,7 @@ function renderCoveredCalls(data){
   const income=open.length?`<section class="native-panel cc-income" aria-label="Covered call income"><div class="cc-income-row"><div class="cc-income-head"><span class="cc-income-label">Covered call income</span><strong class="cc-income-value">${moneySigned(premiumSum,'CAD')}</strong></div>${learn}</div><details class="cc-strategy"><summary><span class="cc-strategy-title">My strategy</span><span class="cc-strategy-tag">Credits in. Shares stay.</span></summary><ul><li>Sell calls about one month out, with strikes 6–8% above the current price.</li><li>If the stock gets within 2% of the strike, roll out to next month at a higher strike.</li><li>Only roll for a net credit, never a debit.</li><li>Never let shares get called away.</li></ul></details><p class="cc-strike-note">% To strike = how far the stock has to climb for the <u>degenerate</u> (who paid me) to make money, betting it would pass the strike before expiration.</p><p class="cc-income-line">${incomeLine}</p></section>`:'';
 
   host.innerHTML=`${income}<div class="cc-cards" data-scroll-region tabindex="0">${cards}</div>${histTable}`;
+  try{placeCoveredCallIncome();}catch(e){}
   try{ccStrikeNoteAlign();}catch(e){}
   if(!host.dataset.ccToggle){host.dataset.ccToggle='1'; // cc115: desktop compact rows expand on click / Enter / Space
     host.addEventListener('click',e=>{
@@ -3963,7 +3980,7 @@ function paintFxBadge(data){
   const svg=document.querySelector('#native-holdings .native-donut');
   let el=document.querySelector('.fx-badge');
   const fx=data&&Number(data.fx_pnl_cad),w=data&&data.currency_weights;
-  if(!svg||!window.matchMedia('(min-width:1024px)').matches||!Number.isFinite(fx)||!w||w.USD==null||w.CAD==null){if(el)el.hidden=true;return;}
+  if(!svg||!window.matchMedia('(min-width:1024px)').matches||!Number.isFinite(fx)||!w||w.USD==null||w.CAD==null){if(el)el.hidden=true;if(svg)svg.querySelectorAll('[data-cc235-shift]').forEach(t=>{const pre=t.dataset.cc235Shift;const cur=t.getAttribute('transform')||'';if(pre&&cur.startsWith(pre))t.setAttribute('transform',cur.slice(pre.length).trim());delete t.dataset.cc235Shift;});return;}
   const host=svg.parentElement;if(!host)return;
   if(!el){el=document.createElement('div');el.className='fx-badge';host.appendChild(el);
     if(window.ResizeObserver)new ResizeObserver(()=>{try{paintFxBadge();}catch(e){}}).observe(svg);}
@@ -3972,6 +3989,9 @@ function paintFxBadge(data){
   el.innerHTML=`<span class="fx-pnl ${up?'is-up':'is-down'}">${up?'+':'\u2212'}${amt} CAD</span><span class="fx-mix">\u{1F1FA}\u{1F1F8} ${Math.round(w.USD)}% \u00b7 \u{1F1E8}\u{1F1E6} ${Math.round(w.CAD)}%</span>`;
   el.title=`FX P&L since Nov 9: USD holdings revalued from ${data.fx_inception_cad_per_usd??'Nov 9'} to ${data.fx_cad_per_usd??'now'} CAD per USD`;
   el.hidden=false;
+  // cc235: undo a previous centre-stack lift / badge shrink before re-measuring (spreadDesktopDonutLabels may already have reset it).
+  svg.querySelectorAll('[data-cc235-shift]').forEach(t=>{const pre=t.dataset.cc235Shift;const cur=t.getAttribute('transform')||'';if(pre&&cur.startsWith(pre))t.setAttribute('transform',cur.slice(pre.length).trim());delete t.dataset.cc235Shift;});
+  el.style.transform='';el.style.transformOrigin='';delete svg.dataset.fxHoleFit;
   const op=el.offsetParent||document.body,opr=op.getBoundingClientRect(),hr={left:opr.left+op.clientLeft-op.scrollLeft,top:opr.top+op.clientTop-op.scrollTop},texts=[...svg.querySelectorAll('text')]; // host may be display:contents: position against the real containing block
   const find=t=>{const n=texts.find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width>0);return n&&n.getBoundingClientRect();};
     const pep=find('PEP'),cu=find('CU');
@@ -4000,6 +4020,33 @@ function paintFxBadge(data){
   if(top==null){
     const t=cy+8;
     if(fitsHole(left,t))top=t;
+  }
+  if(top==null&&asofR&&asofR.width){
+    // cc235: short desktop windows — move the centre text stack up inside the hole (and shrink the badge only if
+    // needed) so the FX badge sits inside the ring directly below "CAD HOLDINGS" / LIVE, never outside.
+    const ctr=[svg.querySelector('.donut-center-value'),svg.querySelector('.donut-center-label'),asof].filter(Boolean);
+    const ctm=svg.getScreenCTM();
+    const k=ctm&&ctm.d?ctm.d:ss;
+    const boxes=ctr.map(t=>t.getBoundingClientRect());
+    const inHole=(w,t,b)=>Math.hypot(w/2+2,t-cy)<=inner-1&&Math.hypot(w/2+2,b-cy)<=inner-1;
+    const bw0=el.offsetWidth,bh0=el.offsetHeight;
+    outer:
+    for(const bs of [1,0.95,0.9,0.85,0.8,0.75,0.7,0.65]){
+      const bw=bw0*bs,bh=bh0*bs;
+      for(let d=0;d<=inner;d+=1){
+        const moved=boxes.map(r=>({w:r.width,t:r.top-d,b:r.bottom-d}));
+        if(!moved.every(r=>inHole(r.w,r.t,r.b)))break;
+        const bt=moved[moved.length-1].b+4;
+        if(inHole(bw,bt,bt+bh)){
+          const dyU=-d/k;
+          ctr.forEach(t=>{const cur=t.getAttribute('transform')||'';const pre=`translate(0 ${dyU.toFixed(3)})`;t.setAttribute('transform',pre+(cur?' '+cur:''));t.dataset.cc235Shift=pre;});
+          if(bs<1){el.style.transformOrigin='50% 0';el.style.transform=`scale(${bs})`;}
+          left=cx-bw0/2; top=bt; // layout box is bw0 wide; centred transform-origin keeps the scaled badge centred
+          svg.dataset.fxHoleFit=`badge ${bs} up ${d}`;
+          break outer;
+        }
+      }
+    }
   }
   if(top==null){
     // Short windows: the hole is too small, so sit in the leftover left-column gap.
@@ -4079,7 +4126,7 @@ async function loadPortfolioAdditions(){
   const joke=t=>(t.symbol==='PZA'&&Date.now()<Date.parse('2026-12-03T09:45:00Z'))?'<span class="pa-joke">CEO Tom P.</span>':'';
   const rows=list.map(t=>{const al=avgLine(t);return `<tr${al?' class="pa-has-avg"':''}><th scope="row">${saNameLink(holdingLookup(t.symbol)||t, t.symbol||'',"sa-link")}${joke(t)}</th><td data-label="Date">${dt(t.date)}</td><td data-label="Time">${t.time?esc(t.time)+(t.time_zone?' '+esc(t.time_zone):''):NR}</td><td data-label="Shares bought">${ok(t.shares)?esc(num(t.shares,4,4)):NR}</td><td data-label="Buy price">${ok(t.price)?esc(pre(t.currency)+num(t.price,2,4)):NR}</td><td data-label="Total cost">${ok(t.total)?esc(pre(t.currency)+num(t.total,2,2)):NR}</td></tr>${al}`;}).join('');
   const open=PA_OPEN;host.classList.toggle('is-open',open);
-  host.innerHTML=`<p class="pa-lead">DCA <span class="pa-lead-sub">[Dollar Cost Averaging]</span></p><button type="button" class="pa-toggle" aria-expanded="${open}" aria-controls="pa-body"><span class="pa-arrow" aria-hidden="true">▸</span><span class="pa-title">Additions to the portfolio [Trades]</span><span class="pa-count">${list.length}</span></button><div class="pa-body" id="pa-body"${open?'':' hidden'}><div class="pa-scroll"><table class="pa-table"><thead><tr><th scope="col">Ticker</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Shares bought</th><th scope="col">Buy price</th><th scope="col">Total cost</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  host.innerHTML=`<p class="pa-lead">DCA <span class="pa-lead-sub">[Dollar Cost Averaging]</span></p><button type="button" class="pa-toggle" aria-expanded="${open}" aria-controls="pa-body"><span class="pa-arrow" aria-hidden="true">▸</span><span class="pa-title">Additions to the portfolio [Trades]</span><span class="pa-count">${list.length}</span></button><div class="pa-body" id="pa-body" data-scroll-region${open?'':' hidden'}><div class="pa-scroll"><table class="pa-table"><thead><tr><th scope="col">Ticker</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Shares bought</th><th scope="col">Buy price</th><th scope="col">Total cost</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   host.hidden=false;
   if(!host.dataset.bound){host.dataset.bound='1';host.addEventListener('click',e=>{const b=e.target.closest('.pa-toggle');if(!b)return;const on=!host.classList.contains('is-open');PA_OPEN=on;host.classList.toggle('is-open',on);b.setAttribute('aria-expanded',String(on));const body=host.querySelector('.pa-body');if(body)body.hidden=!on;});}
 }
