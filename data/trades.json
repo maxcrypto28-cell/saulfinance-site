@@ -1,8 +1,24 @@
 {
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-08",
   "title": "Additions to the portfolio [Trades]",
   "notes": "Share purchases made after the Nov 9, 2026 launch, from the tracker's BOOKED CONTRIBUTION events (pending_events.csv) and all_time_baseline.json contributions. null = not recorded. Times are the Wealthsimple fill times as recorded; the Nov 11 PZA buys (Wealthsimple screenshots), the Nov 17 PZA record, and the Dec 1 PZA buy are explicitly Pacific; the other fill times are shown in the same owner-local Pacific time. avg_before/avg_after = average cost per share before/after the buy (book cost from positions.csv: Nov 9 price shown, not broker average). PZA avg is book cost per share from its first buy (Nov 11, 10:39 PT).",
   "trades": [
+    {
+      "symbol": "IRM",
+      "date": "2026-12-08",
+      "time": "12:42",
+      "time_zone": "PT",
+      "time_zone_recorded": true,
+      "shares": 0.1082,
+      "price": 105.1823,
+      "currency": "USD",
+      "total": 11.38,
+      "source": "Wealthsimple screenshot (owner, 2026-12-08)",
+      "note": "Market buy; funded by the JNJ dividend (US$11.39 net)",
+      "avg_before": 111.281332,
+      "avg_after": 111.248742,
+      "avg_source": "20.1634 sh, US$2243.81 book before; (2243.81 + 11.38) / 20.2716"
+    },
     {
       "symbol": "PZA",
       "date": "2026-12-01",
