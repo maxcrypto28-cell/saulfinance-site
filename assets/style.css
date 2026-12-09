@@ -3094,3 +3094,11 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 .fx-badge .fx-mix{font-size:9px}
 .fx-badge .fx-q{width:10px;height:10px;min-width:10px;font-size:7px}
 }
+
+/* cc240: mobile/tablet — the holdings slide scrolls internally (#holdings-page overflow-y:auto) while the FX badge's
+   containing block was .deck (transformed) outside that scroller, so the badge stayed put on screen as the donut scrolled.
+   Make the donut's panel the containing block so the absolutely positioned badge scrolls with the ring.
+   Desktop (>=1024px) is untouched: there .allocation-overview is display:contents and the page does not scroll. */
+@media(max-width:1023.98px){
+#holdings-page .allocation-overview{position:relative}
+}
