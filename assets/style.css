@@ -2207,11 +2207,11 @@ body:has(#close-clock:not([hidden])) .header-holdings-aside{
 /* cc134: mobile — green gain line moves to the bottom of the P&L strip, directly above the best-performer line (divider between them) */
 @media(max-width:1023.98px){#daily-pnl-strip .daily-pnl-since.last-close{order:5}}
 /* cc135: FX badge under the desktop pie */
-.fx-badge{display:none}
-@media(min-width:1024px){.fx-badge{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 9px;border:1px solid rgba(56,255,119,.28);border-radius:6px;background:rgba(5,11,7,.82);font:600 12px/1.15 ui-monospace,monospace;color:#8cbca0;white-space:nowrap;pointer-events:auto}
+/* cc239: FX badge on all views (mobile/tablet too) */
+.fx-badge{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 9px;border:1px solid rgba(56,255,119,.28);border-radius:6px;background:rgba(5,11,7,.82);font:600 12px/1.15 ui-monospace,monospace;color:#8cbca0;white-space:nowrap;pointer-events:auto}
 .fx-badge[hidden]{display:none}
 .fx-badge .fx-pnl.is-up{color:var(--green)}.fx-badge .fx-pnl.is-down{color:#ff5b5b}
-.fx-badge .fx-mix{font-weight:500;font-size:11px;color:#a9cdb6}}
+.fx-badge .fx-mix{font-weight:500;font-size:11px;color:#a9cdb6}
 
 /* cc140: '% to strike' explainer inside the covered-call strategy box (green, small). Desktop: in the empty right-hand area, right edge over the To strike column; mobile: below the existing text */
 #covered-calls .cc-strike-note{margin:0;color:var(--green);font-size:12px;line-height:1.4;flex:1 1 100%;width:100%;text-wrap:pretty}
@@ -3077,4 +3077,20 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 }
 @media(min-width:1600px){
 .header-holdings-aside .tfsa-info-toggle{top:auto;bottom:-1px;left:calc(50% + 38px);transform:none;margin:0;width:14px;height:14px;min-width:14px;font-size:10px}
+}
+
+/* cc239: the whole FX amount line ("+$498 CAD FX") is one underlined green link; small "?" right after FX inside the badge. */
+.fx-badge .fx-pnl{display:inline-flex;align-items:center;gap:4px}
+.fx-badge .fx-link{display:inline;min-height:0!important;min-width:0;margin:0;padding:0 0 1px!important;border:0!important;border-bottom:1.5px solid currentColor!important;border-radius:0;background:none!important;color:var(--green);font:700 1em/1.05 ui-monospace,monospace;letter-spacing:0;text-decoration:none;cursor:pointer;white-space:nowrap}
+.fx-badge .fx-pnl.is-down .fx-link{color:#ff5b5b}
+.fx-badge .fx-link:hover,.fx-badge .fx-link:focus-visible,.fx-badge .fx-link[aria-expanded="true"]{color:#8dffb0}
+.fx-badge .fx-q{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 auto;width:12px;height:12px;min-width:12px;min-height:0!important;margin:0;padding:0!important;border:1px solid currentColor!important;border-radius:50%;background:transparent!important;color:var(--green);font:700 8px/1 system-ui,-apple-system,sans-serif;letter-spacing:0;cursor:pointer}
+.fx-badge .fx-q:hover,.fx-badge .fx-q:focus-visible,.fx-badge .fx-q[aria-expanded="true"]{background:color-mix(in srgb,var(--green) 20%,transparent)!important}
+.fx-badge.fx-nomix .fx-mix{display:none}
+.fx-link-tip{position:fixed;z-index:60;width:max-content;max-width:min(17rem,calc(100vw - 16px));box-sizing:border-box;margin:0;padding:7px 10px;border:1px solid rgba(56,255,119,.45);border-radius:8px;background:#050b07;color:var(--green);font:500 12px/1.4 system-ui,-apple-system,sans-serif;text-align:left;letter-spacing:0;white-space:normal;box-shadow:0 8px 22px rgba(0,0,0,.6);pointer-events:none}
+.fx-link-tip[hidden]{display:none!important}
+@media(max-width:1023.98px){
+.fx-badge{gap:1px;padding:2px 6px;font-size:10px;z-index:3}
+.fx-badge .fx-mix{font-size:9px}
+.fx-badge .fx-q{width:10px;height:10px;min-width:10px;font-size:7px}
 }

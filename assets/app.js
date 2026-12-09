@@ -3980,22 +3980,23 @@ function paintFxBadge(data){
   const svg=document.querySelector('#native-holdings .native-donut');
   let el=document.querySelector('.fx-badge');
   const fx=data&&Number(data.fx_pnl_cad),w=data&&data.currency_weights;
-  if(!svg||!window.matchMedia('(min-width:1024px)').matches||!Number.isFinite(fx)||!w||w.USD==null||w.CAD==null){if(el)el.hidden=true;if(svg)svg.querySelectorAll('[data-cc235-shift]').forEach(t=>{const pre=t.dataset.cc235Shift;const cur=t.getAttribute('transform')||'';if(pre&&cur.startsWith(pre))t.setAttribute('transform',cur.slice(pre.length).trim());delete t.dataset.cc235Shift;});return;}
+  if(!svg||!Number.isFinite(fx)||!w||w.USD==null||w.CAD==null){if(el)el.hidden=true;if(svg)svg.querySelectorAll('[data-cc235-shift]').forEach(t=>{const pre=t.dataset.cc235Shift;const cur=t.getAttribute('transform')||'';if(pre&&cur.startsWith(pre))t.setAttribute('transform',cur.slice(pre.length).trim());delete t.dataset.cc235Shift;});return;}
   const host=svg.parentElement;if(!host)return;
   if(!el){el=document.createElement('div');el.className='fx-badge';host.appendChild(el);
     if(window.ResizeObserver)new ResizeObserver(()=>{try{paintFxBadge();}catch(e){}}).observe(svg);}
   else if(el.parentElement!==host)host.appendChild(el);
   const up=fx>=0,amt='$'+Math.round(Math.abs(fx)).toLocaleString('en-US');
   // cc238: build the badge once so the FX_ link (and its open tooltip) survives repaints.
-  if(!el.querySelector('.fx-pnl'))el.innerHTML='<span class="fx-pnl"> <button type="button" class="fx-link" aria-expanded="false" aria-describedby="fx-link-tip">FX_</button></span><span class="fx-mix"></span>';
+  // cc239: the whole amount line "+$498 CAD FX" is one underlined link; a small "?" right after it opens the same tooltip.
+  if(!el.querySelector('.fx-pnl'))el.innerHTML='<span class="fx-pnl"><button type="button" class="fx-link" aria-expanded="false" aria-describedby="fx-link-tip"></button><button type="button" class="fx-q" aria-expanded="false" aria-describedby="fx-link-tip" aria-label="About the FX amount">?</button></span><span class="fx-mix"></span>';
   el.querySelector('.fx-pnl').className='fx-pnl '+(up?'is-up':'is-down');
-  el.querySelector('.fx-pnl').firstChild.nodeValue=`${up?'+':'\u2212'}${amt} CAD `;
+  el.querySelector('.fx-link').textContent=`${up?'+':'\u2212'}${amt} CAD FX`;
   el.querySelector('.fx-mix').textContent=`\u{1F1FA}\u{1F1F8} ${Math.round(w.USD)}% \u00b7 \u{1F1E8}\u{1F1E6} ${Math.round(w.CAD)}%`;
   el.removeAttribute('title'); // cc238: the FX_ link has its own tooltip
   el.hidden=false;
   // cc235: undo a previous centre-stack lift / badge shrink before re-measuring (spreadDesktopDonutLabels may already have reset it).
   svg.querySelectorAll('[data-cc235-shift]').forEach(t=>{const pre=t.dataset.cc235Shift;const cur=t.getAttribute('transform')||'';if(pre&&cur.startsWith(pre))t.setAttribute('transform',cur.slice(pre.length).trim());delete t.dataset.cc235Shift;});
-  el.style.transform='';el.style.transformOrigin='';delete svg.dataset.fxHoleFit;
+  el.style.transform='';el.style.transformOrigin='';el.classList.remove('fx-nomix');delete svg.dataset.fxHoleFit;
   const op=el.offsetParent||document.body,opr=op.getBoundingClientRect(),hr={left:opr.left+op.clientLeft-op.scrollLeft,top:opr.top+op.clientTop-op.scrollTop},texts=[...svg.querySelectorAll('text')]; // host may be display:contents: position against the real containing block
   const find=t=>{const n=texts.find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width>0);return n&&n.getBoundingClientRect();};
     const pep=find('PEP'),cu=find('CU');
@@ -4025,7 +4026,28 @@ function paintFxBadge(data){
     const t=cy+8;
     if(fitsHole(left,t))top=t;
   }
-  if(top==null&&asofR&&asofR.width){
+  if(top==null&&MOBILE.matches&&asofR&&asofR.width){
+    // cc239: mobile/tablet — badge inside the ring directly under LIVE; never move the centre text. Shrink the badge
+    // (two rows, or one row without the flag line as a last resort) until its corners are inside the hole.
+    const c0=[...svg.children].find(e=>e.tagName.toLowerCase()==='circle');
+    let inR=inner,hx=cx,hy=cy;
+    if(c0&&c0.getScreenCTM()){const m=c0.getScreenCTM(),k=Math.hypot(m.a,m.b),pt=svg.createSVGPoint();pt.x=+c0.getAttribute('cx');pt.y=+c0.getAttribute('cy');const cp=pt.matrixTransform(m);
+      inR=(+c0.getAttribute('r')-(+c0.getAttribute('stroke-width'))/2)*k;hx=cp.x;hy=cp.y;}
+    const inHoleM=(w,t,b)=>Math.hypot(w/2+2,t-hy)<=inR-1&&Math.hypot(w/2+2,b-hy)<=inR-1;
+    const bt=asofR.bottom+3;
+    const tryRows=mix=>{
+      el.classList.toggle('fx-nomix',!mix);
+      const bw0=el.offsetWidth,bh0=el.offsetHeight;
+      for(const bs of [1,0.95,0.9,0.85,0.8,0.75,0.7,0.65,0.6,0.55,0.5]){
+        if(inHoleM(bw0*bs,bt,bt+bh0*bs)){
+          if(bs<1){el.style.transformOrigin='50% 0';el.style.transform=`scale(${bs})`;}
+          left=hx-bw0/2;top=bt;svg.dataset.fxHoleFit=`mobile badge ${bs}${mix?'':' nomix'}`;return true;}
+      }
+      return false;
+    };
+    if(!tryRows(true))tryRows(false);
+  }
+  if(top==null&&asofR&&asofR.width&&!MOBILE.matches){
     // cc235: short desktop windows — move the centre text stack up inside the hole (and shrink the badge only if
     // needed) so the FX badge sits inside the ring directly below "CAD HOLDINGS" / LIVE, never outside.
     const ctr=[svg.querySelector('.donut-center-value'),svg.querySelector('.donut-center-label'),asof].filter(Boolean);
@@ -4052,6 +4074,7 @@ function paintFxBadge(data){
       }
     }
   }
+  if(top==null&&MOBILE.matches){el.hidden=true;return;} // cc239: mobile — never place the badge outside the ring
   if(top==null){
     // Short windows: the hole is too small, so sit in the leftover left-column gap.
     const tickers=[...svg.querySelectorAll('.donut-labels .donut-ticker')].map(t=>t.getBoundingClientRect()).filter(r=>r.width>0);
@@ -4481,17 +4504,22 @@ function fitRevClear(){
     const link=document.querySelector('.fx-badge .fx-link');
     const t=getTip();
     if(!link||link.offsetParent===null&&getComputedStyle(link.closest('.fx-badge')).display==='none'){t.hidden=true;return;}
-    link.setAttribute('aria-expanded',pinned?'true':'false');
+    link.closest('.fx-badge').querySelectorAll('.fx-link,.fx-q').forEach(x=>x.setAttribute('aria-expanded',pinned?'true':'false'));
     if(pinned||hovering)place(link);else t.hidden=true;
   }
-  const linkOf=e=>e.target&&e.target.closest?e.target.closest('.fx-link'):null;
+  const linkOf=e=>e.target&&e.target.closest?e.target.closest('.fx-badge .fx-link, .fx-badge .fx-q'):null;
   document.addEventListener('mouseover',e=>{if(linkOf(e)){hovering=true;sync();}});
   document.addEventListener('mouseout',e=>{if(linkOf(e)){hovering=false;sync();}});
   document.addEventListener('focusin',e=>{if(linkOf(e)){hovering=true;sync();}});
   document.addEventListener('focusout',e=>{if(linkOf(e)){hovering=false;sync();}});
   document.addEventListener('click',e=>{
     if(linkOf(e)){e.preventDefault();e.stopPropagation();pinned=!pinned;sync();return;}
-    if(pinned&&!(e.target.closest&&e.target.closest('.fx-link-tip'))){pinned=false;sync();}
+    if((pinned||hovering)&&!(e.target.closest&&e.target.closest('.fx-link-tip'))){pinned=false;hovering=false;sync();} // cc239: tap-away closes
+  },true);
+  // cc239: some controls swallow the tap's click, so close on an outside press (pointerdown) as well.
+  document.addEventListener('pointerdown',e=>{
+    if(linkOf(e))return;
+    if((pinned||hovering)&&!(e.target.closest&&e.target.closest('.fx-link-tip'))){pinned=false;hovering=false;sync();}
   },true);
   const close=()=>{pinned=false;hovering=false;sync();};
   document.querySelectorAll('.topnav [data-page]').forEach(b=>b.addEventListener('click',close));
