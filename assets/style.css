@@ -3055,12 +3055,11 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #covered-calls .slide-heading .cc-strike-note{position:static;margin-left:auto;align-self:center;max-width:min(360px,34%)}
 }
 
-/* cc236: mobile Holdings landing — donut (with labels + C$ centre) moves above the performance card, directly under
-   "Get Rich Slowly."; "?" sits inline to the left of "1/5 accounts". Desktop untouched. */
+/* cc236/cc237: mobile Holdings landing — cc237 undoes the cc236 donut-above-card reorder: the performance card
+   (Since Nov 9, last session, best performer, SFF vs Indices) is back above the donut. Kept from cc236: removed 26px
+   padding under the heading, trimmed empty bands in the mobile donut viewBox, "?" inline left of "1/5 accounts".
+   Desktop untouched. */
 @media(max-width:1023.98px){
-#holdings-page .allocation-overview{display:flex;flex-direction:column}
-#holdings-page .allocation-overview>.native-donut{order:-1;margin-top:0}
-#holdings-page .allocation-overview>#daily-pnl-strip{margin-top:6px}
 #holdings-page .page-one-heading-copy{padding-bottom:0}
 #holdings-page .page-one-heading-copy>.accounts-note{padding-left:24px}
 #holdings-page .tfsa-info-toggle{top:calc(100% - 16px);bottom:auto;left:calc(50% - 32px - 23px);transform:none}
