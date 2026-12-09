@@ -3064,3 +3064,17 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #holdings-page .page-one-heading-copy>.accounts-note{padding-left:24px}
 #holdings-page .tfsa-info-toggle{top:calc(100% - 16px);bottom:auto;left:calc(50% - 32px - 23px);transform:none}
 }
+
+/* cc238: FX_ link right after the FX badge amount (desktop donut; the badge only exists at >=1024px) with its
+   own hover/click tooltip, and the "?" moved inline to the right of "1/5 accounts" on wide desktops (>=1600px),
+   matching the laptop inline placement. Mobile/tablet (<1024px) unchanged from cc237. */
+@media(min-width:1024px){
+.fx-badge .fx-pnl{display:inline-flex;align-items:baseline;gap:5px}
+.fx-badge .fx-link{display:inline;min-height:0!important;min-width:0;margin:0;padding:0!important;border:0!important;border-radius:0;background:none!important;color:var(--green);font:700 .82em/1 ui-monospace,monospace;letter-spacing:0;text-decoration:none;border-bottom:1px solid currentColor!important;padding-bottom:2px!important;cursor:pointer}
+.fx-badge .fx-link:hover,.fx-badge .fx-link:focus-visible,.fx-badge .fx-link[aria-expanded="true"]{color:#8dffb0}
+.fx-link-tip{position:fixed;z-index:60;width:max-content;max-width:min(17rem,calc(100vw - 16px));box-sizing:border-box;margin:0;padding:7px 10px;border:1px solid rgba(56,255,119,.45);border-radius:8px;background:#050b07;color:var(--green);font:500 12px/1.4 system-ui,-apple-system,sans-serif;text-align:left;letter-spacing:0;white-space:normal;box-shadow:0 8px 22px rgba(0,0,0,.6);pointer-events:none}
+.fx-link-tip[hidden]{display:none!important}
+}
+@media(min-width:1600px){
+.header-holdings-aside .tfsa-info-toggle{top:auto;bottom:-1px;left:calc(50% + 38px);transform:none;margin:0;width:14px;height:14px;min-width:14px;font-size:10px}
+}

@@ -3986,8 +3986,12 @@ function paintFxBadge(data){
     if(window.ResizeObserver)new ResizeObserver(()=>{try{paintFxBadge();}catch(e){}}).observe(svg);}
   else if(el.parentElement!==host)host.appendChild(el);
   const up=fx>=0,amt='$'+Math.round(Math.abs(fx)).toLocaleString('en-US');
-  el.innerHTML=`<span class="fx-pnl ${up?'is-up':'is-down'}">${up?'+':'\u2212'}${amt} CAD</span><span class="fx-mix">\u{1F1FA}\u{1F1F8} ${Math.round(w.USD)}% \u00b7 \u{1F1E8}\u{1F1E6} ${Math.round(w.CAD)}%</span>`;
-  el.title=`FX P&L since Nov 9: USD holdings revalued from ${data.fx_inception_cad_per_usd??'Nov 9'} to ${data.fx_cad_per_usd??'now'} CAD per USD`;
+  // cc238: build the badge once so the FX_ link (and its open tooltip) survives repaints.
+  if(!el.querySelector('.fx-pnl'))el.innerHTML='<span class="fx-pnl"> <button type="button" class="fx-link" aria-expanded="false" aria-describedby="fx-link-tip">FX_</button></span><span class="fx-mix"></span>';
+  el.querySelector('.fx-pnl').className='fx-pnl '+(up?'is-up':'is-down');
+  el.querySelector('.fx-pnl').firstChild.nodeValue=`${up?'+':'\u2212'}${amt} CAD `;
+  el.querySelector('.fx-mix').textContent=`\u{1F1FA}\u{1F1F8} ${Math.round(w.USD)}% \u00b7 \u{1F1E8}\u{1F1E6} ${Math.round(w.CAD)}%`;
+  el.removeAttribute('title'); // cc238: the FX_ link has its own tooltip
   el.hidden=false;
   // cc235: undo a previous centre-stack lift / badge shrink before re-measuring (spreadDesktopDonutLabels may already have reset it).
   svg.querySelectorAll('[data-cc235-shift]').forEach(t=>{const pre=t.dataset.cc235Shift;const cur=t.getAttribute('transform')||'';if(pre&&cur.startsWith(pre))t.setAttribute('transform',cur.slice(pre.length).trim());delete t.dataset.cc235Shift;});
@@ -4453,3 +4457,45 @@ function fitRevClear(){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>later(100));
   document.querySelectorAll('.topnav [data-page]').forEach(b=>b.addEventListener('click',()=>later(50)));
   window.addEventListener('hashchange',()=>later(50));})();
+
+/* cc238: "FX_" link in the FX badge — hover shows the FX tooltip, click/tap pins it (closes on re-click or page change). */
+(function(){
+  const FX_TIP_TEXT='Amount in Canadian dollars earned from USD holdings increasing in value. This can fluctuate daily.';
+  let tip=null,pinned=false,hovering=false;
+  function getTip(){
+    if(tip)return tip;
+    tip=document.createElement('div');tip.className='fx-link-tip';tip.id='fx-link-tip';tip.setAttribute('role','tooltip');tip.hidden=true;tip.textContent=FX_TIP_TEXT;
+    document.body.appendChild(tip);return tip;
+  }
+  function place(link){
+    const t=getTip(),badge=link.closest('.fx-badge')||link,r=badge.getBoundingClientRect(),lr=link.getBoundingClientRect();
+    t.hidden=false;
+    const tw=t.offsetWidth,th=t.offsetHeight;
+    let left=lr.left+lr.width/2-tw/2; // centred under the FX_ link, below the whole badge
+    left=Math.max(8,Math.min(left,window.innerWidth-tw-8));
+    let top=r.bottom+8;
+    if(top+th>window.innerHeight-8)top=r.top-th-8;
+    t.style.left=Math.round(left)+'px';t.style.top=Math.round(top)+'px';
+  }
+  function sync(){
+    const link=document.querySelector('.fx-badge .fx-link');
+    const t=getTip();
+    if(!link||link.offsetParent===null&&getComputedStyle(link.closest('.fx-badge')).display==='none'){t.hidden=true;return;}
+    link.setAttribute('aria-expanded',pinned?'true':'false');
+    if(pinned||hovering)place(link);else t.hidden=true;
+  }
+  const linkOf=e=>e.target&&e.target.closest?e.target.closest('.fx-link'):null;
+  document.addEventListener('mouseover',e=>{if(linkOf(e)){hovering=true;sync();}});
+  document.addEventListener('mouseout',e=>{if(linkOf(e)){hovering=false;sync();}});
+  document.addEventListener('focusin',e=>{if(linkOf(e)){hovering=true;sync();}});
+  document.addEventListener('focusout',e=>{if(linkOf(e)){hovering=false;sync();}});
+  document.addEventListener('click',e=>{
+    if(linkOf(e)){e.preventDefault();e.stopPropagation();pinned=!pinned;sync();return;}
+    if(pinned&&!(e.target.closest&&e.target.closest('.fx-link-tip'))){pinned=false;sync();}
+  },true);
+  const close=()=>{pinned=false;hovering=false;sync();};
+  document.querySelectorAll('.topnav [data-page]').forEach(b=>b.addEventListener('click',close));
+  window.addEventListener('hashchange',close);
+  window.addEventListener('resize',()=>{if(pinned||hovering)sync();});
+  window.addEventListener('scroll',()=>{if(pinned||hovering)sync();},true);
+})();
