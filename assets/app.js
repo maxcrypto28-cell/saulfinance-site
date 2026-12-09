@@ -249,7 +249,7 @@ function mobileAllocationLabelGeometry(rows,desk,n=MOBILE_DONUT_LABELS){
    labels.push({...label,x:side==='right'?cx+268:cx-268,y,points:[[cx+outer*Math.cos(label.angle),cy+outer*Math.sin(label.angle)],[cx+(outer+12)*Math.cos(label.angle),cy+(outer+12)*Math.sin(label.angle)],[cx+sign*228,y],[cx+sign*248,y]]});
   });
  }
- const padX=330,padY=310;
+ const padX=330,padY=206; // cc236: mobile — trim the empty bands above/below the ring+labels so the donut sits right under the headline
  return {width:desk.width,height:desk.height,cx,cy,radius,labels,count:top.length,viewBox:`${cx-padX} ${cy-padY} ${padX*2} ${padY*2}`};
 }
 function normalizeTicker(t){return String(t||'').toUpperCase().replace(/-UN\.TO$/,'-UN').replace(/\.TO$/,'').replace('CRT-UN','CRT.UN')}
