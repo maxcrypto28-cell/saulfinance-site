@@ -2231,6 +2231,22 @@ function knightFits(el){
   const pad=2;
   return !boxes.some(b=>els.some(r=>b.right>r.left+pad&&r.right>b.left+pad&&b.bottom>r.top+pad&&r.bottom>b.top+pad));
 }
+// cc247: slide the whole knight scene (video + "Click for battle" + quote move together) so the button's right edge sits on the
+// right edge of The Machine panel. Measured at runtime in desktop px; the button's width is remembered for when it is hidden (after the click).
+let knightGoW=0;
+function knightAlignRight(el){
+  const panel=el.closest('.holdings-table-panel'),go=el.querySelector('.knight-go');if(!panel||!go)return;
+  const pr=panel.getBoundingClientRect();if(!(pr.width>0)||!(el.offsetWidth>0))return;
+  const sc=pr.width/panel.offsetWidth||1;
+  const gr=go.getBoundingClientRect();
+  let goRight;
+  if(gr.width>0){knightGoW=gr.width/sc;goRight=gr.right;}
+  else{if(!knightGoW)return;goRight=el.getBoundingClientRect().right+(6+knightGoW)*sc;}
+  const d=(pr.right-goRight)/sc; // desktop px; >0 = scene must move right
+  if(Math.abs(d)<0.05)return;
+  const cur=parseFloat(getComputedStyle(el).right)||0;
+  el.style.right=(cur-d).toFixed(2)+'px';
+}
 function knightLayout(){
   const el=document.getElementById('knight-anim');if(!el)return;
   const desktop=window.matchMedia('(min-width:1024px)').matches;
@@ -2238,6 +2254,7 @@ function knightLayout(){
   if(!want){el.hidden=true;const v=el.querySelector('video');if(v&&!v.paused)v.pause();return;}
   if(!el.dataset.kb){el.dataset.kb='1';knightBuild(el);}
   el.hidden=false;el.classList.remove('kn-off');
+  knightAlignRight(el); // cc247
   // the quote only needs room once it has faded in, so measure with it laid out (it is opacity 0, not display none)
   if(!knightFits(el)){el.classList.add('kn-off');const v=el.querySelector('video');if(v&&!v.paused)v.pause();}
 }
@@ -3489,12 +3506,17 @@ loadUpcomingDividends();
   const FEED={crouch:F('crouch',189,97,101.5),run:[F('run_1',242,118,134),F('run_2',232,129,130.3)],eat:[F('eat_1',139,97,62.3),F('eat_2',165,92,83.2),F('eat_3',149,110,72.3)],happy:F('happy_look',114,137,54.9)};
   // cc131: scare frames (native art faces LEFT -> nat:-1 so dir=-1 still means 'facing left')
   const SCARE={look:{...F('scare_look_left',210,111,94.9),nat:-1},prone:[{...F('scare_prone_1',255,73,115.2),nat:-1},{...F('scare_prone_2',268,76,118.4),nat:-1}],pounce:{...F('scare_pounce_open',210,106,100.4),nat:-1}};
-  const TREAT=F('treat',56,39,27.3),EAT_FRONT=(139-62.3-6); // treat ~27px wide on desktop; mouth reach in frame px
+  let TREAT=F('treat',56,39,27.3);const EAT_FRONT=(139-62.3-6); // treat ~27px wide on desktop; mouth reach in frame px
+  // cc247: three treats (fish, chicken drumstick, little mouse); each click picks one at random, never the same as the previous click
+  const TREATS=[TREAT,{...F('treat_chicken',56,39,28),src:'/assets/cat/treat_chicken.png?v=cc247',kind:'chicken'},{...F('treat_mouse',56,39,28),src:'/assets/cat/treat_mouse.png?v=cc247',kind:'mouse'}];TREATS[0].kind='fish';
+  let lastTreat=-1;
+  function pickTreat(){let i=Math.floor(Math.random()*TREATS.length);if(lastTreat>=0&&i===lastTreat)i=(i+1+Math.floor(Math.random()*(TREATS.length-1)))%TREATS.length;lastTreat=i;TREAT=TREATS[i];
+    treat.src=catUrl(TREAT.src);treat.dataset.treatKind=TREAT.kind;} // treat ~27px wide on desktop; mouth reach in frame px
   /* cc228: fetch+decode every cat frame once into a kept blob: URL so walk swaps never revalidate on the network.
      Throwaway preloads (cc113) were eligible for GC; live cache-control is max-age=0, so each img.src swap could hitch. */
   const CAT_CACHE=new Map(),CAT_KEEP=[]; // src -> blob URL; CAT_KEEP holds decoded Images for the page lifetime
   const catUrl=src=>CAT_CACHE.get(src)||src;
-  const ALL_CAT=[...WALK,...Object.values(POSE),...LEAP,FEED.crouch,...FEED.run,...FEED.eat,FEED.happy,TREAT,SCARE.look,SCARE.pounce,...SCARE.prone,{src:'/assets/cat/truffles_icon.png?v=cc134'}];
+  const ALL_CAT=[...WALK,...Object.values(POSE),...LEAP,FEED.crouch,...FEED.run,...FEED.eat,FEED.happy,...TREATS,SCARE.look,SCARE.pounce,...SCARE.prone,{src:'/assets/cat/truffles_icon.png?v=cc134'}];
   const catReady=Promise.all(ALL_CAT.map(async f=>{
     if(!f||!f.src||CAT_CACHE.has(f.src))return;
     try{
@@ -3822,7 +3844,7 @@ loadUpcomingDividends();
     _place:x=>{geom();c=x;y=floorAt(x);state='walk';target=x;walkUntil=performance.now()+60000;}}; // _place: test hook only
   const onFeed=e=>{
     if(!desk.matches)return; // cc118: treat sequence is desktop-only (mobile: Truffles just wanders)
-    if(e.currentTarget.disabled)return;feedSrc=e.currentTarget;cooldown(COOL);
+    if(e.currentTarget.disabled)return;feedSrc=e.currentTarget;cooldown(COOL);pickTreat(); // cc247
     window.sffAudio(true); // unlock audio on the click so the mew can play at the happy pose
     if(still.matches){feedStill();return;}
     feedReq=true;mark('wait');
@@ -4294,7 +4316,7 @@ async function loadPortfolioAdditions(){
   const joke=t=>(t.symbol==='PZA'&&Date.now()<Date.parse('2026-12-03T09:45:00Z'))?'<span class="pa-joke">CEO Tom P.</span>':'';
   const rows=list.map(t=>{const al=avgLine(t);return `<tr${al?' class="pa-has-avg"':''}><th scope="row">${saNameLink(holdingLookup(t.symbol)||t, t.symbol||'',"sa-link")}${joke(t)}</th><td data-label="Date">${dt(t.date)}</td><td data-label="Time">${t.time?esc(t.time)+(t.time_zone?' '+esc(t.time_zone):''):NR}</td><td data-label="Shares bought">${ok(t.shares)?esc(num(t.shares,4,4)):NR}</td><td data-label="Buy price">${ok(t.price)?esc(pre(t.currency)+num(t.price,2,4)):NR}</td><td data-label="Total cost">${ok(t.total)?esc(pre(t.currency)+num(t.total,2,2)):NR}</td></tr>${al}`;}).join('');
   const open=PA_OPEN;host.classList.toggle('is-open',open);
-  host.innerHTML=`<p class="pa-lead">DCA <span class="pa-lead-sub">[Dollar Cost Averaging]</span></p><button type="button" class="pa-toggle" aria-expanded="${open}" aria-controls="pa-body"><span class="pa-arrow" aria-hidden="true">▸</span><span class="pa-title">Additions to the portfolio [Trades]</span><span class="pa-count">${list.length}</span></button><div class="pa-body" id="pa-body" data-scroll-region${open?'':' hidden'}><div class="pa-scroll"><table class="pa-table"><thead><tr><th scope="col">Ticker</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Shares bought</th><th scope="col">Buy price</th><th scope="col">Total cost</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  host.innerHTML=`<p class="pa-lead">DCA <span class="pa-lead-sub">[Dollar Cost Averaging]</span></p><button type="button" class="pa-toggle" aria-expanded="${open}" aria-controls="pa-body"><span class="pa-arrow" aria-hidden="true">▸</span><span class="pa-title">Trading log [Additions to the portfolio]</span><span class="pa-count">${list.length}</span></button><div class="pa-body" id="pa-body" data-scroll-region${open?'':' hidden'}><div class="pa-scroll"><table class="pa-table"><thead><tr><th scope="col">Ticker</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Shares bought</th><th scope="col">Buy price</th><th scope="col">Total cost</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   host.hidden=false;
   if(!host.dataset.bound){host.dataset.bound='1';host.addEventListener('click',e=>{const b=e.target.closest('.pa-toggle');if(!b)return;const on=!host.classList.contains('is-open');PA_OPEN=on;host.classList.toggle('is-open',on);b.setAttribute('aria-expanded',String(on));const body=host.querySelector('.pa-body');if(body)body.hidden=!on;});}
 }
