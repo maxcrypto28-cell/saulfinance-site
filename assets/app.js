@@ -482,7 +482,7 @@ async function renderDesktop(s){
  const hc=(s.holdings||[]).length || (s.valuation&&s.valuation.holding_count) || 0;
  document.querySelectorAll('[data-holdings-count]').forEach(el=>{el.textContent=String(hc)});
  const disc=$('persistent-disclosure');
- if(disc) disc.innerHTML=`<span data-holdings-count>${hc}</span> holdings · Wealthsimple TFSA`;
+ if(disc) disc.innerHTML=`<span data-holdings-count>${hc}</span> holdings · Wealthsimple TFSA · <a class="ws-invite" href="https://wealthsimple.com/invite/55CG9A/active-trader" target="_blank" rel="noopener"><u>Build your portfolio today</u> 🔗</a> with Wealthsimple`;
  const line=$('holdings-count-line');
  if(line) line.innerHTML=`<a class="holdings-jump" href="#the-machine"><span data-holdings-count>${hc}</span> holdings</a>. Every dollar at work.`;
 
