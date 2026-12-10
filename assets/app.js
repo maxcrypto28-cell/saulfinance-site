@@ -2206,7 +2206,7 @@ function knightBuild(el){
   v.addEventListener('ended',()=>{el.classList.add('is-done');});
   go.addEventListener('click',()=>{
     el.classList.add('is-playing');
-    const pr=v.play();
+    v.playbackRate=2;v.defaultPlaybackRate=2;const pr=v.play();
     if(pr&&pr.catch)pr.catch(()=>{el.classList.remove('is-playing');});
   });
   if(reduce){ // reduced motion: no playback, show the final frame + quote
