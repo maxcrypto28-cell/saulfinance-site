@@ -2183,62 +2183,67 @@ function redDayQualifies(data){
   const sff=data&&data.day_change_pct!=null?Number(data.day_change_pct):NaN;
   return (Number.isFinite(spPct)&&spPct<=-1.5)||(Number.isFinite(sff)&&sff<=-1.5);
 }
-function ensureRedDayLine(strip){
-  let el=strip.nextElementSibling;
-  if(el&&el.classList&&el.classList.contains('red-day-line'))return el;
-  el=document.createElement('div');el.className='red-day-line';el.hidden=true;el.textContent=RED_DAY_TEXT;
-  strip.insertAdjacentElement('afterend',el);return el;
-}
 function paintRedDayLine(data=lastPnlData){
   const dbg=redDayDebug();
   const show=dbg==null?redDayQualifies(data):dbg;
-  document.querySelectorAll('.daily-pnl-strip').forEach(strip=>{
-    const el=ensureRedDayLine(strip);
-    if(el.hidden===show)el.hidden=!show;
-  });
+  // cc242: the Sun Tzu quote lives only with the knight (it fades in above his head when the battle video ends).
+  document.querySelectorAll('.red-day-line').forEach(e=>e.remove());
   try{paintKnight(show);}catch(e){}
 }
-/* cc241: Black Knight vs Soldier animation on the green top border of The Machine panel (desktop Holdings only, red days only).
-   12 frames (assets/knight/k01..k12.webp, one identical crop), 500 ms each, preloaded, plays once when first visible, then holds
-   on frame 12. prefers-reduced-motion: frame 12 only. Frames are only fetched on desktop red days. */
-const KNIGHT_FRAMES=12,KNIGHT_MS=500;
-let knightState={built:false,loaded:false,played:false,timer:null,io:null};
-function paintKnight(show){
-  const el=document.getElementById('knight-anim');if(!el)return;
-  const desktop=window.matchMedia('(min-width:1024px)').matches;
-  if(!show||!desktop){el.hidden=true;return;}
-  el.hidden=false;
-  if(!el.dataset.kb){
-    el.dataset.kb='1';knightState.built=true;
-    const imgs=[];let html='';
-    for(let i=1;i<=KNIGHT_FRAMES;i++){html+=`<img class="knight-f" data-f="${i}" alt="" decoding="async" src="/assets/knight/k${String(i).padStart(2,'0')}.webp?v=cc241">`;}
-    el.innerHTML=html;
-    const list=[...el.querySelectorAll('img')];
-    Promise.all(list.map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve())).then(()=>{
-      knightState.loaded=true;
-      if(knightState.played){knightShow(KNIGHT_FRAMES);return;}
-      const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-      if(reduce){knightShow(KNIGHT_FRAMES);knightState.played=true;return;}
-      knightShow(0);
-      if('IntersectionObserver' in window){
-        knightState.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting&&e.intersectionRatio>0.6))knightPlay();},{threshold:[0,0.6,1]});
-        knightState.io.observe(el);
-      }else knightPlay();
-    });
+/* cc242: Black Knight vs Soldier — Max's Grok Imagine clip (assets/knight/knight-battle.webm|mp4, muted, 15 s, no loop) standing on the
+   green top border of The Machine panel (desktop >=1024px, red days only). Paused on frame 1 with a "Click for battle" button; click plays
+   it once, it holds on the last frame, and on 'ended' the Sun Tzu quote fades in above the knight's head. If the knight + quote would touch
+   any header element at the current size, both are hidden together. */
+const KNIGHT_VIDEO={webm:'/assets/knight/knight-battle.webm?v=cc242',mp4:'/assets/knight/knight-battle.mp4?v=cc242',poster:'/assets/knight/knight-poster.webp?v=cc242'};
+let knightRedDay=false;
+function knightBuild(el){
+  el.innerHTML='<video class="knight-video" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1" poster="'+KNIGHT_VIDEO.poster+'"><source src="'+KNIGHT_VIDEO.webm+'" type="video/webm"><source src="'+KNIGHT_VIDEO.mp4+'" type="video/mp4"></video>'
+   +'<button type="button" class="knight-go" aria-label="Start the knight battle animation">Click for battle</button>'
+   +'<p class="knight-quote" aria-live="polite">'+esc(RED_DAY_TEXT)+'</p>';
+  const v=el.querySelector('video'),go=el.querySelector('.knight-go');
+  v.muted=true;v.loop=false;
+  const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  v.addEventListener('ended',()=>{el.classList.add('is-done');});
+  go.addEventListener('click',()=>{
+    el.classList.add('is-playing');
+    const pr=v.play();
+    if(pr&&pr.catch)pr.catch(()=>{el.classList.remove('is-playing');});
+  });
+  if(reduce){ // reduced motion: no playback, show the final frame + quote
+    go.hidden=true;
+    const toEnd=()=>{try{v.currentTime=Math.max(0,(v.duration||15)-0.05);}catch(e){} el.classList.add('is-done','is-playing');};
+    if(v.readyState>=1)toEnd();else v.addEventListener('loadedmetadata',toEnd,{once:true});
   }
 }
-function knightShow(n){
+function knightFits(el){
+  // true when knight + quote clear every header element (tabs, performance pill, indexes, cat, treat, clocks, titles)
+  const parts=[el.querySelector('.knight-video'),el.querySelector('.knight-quote'),el.querySelector('.knight-go')].filter(Boolean);
+  const boxes=[];
+  for(const p of parts){
+    const q=p.getBoundingClientRect();if(q.width<=0)continue;
+    if(p.classList.contains('knight-quote')){boxes.push(q);continue;}
+    if(p.tagName==='VIDEO'){ // only the right-hand figure area + blank top margin matters for text, use the whole box
+      boxes.push(q);continue;}
+    boxes.push(q);
+  }
+  const sels=['.topnav button','#daily-pnl-strip-header','#daily-pnl-hot-header','#index-strip-header','.header-holdings-aside','.sff-feed-btn','img.sff-cat','.market-clock','.header-holdings-heading','.header-holdings-launch'];
+  const els=[];sels.forEach(s=>document.querySelectorAll(s).forEach(e=>{const cs=getComputedStyle(e);const r=e.getBoundingClientRect();if(cs.display!=='none'&&cs.visibility!=='hidden'&&r.width>0&&r.height>0&&!e.hidden)els.push(r);}));
+  const pad=2;
+  return !boxes.some(b=>els.some(r=>b.right>r.left+pad&&r.right>b.left+pad&&b.bottom>r.top+pad&&r.bottom>b.top+pad));
+}
+function knightLayout(){
   const el=document.getElementById('knight-anim');if(!el)return;
-  el.querySelectorAll('.knight-f').forEach(im=>{im.classList.toggle('on',Number(im.dataset.f)===n);});
+  const desktop=window.matchMedia('(min-width:1024px)').matches;
+  const want=knightRedDay&&desktop;
+  if(!want){el.hidden=true;const v=el.querySelector('video');if(v&&!v.paused)v.pause();return;}
+  if(!el.dataset.kb){el.dataset.kb='1';knightBuild(el);}
+  el.hidden=false;el.classList.remove('kn-off');
+  // the quote only needs room once it has faded in, so measure with it laid out (it is opacity 0, not display none)
+  if(!knightFits(el)){el.classList.add('kn-off');const v=el.querySelector('video');if(v&&!v.paused)v.pause();}
 }
-function knightPlay(){
-  if(knightState.played||!knightState.loaded)return;
-  const el=document.getElementById('knight-anim');if(!el||el.hidden||el.getBoundingClientRect().width<=0)return;
-  knightState.played=true;if(knightState.io)knightState.io.disconnect();
-  let f=1;knightShow(1);
-  knightState.timer=setInterval(()=>{f++;knightShow(f);if(f>=KNIGHT_FRAMES){clearInterval(knightState.timer);knightState.timer=null;}},KNIGHT_MS);
-}
-window.addEventListener('resize',()=>{try{const el=document.getElementById('knight-anim');if(el&&!el.hidden&&!window.matchMedia('(min-width:1024px)').matches)el.hidden=true;else if(el&&el.hidden&&knightState.built&&window.matchMedia('(min-width:1024px)').matches&&document.querySelector('.red-day-line:not([hidden])'))el.hidden=false;}catch(e){}});
+function paintKnight(show){knightRedDay=!!show;knightLayout();setTimeout(()=>{try{knightLayout();}catch(e){}},1800);if(!window.__knightTick){window.__knightTick=setInterval(()=>{try{if(knightRedDay)knightLayout();}catch(e){}},4000);}}
+let knightRz=null;
+window.addEventListener('resize',()=>{clearTimeout(knightRz);knightRz=setTimeout(()=>{try{knightLayout();}catch(e){}},150);});
 function paintIndexes(data){
   const els=[...document.querySelectorAll('.index-strip')];
   if(!els.length)return;
