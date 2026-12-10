@@ -3150,3 +3150,6 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 @media(min-width:1024px){
 #dividends.slide .dividends-heading .received-div-card .received-secondary{grid-row:1 / span 4;align-self:center;margin-top:0;padding-top:0}
 }
+
+/* cc245: "death" in the Sun Tzu quote, red and underlined */
+.knight-quote .kq-death{color:#ff3b3b;text-decoration:underline;text-decoration-color:#ff3b3b;text-underline-offset:2px}

@@ -2199,7 +2199,7 @@ let knightRedDay=true; // cc243: knight + button + quote shown every day (red-da
 function knightBuild(el){
   el.innerHTML='<video class="knight-video" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1" poster="'+KNIGHT_VIDEO.poster+'"><source src="'+KNIGHT_VIDEO.webm+'" type="video/webm"><source src="'+KNIGHT_VIDEO.mp4+'" type="video/mp4"></video>'
    +'<button type="button" class="knight-go" aria-label="Start the knight battle animation">Click for battle</button>'
-   +'<p class="knight-quote" aria-live="polite">'+esc(RED_DAY_TEXT)+'</p>';
+   +'<p class="knight-quote" aria-live="polite">'+esc(RED_DAY_TEXT).replace('death','<span class="kq-death">death</span>')+'</p>';
   const v=el.querySelector('video'),go=el.querySelector('.knight-go');
   v.muted=true;v.loop=false;
   const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
