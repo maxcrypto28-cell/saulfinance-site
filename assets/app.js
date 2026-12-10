@@ -2195,7 +2195,7 @@ function paintRedDayLine(data=lastPnlData){
    it once, it holds on the last frame, and on 'ended' the Sun Tzu quote fades in above the knight's head. If the knight + quote would touch
    any header element at the current size, both are hidden together. */
 const KNIGHT_VIDEO={webm:'/assets/knight/knight-battle.webm?v=cc242',mp4:'/assets/knight/knight-battle.mp4?v=cc242',poster:'/assets/knight/knight-poster.webp?v=cc242'};
-let knightRedDay=false;
+let knightRedDay=true; // cc243: knight + button + quote shown every day (red-day gating removed for now); size gating only
 function knightBuild(el){
   el.innerHTML='<video class="knight-video" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1" poster="'+KNIGHT_VIDEO.poster+'"><source src="'+KNIGHT_VIDEO.webm+'" type="video/webm"><source src="'+KNIGHT_VIDEO.mp4+'" type="video/mp4"></video>'
    +'<button type="button" class="knight-go" aria-label="Start the knight battle animation">Click for battle</button>'
@@ -2241,8 +2241,9 @@ function knightLayout(){
   // the quote only needs room once it has faded in, so measure with it laid out (it is opacity 0, not display none)
   if(!knightFits(el)){el.classList.add('kn-off');const v=el.querySelector('video');if(v&&!v.paused)v.pause();}
 }
-function paintKnight(show){knightRedDay=!!show;knightLayout();setTimeout(()=>{try{knightLayout();}catch(e){}},1800);if(!window.__knightTick){window.__knightTick=setInterval(()=>{try{if(knightRedDay)knightLayout();}catch(e){}},4000);}}
+function paintKnight(show){knightRedDay=true;knightLayout();setTimeout(()=>{try{knightLayout();}catch(e){}},1800);if(!window.__knightTick){window.__knightTick=setInterval(()=>{try{if(knightRedDay)knightLayout();}catch(e){}},4000);}}
 let knightRz=null;
+window.addEventListener('load',()=>{try{paintKnight(true);}catch(e){}});
 window.addEventListener('resize',()=>{clearTimeout(knightRz);knightRz=setTimeout(()=>{try{knightLayout();}catch(e){}},150);});
 function paintIndexes(data){
   const els=[...document.querySelectorAll('.index-strip')];
