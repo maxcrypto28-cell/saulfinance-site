@@ -2194,7 +2194,7 @@ function paintRedDayLine(data=lastPnlData){
    green top border of The Machine panel (desktop >=1024px, red days only). Paused on frame 1 with a "Click for battle" button; click plays
    it once, it holds on the last frame, and on 'ended' the Sun Tzu quote fades in above the knight's head. If the knight + quote would touch
    any header element at the current size, both are hidden together. */
-const KNIGHT_VIDEO={webm:'/assets/knight/knight-battle.webm?v=cc242',mp4:'/assets/knight/knight-battle.mp4?v=cc242',poster:'/assets/knight/knight-poster.webp?v=cc242'};
+const KNIGHT_VIDEO={webm:'/assets/knight/knight-battle.webm?v=cc248',mp4:'/assets/knight/knight-battle.mp4?v=cc248',poster:'/assets/knight/knight-poster.webp?v=cc248'};
 let knightRedDay=true; // cc243: knight + button + quote shown every day (red-day gating removed for now); size gating only
 function knightBuild(el){
   el.innerHTML='<video class="knight-video" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1" poster="'+KNIGHT_VIDEO.poster+'"><source src="'+KNIGHT_VIDEO.webm+'" type="video/webm"><source src="'+KNIGHT_VIDEO.mp4+'" type="video/mp4"></video>'
