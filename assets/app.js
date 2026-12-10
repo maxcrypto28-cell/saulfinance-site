@@ -476,7 +476,7 @@ async function renderDesktop(s){
  const deskLabels=pie.labels.map(label=>donutLabelLink(sorted,label,`<polyline class="donut-leader" points="${label.points.map(point=>point.map(n=>n.toFixed(3)).join(',')).join(' ')}"/><text class="donut-ticker" x="${label.x}" y="${label.y}" text-anchor="${label.side==='right'?'start':'end'}" dominant-baseline="middle">${esc(label.ticker)}</text>`)).join('');
  const mobLabels=mobilePie.labels.map(label=>donutLabelLink(sorted,label,`<polyline class="donut-leader" points="${label.points.map(point=>point.map(n=>n.toFixed(3)).join(',')).join(' ')}"/><text class="donut-ticker-mobile" x="${label.x}" y="${label.y}" text-anchor="${label.side==='right'?'start':'end'}" dominant-baseline="middle" font-size="28">${esc(label.ticker)}</text>`)).join('');
   const n=sorted.length;
- $('native-holdings').innerHTML=`<section class="native-panel allocation-overview" data-scroll-region tabindex="0" aria-label="Allocation overview"><div class="daily-pnl-strip" id="daily-pnl-strip" aria-live="polite"><span class="daily-pnl-label">Daily PNL</span><span class="daily-pnl-face" aria-hidden="true"></span><span class="daily-pnl-value">—</span><span class="daily-pnl-since" hidden></span><span class="daily-pnl-meta"></span></div><div class="daily-pnl-hot" id="daily-pnl-hot" hidden></div><div class="index-strip" id="index-strip" hidden></div><svg class="native-donut" viewBox="0 0 ${pie.width} ${pie.height}" data-full="0 0 ${pie.width} ${pie.height}" data-desk-rot="${pie.rotDeg.toFixed(3)}" data-mobile="${mobilePie.viewBox}" role="img" aria-label="Capital-weighted allocation across ${n} holdings, with outside ticker labels and leader lines">${arcs}<g class="donut-labels" aria-hidden="true">${deskLabels}</g><g class="donut-labels-mobile" aria-hidden="true">${mobLabels}</g><text class="donut-center-value" x="${pie.cx}" y="${pie.cy-5}" text-anchor="middle" fill="#e1f3e6" font-size="34" font-weight="600">${donutTotalText}</text><text class="donut-center-label" x="${pie.cx}" y="${pie.cy+30}" text-anchor="middle" fill="#8cbca0" font-size="20">CAD HOLDINGS</text><text class="donut-center-asof" x="${pie.cx}" y="${pie.cy+48}" text-anchor="middle" fill="#8cbca0" font-size="11">${esc(donutAsOf)}</text></svg><div class="div-landing-earned" id="div-landing-earned" hidden></div><div class="cc-landing-tracker cc-landing-tracker-mob" id="cc-landing-tracker-mob" hidden></div><ul class="donut-legend" aria-label="Allocation legend">${sorted.map((h,i)=>`<li><i style="background:${palette[i%palette.length]}"></i><b>${esc(h.symbol.replace(/\.TO$/,'').replace('CRT-UN','CRT.UN'))}</b><span data-weight-symbol="${esc(displayTicker(h.symbol))}">${(h.weight_cad*100).toFixed(1)}%</span></li>`).join('')}</ul><p class="native-summary"><strong><a class="holdings-jump" href="#the-machine">${n} holdings</a></strong> · Actual TFSA positions</p><p>Native C$ / US$ allocations.<br>CAD weights use FX <span id="fx-rate-value">${(Number(s.valuation.fx_cad_per_usd)>0?Number(s.valuation.fx_cad_per_usd):FX_FALLBACK).toFixed(4)}</span>.</p></section><section class="native-panel holdings-table-panel"><div class="native-table-heading" id="the-machine"><h3>The Machine</h3><span class="machine-since">Since November 9, 2026</span><span class="machine-count">${n} holdings · CAD weights</span></div><div class="native-scroll" data-scroll-region tabindex="0" aria-label="Scroll all ${n} holdings in the machine"><table class="allocation-table"><thead><tr><th scope="col">Ticker</th><th scope="col" class="all-time-col"><span class="all-time-head all-time-head-desk" title="All-time P&amp;L versus book cost"><span class="all-time-line">All-time</span><span class="all-time-line">P&amp;L</span></span><span class="all-time-head all-time-head-mob"><span class="all-time-line">all-time</span><span class="all-time-line">P&amp;L</span></span></th><th scope="col" class="day-pct-col"><span class="day-pct-head day-pct-head-desk" title="Daily P&amp;L (%)"><span class="day-pct-line">Daily</span><span class="day-pct-line">P&amp;L</span></span><span class="day-pct-head day-pct-head-mob"><span class="day-pct-line">daily</span><span class="day-pct-line">percent</span></span></th><th scope="col">Business</th><th scope="col">Shares</th><th scope="col">Native capital</th><th scope="col">Weight</th><th scope="col" title="Annual dividend rate ÷ Nov 9, 2026 price.">Div yield</th></tr></thead><tbody>${sorted.map((h,i)=>`<tr><th scope="row" data-hot-symbol="${esc(displayTicker(h.symbol))}"><span class="ticker-dot" style="background:${palette[i%palette.length]}"></span><span class="ticker-main"><span class="ticker-sym">${saNameLink(h,displayTicker(h.symbol),"sa-link")}</span><span class="ticker-px" data-ticker-px-symbol="${esc(displayTicker(h.symbol))}"></span></span></th><td class="all-time-pnl" data-all-time-symbol="${esc(displayTicker(h.symbol))}" data-label="All-time P&amp;L"></td><td class="day-pct" data-day-pct-symbol="${esc(displayTicker(h.symbol))}" data-label="Daily percent" role="button" tabindex="0"></td><td class="business-name">${saNameLink(h,h.name,"sa-link")}</td><td class="shares-cell" data-label="Shares">${formatShares(h.shares??h.starting_shares_theoretical)}</td><td data-label="Native capital">${money(h.planned_capital_native,h.currency)}</td><td class="weight-cell" data-label="Weight" data-weight-symbol="${esc(displayTicker(h.symbol))}">${(h.weight_cad*100).toFixed(2)}%</td><td class="div-yield" data-label="Div yield">${formatDivYield(h)}</td></tr>`).join('')}</tbody></table></div><p class="fine div-yield-note">Shares = actual Wealthsimple TFSA quantity. Div yield = annual dividend rate ÷ Nov 9, 2026 price.</p><div class="portfolio-additions" id="portfolio-additions" hidden></div></section>`;
+ $('native-holdings').innerHTML=`<section class="native-panel allocation-overview" data-scroll-region tabindex="0" aria-label="Allocation overview"><div class="daily-pnl-strip" id="daily-pnl-strip" aria-live="polite"><span class="daily-pnl-label">Daily PNL</span><span class="daily-pnl-face" aria-hidden="true"></span><span class="daily-pnl-value">—</span><span class="daily-pnl-since" hidden></span><span class="daily-pnl-meta"></span></div><div class="daily-pnl-hot" id="daily-pnl-hot" hidden></div><div class="index-strip" id="index-strip" hidden></div><svg class="native-donut" viewBox="0 0 ${pie.width} ${pie.height}" data-full="0 0 ${pie.width} ${pie.height}" data-desk-rot="${pie.rotDeg.toFixed(3)}" data-mobile="${mobilePie.viewBox}" role="img" aria-label="Capital-weighted allocation across ${n} holdings, with outside ticker labels and leader lines">${arcs}<g class="donut-labels" aria-hidden="true">${deskLabels}</g><g class="donut-labels-mobile" aria-hidden="true">${mobLabels}</g><text class="donut-center-value" x="${pie.cx}" y="${pie.cy-5}" text-anchor="middle" fill="#e1f3e6" font-size="34" font-weight="600">${donutTotalText}</text><text class="donut-center-label" x="${pie.cx}" y="${pie.cy+30}" text-anchor="middle" fill="#8cbca0" font-size="20">CAD HOLDINGS</text><text class="donut-center-asof" x="${pie.cx}" y="${pie.cy+48}" text-anchor="middle" fill="#8cbca0" font-size="11">${esc(donutAsOf)}</text></svg><div class="div-landing-earned" id="div-landing-earned" hidden></div><div class="cc-landing-tracker cc-landing-tracker-mob" id="cc-landing-tracker-mob" hidden></div><ul class="donut-legend" aria-label="Allocation legend">${sorted.map((h,i)=>`<li><i style="background:${palette[i%palette.length]}"></i><b>${esc(h.symbol.replace(/\.TO$/,'').replace('CRT-UN','CRT.UN'))}</b><span data-weight-symbol="${esc(displayTicker(h.symbol))}">${(h.weight_cad*100).toFixed(1)}%</span></li>`).join('')}</ul><p class="native-summary"><strong><a class="holdings-jump" href="#the-machine">${n} holdings</a></strong> · Actual TFSA positions</p><p>Native C$ / US$ allocations.<br>CAD weights use FX <span id="fx-rate-value">${(Number(s.valuation.fx_cad_per_usd)>0?Number(s.valuation.fx_cad_per_usd):FX_FALLBACK).toFixed(4)}</span>.</p></section><section class="native-panel holdings-table-panel"><div class="knight-anim" id="knight-anim" aria-hidden="true" hidden></div><div class="native-table-heading" id="the-machine"><h3>The Machine</h3><span class="machine-since">Since November 9, 2026</span><span class="machine-count">${n} holdings · CAD weights</span></div><div class="native-scroll" data-scroll-region tabindex="0" aria-label="Scroll all ${n} holdings in the machine"><table class="allocation-table"><thead><tr><th scope="col">Ticker</th><th scope="col" class="all-time-col"><span class="all-time-head all-time-head-desk" title="All-time P&amp;L versus book cost"><span class="all-time-line">All-time</span><span class="all-time-line">P&amp;L</span></span><span class="all-time-head all-time-head-mob"><span class="all-time-line">all-time</span><span class="all-time-line">P&amp;L</span></span></th><th scope="col" class="day-pct-col"><span class="day-pct-head day-pct-head-desk" title="Daily P&amp;L (%)"><span class="day-pct-line">Daily</span><span class="day-pct-line">P&amp;L</span></span><span class="day-pct-head day-pct-head-mob"><span class="day-pct-line">daily</span><span class="day-pct-line">percent</span></span></th><th scope="col">Business</th><th scope="col">Shares</th><th scope="col">Native capital</th><th scope="col">Weight</th><th scope="col" title="Annual dividend rate ÷ Nov 9, 2026 price.">Div yield</th></tr></thead><tbody>${sorted.map((h,i)=>`<tr><th scope="row" data-hot-symbol="${esc(displayTicker(h.symbol))}"><span class="ticker-dot" style="background:${palette[i%palette.length]}"></span><span class="ticker-main"><span class="ticker-sym">${saNameLink(h,displayTicker(h.symbol),"sa-link")}</span><span class="ticker-px" data-ticker-px-symbol="${esc(displayTicker(h.symbol))}"></span></span></th><td class="all-time-pnl" data-all-time-symbol="${esc(displayTicker(h.symbol))}" data-label="All-time P&amp;L"></td><td class="day-pct" data-day-pct-symbol="${esc(displayTicker(h.symbol))}" data-label="Daily percent" role="button" tabindex="0"></td><td class="business-name">${saNameLink(h,h.name,"sa-link")}</td><td class="shares-cell" data-label="Shares">${formatShares(h.shares??h.starting_shares_theoretical)}</td><td data-label="Native capital">${money(h.planned_capital_native,h.currency)}</td><td class="weight-cell" data-label="Weight" data-weight-symbol="${esc(displayTicker(h.symbol))}">${(h.weight_cad*100).toFixed(2)}%</td><td class="div-yield" data-label="Div yield">${formatDivYield(h)}</td></tr>`).join('')}</tbody></table></div><p class="fine div-yield-note">Shares = actual Wealthsimple TFSA quantity. Div yield = annual dividend rate ÷ Nov 9, 2026 price.</p><div class="portfolio-additions" id="portfolio-additions" hidden></div></section>`;
  fitDonut(); loadDailyPnl(); try{paintLandingCcTracker();}catch(e){} try{paintLandingDivEarned();}catch(e){} try{loadPortfolioAdditions();}catch(e){}
  // Keep every visible holdings-count label in sync with the published model.
  const hc=(s.holdings||[]).length || (s.valuation&&s.valuation.holding_count) || 0;
@@ -1291,6 +1291,69 @@ function ccDistance(price,strike){
   const cls=pct>=8?'cc-dist-green':(pct>5?'cc-dist-orange':'cc-dist-red');
   return {text:(pct>=0?'+':'')+pct.toFixed(1)+'%',cls,title:pct>=8?'8%+ below the strike':(pct>5?'5–8% below the strike':'Within 5% of the strike — action needed')};
 }
+/* cc241: "About to expire OTM" badge — shown only when the call expires within 1 day (today or tomorrow, Pacific,
+   same count as the Days left column) AND is out of the money (positive % to strike from the same live price the
+   To strike column uses). Computed live on every render / live-price refresh; never hardcoded. */
+function ccDaysLeftNum(exp){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(exp||''));if(!m)return null;const t=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);return Math.round((Date.UTC(+m[1],m[2]-1,+m[3])-Date.UTC(t[0],t[1]-1,t[2]))/864e5);}
+function ccOtmBadgeQualifies(exp,price,strike){
+  const d=ccDaysLeftNum(exp);if(d==null||d<0||d>1)return false;
+  const pr=Number(price),st=Number(strike);if(!Number.isFinite(pr)||!(pr>0)||!Number.isFinite(st))return false;
+  return st-pr>0;
+}
+function ccOtmBadgeHtml(p,dist){
+  const live=liveUnderlyingPrice(p.underlying);
+  const ok=ccOtmBadgeQualifies(p.expiration,live&&live.price,p.strike);
+  return `<span class="cc-otm-badge" data-cc-otm-badge${ok?'':' hidden'} title="Expires within 1 day and is out of the money (stock below the strike)"><span class="cc-otm-long">About to expire OTM</span><span class="cc-otm-short">Expiring OTM</span> <span aria-hidden="true">\u{1F389}</span></span>`;
+}
+function updateCcOtmBadges(){
+  document.querySelectorAll('#covered-calls .cc-card [data-cc-otm-badge]').forEach(b=>{
+    const c=b.closest('.cc-card');const live=liveUnderlyingPrice(c.getAttribute('data-cc-underlying')||'');
+    const ok=ccOtmBadgeQualifies(c.getAttribute('data-cc-expiry'),live&&live.price,c.getAttribute('data-cc-strike'));
+    if(b.hidden===ok)b.hidden=!ok;
+  });
+  positionCcOtmBadges();
+}
+/* cc241: place the badge in the free space between the Premium text and the To strike text (desktop row), or on the
+   "% To strike" line to its right (mobile card). Uses the left edge of the left-most visible text in the To strike block. */
+function ccTextRects(el){
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const out=[];let n;
+  while(n=w.nextNode()){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(r.width&&r.height)out.push(r);}
+  return out;
+}
+function positionCcOtmBadges(){
+  document.querySelectorAll('#covered-calls .cc-card').forEach(card=>{
+    const b=card.querySelector('[data-cc-otm-badge]');if(!b||b.hidden)return;
+    const head=card.querySelector('.cc-card-head');const dist=head&&head.querySelector('[data-cc-field="dist"]');
+    if(!head||!dist)return;
+    const hr=head.getBoundingClientRect();
+    const sums=[...head.querySelectorAll('.cc-sum')];
+    const prem=sums.find(s=>/^\s*Premium/.test(s.textContent));
+    const dRects=ccTextRects(dist);if(!dRects.length)return;
+    const dLeft=Math.min(...dRects.map(r=>r.left));
+    b.style.left='';b.style.top='';b.style.maxWidth='';
+    const mobile=window.matchMedia('(max-width:1023.98px)').matches;
+    let left,right,cy;
+    if(mobile||!prem||!prem.getBoundingClientRect().width){
+      const dRight=Math.max(...dRects.map(r=>r.right));
+      left=dRight+10;right=dist.getBoundingClientRect().right-4;
+      const dr=dist.getBoundingClientRect();cy=(dr.top+dr.bottom)/2;
+    }else{
+      const pRects=ccTextRects(prem);const pRight=pRects.length?Math.max(...pRects.map(r=>r.right)):prem.getBoundingClientRect().right;
+      left=pRight+10;right=dLeft-10;
+      cy=(hr.top+hr.bottom)/2;
+    }
+    const avail=right-left;
+    b.classList.remove('cc-otm-use-short');
+    let bw=b.offsetWidth;
+    if(bw>avail){b.classList.add('cc-otm-use-short');bw=b.offsetWidth;}
+    if(bw>avail){b.style.visibility='hidden';return;}
+    b.style.visibility='';
+    const x=left+(avail-bw)/2;
+    b.style.left=Math.round(x-hr.left-head.clientLeft)+'px';
+    b.style.top=Math.round(cy-hr.top-head.clientTop-b.offsetHeight/2)+'px';
+  });
+}
+window.addEventListener('resize',()=>{try{positionCcOtmBadges();}catch(e){}});
 function renderCoveredCalls(data){
   COVERED_CALLS=data||{updated_at:null,positions:[]};COVERED_CALLS._loaded=true;
   try{paintLandingCcTracker(COVERED_CALLS);}catch(e){}
@@ -1355,7 +1418,8 @@ function renderCoveredCalls(data){
       <header class="cc-card-head">
         <span class="ticker-dot" style="background:${esc(color)}"></span>
         <div class="cc-card-title"><button type="button" class="cc-toggle" aria-expanded="false" aria-controls="${esc(mid)}" aria-label="Show all details for ${esc(tkr)}"><span aria-hidden="true">▾</span></button>${title}<span class="cc-card-name">${esc(name)}</span></div>
-        ${sum('Strike',strike==null?'—':money(strike,cur))}${sum('Expiry',esc(formatShortDate(p.expiration)))}${sum('Days left',esc(ccDaysLeft(p.expiration)),' data-cc-field="days"')}${sum('Premium','<span class="cc-green">'+(prem==null?'—':moneySigned(prem,cur))+'</span>'+(ledger?premBtn:''))}${sum('To strike',esc(dist.text),' data-cc-field="dist" title="'+esc(dist.title)+'" data-cc-dist="'+dist.cls+'"')}
+        ${sum('Strike',strike==null?'—':money(strike,cur))}${sum('Expiry',esc(formatShortDate(p.expiration)))}${sum('Days left',esc(ccDaysLeft(p.expiration)),' data-cc-field="days"')}${sum('Premium','<span class="cc-green">'+(prem==null?'—':moneySigned(prem,cur))+'</span>'+(ledger?premBtn:''))}${ccOtmBadgeHtml(p,dist)}
+        ${sum('To strike',esc(dist.text),' data-cc-field="dist" title="'+esc(dist.title)+'" data-cc-dist="'+dist.cls+'"')}
         <span class="cc-status cc-status-open">Open</span>
       </header>
       ${ledger?'<div class="cc-prem-ledger-wrap cc-prem-ledger-desktop">'+ledger+'</div>':''}
@@ -1438,6 +1502,7 @@ function paintCoveredCallLive(){
       if(mEl) mEl.textContent=moneyNess?moneyNess.label:'—';
       const dEl=card.querySelector('[data-cc-field="dist"]');
       if(dEl){const d=ccDistance(live&&live.price,strike);dEl.querySelector('b').textContent=d.text;dEl.dataset.ccDist=d.cls;dEl.title=d.title;}
+      try{updateCcOtmBadges();}catch(e){}
       const earlyEl=card.querySelector('[data-cc-field="early"] strong');
       const early=!!(exdiv&&moneyNess&&moneyNess.side==='ITM');
       if(earlyEl) earlyEl.textContent=early?'ITM into an ex-div before expiry':'—';
@@ -2105,6 +2170,75 @@ function vsCompare(data){
   const dir=spread>0?'up':spread<0?'down':'flat';
   return {day,avg,spread,dir};
 }
+/* cc241: red-day Sun Tzu line. Shown under the Daily P&L / Last session line, above "Best performer OTD",
+   when the live S&P 500 daily change <= -1.5% OR the live SFF daily P&L % <= -1.5% (same feed values the page shows).
+   Hidden (no space) otherwise. ?redday=1 forces it visible for QA, ?redday=0 forces it hidden.
+   CSS media queries (width + height) hide it entirely at resolutions where it would not fit cleanly. */
+const RED_DAY_TEXT='Throw your soldiers into positions whence there is no escape, and they will prefer death to flight. \u2014 Sun Tzu';
+function redDayDebug(){try{const v=new URLSearchParams(location.search).get('redday');return v==null?null:(v==='1'||v==='on'||v==='true');}catch(e){return null;}}
+function redDayQualifies(data){
+  const rows=data&&Array.isArray(data.indexes)?data.indexes:[];
+  const sp=rows.find(r=>r&&(r.symbol==='^GSPC'||r.label==='S&P'));
+  const spPct=sp&&sp.change_pct!=null?Number(sp.change_pct):NaN;
+  const sff=data&&data.day_change_pct!=null?Number(data.day_change_pct):NaN;
+  return (Number.isFinite(spPct)&&spPct<=-1.5)||(Number.isFinite(sff)&&sff<=-1.5);
+}
+function ensureRedDayLine(strip){
+  let el=strip.nextElementSibling;
+  if(el&&el.classList&&el.classList.contains('red-day-line'))return el;
+  el=document.createElement('div');el.className='red-day-line';el.hidden=true;el.textContent=RED_DAY_TEXT;
+  strip.insertAdjacentElement('afterend',el);return el;
+}
+function paintRedDayLine(data=lastPnlData){
+  const dbg=redDayDebug();
+  const show=dbg==null?redDayQualifies(data):dbg;
+  document.querySelectorAll('.daily-pnl-strip').forEach(strip=>{
+    const el=ensureRedDayLine(strip);
+    if(el.hidden===show)el.hidden=!show;
+  });
+  try{paintKnight(show);}catch(e){}
+}
+/* cc241: Black Knight vs Soldier animation on the green top border of The Machine panel (desktop Holdings only, red days only).
+   12 frames (assets/knight/k01..k12.webp, one identical crop), 500 ms each, preloaded, plays once when first visible, then holds
+   on frame 12. prefers-reduced-motion: frame 12 only. Frames are only fetched on desktop red days. */
+const KNIGHT_FRAMES=12,KNIGHT_MS=500;
+let knightState={built:false,loaded:false,played:false,timer:null,io:null};
+function paintKnight(show){
+  const el=document.getElementById('knight-anim');if(!el)return;
+  const desktop=window.matchMedia('(min-width:1024px)').matches;
+  if(!show||!desktop){el.hidden=true;return;}
+  el.hidden=false;
+  if(!el.dataset.kb){
+    el.dataset.kb='1';knightState.built=true;
+    const imgs=[];let html='';
+    for(let i=1;i<=KNIGHT_FRAMES;i++){html+=`<img class="knight-f" data-f="${i}" alt="" decoding="async" src="/assets/knight/k${String(i).padStart(2,'0')}.webp?v=cc241">`;}
+    el.innerHTML=html;
+    const list=[...el.querySelectorAll('img')];
+    Promise.all(list.map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve())).then(()=>{
+      knightState.loaded=true;
+      if(knightState.played){knightShow(KNIGHT_FRAMES);return;}
+      const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+      if(reduce){knightShow(KNIGHT_FRAMES);knightState.played=true;return;}
+      knightShow(0);
+      if('IntersectionObserver' in window){
+        knightState.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting&&e.intersectionRatio>0.6))knightPlay();},{threshold:[0,0.6,1]});
+        knightState.io.observe(el);
+      }else knightPlay();
+    });
+  }
+}
+function knightShow(n){
+  const el=document.getElementById('knight-anim');if(!el)return;
+  el.querySelectorAll('.knight-f').forEach(im=>{im.classList.toggle('on',Number(im.dataset.f)===n);});
+}
+function knightPlay(){
+  if(knightState.played||!knightState.loaded)return;
+  const el=document.getElementById('knight-anim');if(!el||el.hidden||el.getBoundingClientRect().width<=0)return;
+  knightState.played=true;if(knightState.io)knightState.io.disconnect();
+  let f=1;knightShow(1);
+  knightState.timer=setInterval(()=>{f++;knightShow(f);if(f>=KNIGHT_FRAMES){clearInterval(knightState.timer);knightState.timer=null;}},KNIGHT_MS);
+}
+window.addEventListener('resize',()=>{try{const el=document.getElementById('knight-anim');if(el&&!el.hidden&&!window.matchMedia('(min-width:1024px)').matches)el.hidden=true;else if(el&&el.hidden&&knightState.built&&window.matchMedia('(min-width:1024px)').matches&&document.querySelector('.red-day-line:not([hidden])'))el.hidden=false;}catch(e){}});
 function paintIndexes(data){
   const els=[...document.querySelectorAll('.index-strip')];
   if(!els.length)return;
@@ -2639,6 +2773,7 @@ async function loadDailyPnl(){
   try{paintWinStreak(data);}catch(e){}
   try{paintDonutTotal(data);}catch(e){}
   try{paintHotOtd(data, open);}catch(e){}
+  try{paintRedDayLine(data);}catch(e){}
   try{paintIndexes(data);}catch(e){}
   try{paintDayPct(data);}catch(e){}
   try{paintAllTimePnl(data);}catch(e){}try{if(typeof paintStockPerformance==='function')paintStockPerformance();}catch(e){}try{if(typeof paintNextDividend==='function')paintNextDividend();}catch(e){}
