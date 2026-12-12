@@ -1354,6 +1354,32 @@ function positionCcOtmBadges(){
   });
 }
 window.addEventListener('resize',()=>{try{positionCcOtmBadges();}catch(e){}});
+/* cc249: covered-call history (scoreboard + collapsible list) below the open positions.
+   Closed statuses in data/covered-calls.json: expired_otm (expired worthless), assigned; legacy closed/expired count as expired worthless.
+   Premiums come only from premium_received in that file. CAD and USD are kept separate (never converted). */
+const CC_HISTORY_STATUSES=['expired_otm','expired','closed','assigned'];
+let CC_HIST_OPEN=false;
+function ccHistKind(p){return String(p&&p.status||'').toLowerCase()==='assigned'?'assigned':'expired';}
+function ccCallHistoryHtml(history){
+  if(!history||!history.length)return '';
+  const list=history.slice().sort((a,b)=>String(b.close_date||b.expiration||'').localeCompare(String(a.close_date||a.expiration||''))||String(a.underlying||'').localeCompare(String(b.underlying||'')));
+  const won=list.filter(p=>ccHistKind(p)==='expired').length, assigned=list.filter(p=>ccHistKind(p)==='assigned').length;
+  const byCur={}; let missing=false;
+  for(const p of list){const t=premiumTotal(p);if(t==null||!Number.isFinite(t)){missing=true;continue;}const c=String(p.currency||'CAD').toUpperCase();byCur[c]=(byCur[c]||0)+t;}
+  const kept=missing?'—':(Object.keys(byCur).length?Object.keys(byCur).sort((a,b)=>a==='CAD'?-1:b==='CAD'?1:0).map(c=>money(Math.round(byCur[c]*100)/100,c)).join(' + '):'—');
+  const denom=won+assigned, win=denom?(Math.round(won/denom*1000)/10).toLocaleString('en-CA',{maximumFractionDigits:1})+'%':'—';
+  const sinceDates=list.map(p=>String(p.close_date||p.expiration||'').slice(0,10)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  const since=sinceDates.length?' <span class="cc-hist-since">since '+esc(formatShortDate(sinceDates[0]))+'</span>':'';
+  const score=`<p class="cc-hist-score" aria-label="Covered call history scoreboard"><span><small>Premium kept</small> <b class="cc-green">${esc(kept)}</b></span><span><small>Expired worthless</small> <b>${won}</b></span><span><small>Assigned</small> <b>${assigned}</b></span><span><small>Win rate</small> <b>${esc(win)}</b></span>${since}</p>`;
+  const rows=list.map(p=>{
+    const cur=p.currency||'CAD', tkr=displayTicker(p.underlying||''), prem=premiumTotal(p), k=ccHistKind(p);
+    const strike=p.strike==null?'—':'$'+Number(p.strike).toLocaleString('en-CA',{minimumFractionDigits:0,maximumFractionDigits:2});
+    const tag=k==='assigned'?'<span class="cc-hist-tag cc-hist-assigned">Assigned</span>':'<span class="cc-hist-tag cc-hist-expired">Expired worthless</span>';
+    return `<tr><th scope="row"><span class="cc-hist-tkr">${esc(tkr)}</span> <span class="cc-hist-name">${esc(p.name||'')}</span></th><td data-label="Strike">${esc(strike)} call</td><td data-label="Expiry">${esc(formatShortDate(p.expiration))}</td><td data-label="Premium kept" class="cc-green">${prem==null?'—':esc(money(prem,cur))}</td><td data-label="Status">${tag}</td></tr>`;
+  }).join('');
+  const open=CC_HIST_OPEN;
+  return `<section class="cc-history${open?' is-open':''}" aria-label="Covered call history">${score}<button type="button" class="pa-toggle cc-hist-toggle" aria-expanded="${open}" aria-controls="cc-hist-body"><span class="pa-arrow" aria-hidden="true">▸</span><span class="pa-title">Call history [Expired worthless: ${won}]</span><span class="pa-count">${list.length}</span></button><div class="pa-body cc-hist-body" id="cc-hist-body"${open?'':' hidden'}><div class="pa-scroll"><table class="pa-table cc-hist-table"><thead><tr><th scope="col">Call</th><th scope="col">Strike</th><th scope="col">Expiry</th><th scope="col">Premium kept</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
+}
 function renderCoveredCalls(data){
   COVERED_CALLS=data||{updated_at:null,positions:[]};COVERED_CALLS._loaded=true;
   try{paintLandingCcTracker(COVERED_CALLS);}catch(e){}
@@ -1361,7 +1387,7 @@ function renderCoveredCalls(data){
 
   const positions=Array.isArray(COVERED_CALLS.positions)?COVERED_CALLS.positions:[];
   const open=positions.filter(p=>String(p.status||'').toLowerCase()==='open');
-  const history=positions.filter(p=>['closed','assigned','expired'].includes(String(p.status||'').toLowerCase()));
+  const history=positions.filter(p=>CC_HISTORY_STATUSES.includes(String(p.status||'').toLowerCase())&&isPublicCcUnderlying(p.underlying||p.symbol||''));
   const currencyHint=open[0]?.currency||history[0]?.currency||'CAD';
 
   if(!open.length&&!history.length){
@@ -1443,21 +1469,7 @@ function renderCoveredCalls(data){
     </article>`;
   }).join('');
 
-  const histRow=(p)=>{
-    const cur=p.currency||'CAD';
-    const prem=premiumTotal(p);
-    return `<tr>
-      <th scope="row">${esc(displayTicker(p.underlying||''))}</th>
-      <td data-label="Shares">${esc(p.shares_covered??'—')}</td>
-      <td data-label="Contracts">${esc(p.contracts??'—')}</td>
-      <td data-label="Strike">${p.strike==null?'—':Number(p.strike).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
-      <td data-label="Expiration">${formatShortDate(p.expiration)}</td>
-      <td data-label="Premium">${prem==null?'—':money(prem,cur)}</td>
-      <td data-label="Status"><span class="cc-status cc-status-${esc(String(p.status||'').toLowerCase())}">${esc(p.status||'—')}</span></td>
-      <td data-label="P&amp;L">${p.realized_pnl==null?'—':money(p.realized_pnl,cur)}</td>
-    </tr>`;
-  };
-  const histTable=history.length?`<section class="native-panel cc-panel"><div class="native-table-heading"><h3>Closed / assigned</h3><span>${history.length} recorded</span></div><div class="native-scroll" data-scroll-region tabindex="0" aria-label="Covered call history"><table class="cc-table"><thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th><th scope="col">Contracts</th><th scope="col">Strike</th><th scope="col">Expiration</th><th scope="col">Premium</th><th scope="col">Status</th><th scope="col">P&amp;L</th></tr></thead><tbody>${history.map(histRow).join('')}</tbody></table></div></section>`:'';
+  const histTable=ccCallHistoryHtml(history);
 
   const learn=coveredCallExplainerLink('cc-page-learn');
   const income=open.length?`<section class="native-panel cc-income" aria-label="Covered call income"><div class="cc-income-row"><div class="cc-income-head"><span class="cc-income-label">Covered call income</span><strong class="cc-income-value">${moneySigned(premiumSum,'CAD')}</strong></div>${learn}</div><details class="cc-strategy"><summary><span class="cc-strategy-title">My strategy</span><span class="cc-strategy-tag">Credits in. Shares stay.</span></summary><ul><li>Sell calls about one month out, with strikes 6–8% above the current price.</li><li>If the stock gets within 2% of the strike, roll out to next month at a higher strike.</li><li>Only roll for a net credit, never a debit.</li><li>Never let shares get called away.</li></ul></details><p class="cc-strike-note">% To strike = how far the stock has to climb for the <u>degenerate</u> (who paid me) to make money, betting it would pass the strike before expiration.</p><p class="cc-income-line">${incomeLine}</p></section>`:'';
@@ -1472,6 +1484,7 @@ function renderCoveredCalls(data){
       const head=e.target.closest('.cc-card-head');if(!head||e.target.closest('a'))return;
       const card=head.closest('.cc-card'),b=card&&card.querySelector('.cc-toggle');if(!b||getComputedStyle(b).display==='none')return;
       const on=!card.classList.contains('is-open');card.classList.toggle('is-open',on);b.setAttribute('aria-expanded',String(on));});}
+  if(!host.dataset.ccHist){host.dataset.ccHist='1';host.addEventListener('click',e=>{const b=e.target.closest('.cc-hist-toggle');if(!b)return;const sec=b.closest('.cc-history');const on=!sec.classList.contains('is-open');CC_HIST_OPEN=on;sec.classList.toggle('is-open',on);b.setAttribute('aria-expanded',String(on));const body=sec.querySelector('.cc-hist-body');if(body)body.hidden=!on;});}
   try{paintCoveredCallLive();}catch(e){}
 }
 function ccDaysLeft(exp){ // cc124: days to expiration, counted from today's date in Pacific time

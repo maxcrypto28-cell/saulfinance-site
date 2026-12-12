@@ -18,7 +18,7 @@
       },
       "currency": "CAD",
       "opened_date": "2026-11-11",
-      "status": "open",
+      "status": "expired_otm",
       "iv_at_sale": null,
       "option_mark": 0.15,
       "option_mark_as_of": "2026-11-12",
@@ -31,9 +31,9 @@
       "ex_dividend_amount_approximate": true,
       "ex_dividend_source": "ENB went ex 2026-11-12 (~C$0.97); no remaining ex-div before the 2026-12-11 expiry.",
       "close_price": null,
-      "close_date": null,
+      "close_date": "2026-12-11",
       "realized_pnl": null,
-      "notes": "Wealthsimple net premium as shown. 1 contract covers 100 shares. Montréal Exchange. Sold 2026-11-11, filled 12:08 PM PT. ENB 2026-11-12 close C$68.57 (OTM vs 73 strike)."
+      "notes": "Wealthsimple net premium as shown. 1 contract covers 100 shares. Montréal Exchange. Sold 2026-11-11, filled 12:08 PM PT. ENB 2026-11-12 close C$68.57 (OTM vs 73 strike). Expired worthless (out of the money) on 2026-12-11; confirmed by Max."
     },
     {
       "id": "cc-cnq-2026-12-11-78c",
@@ -51,7 +51,7 @@
       },
       "currency": "CAD",
       "opened_date": "2026-11-11",
-      "status": "open",
+      "status": "expired_otm",
       "iv_at_sale": null,
       "option_mark": 0.39,
       "option_mark_as_of": "2026-11-12",
@@ -64,9 +64,9 @@
       "ex_dividend_amount_approximate": true,
       "ex_dividend_source": "Next ex-div is after option expiry (~Dec 14, ~C$0.625).",
       "close_price": null,
-      "close_date": null,
+      "close_date": "2026-12-11",
       "realized_pnl": null,
-      "notes": "Wealthsimple net premium as shown. 1 contract covers 100 shares. Montréal Exchange. Sold 2026-11-11, filled 11:36 AM PT. CNQ 2026-11-12 close C$70.04 (OTM vs 78 strike)."
+      "notes": "Wealthsimple net premium as shown. 1 contract covers 100 shares. Montréal Exchange. Sold 2026-11-11, filled 11:36 AM PT. CNQ 2026-11-12 close C$70.04 (OTM vs 78 strike). Expired worthless (out of the money) on 2026-12-11; confirmed by Max."
     },
     {
       "id": "cc-ppl-2026-12-11-76c",
@@ -84,7 +84,7 @@
       },
       "currency": "CAD",
       "opened_date": "2026-11-11",
-      "status": "open",
+      "status": "expired_otm",
       "iv_at_sale": null,
       "option_mark": 0.23,
       "option_mark_as_of": "2026-11-12",
@@ -97,9 +97,9 @@
       "ex_dividend_amount_approximate": true,
       "ex_dividend_source": "Next ex-div is after option expiry (~Dec 14, ~C$0.735).",
       "close_price": null,
-      "close_date": null,
+      "close_date": "2026-12-11",
       "realized_pnl": null,
-      "notes": "Wealthsimple net premium as shown. 1 contract covers 100 shares. Montréal Exchange. Sold 2026-11-11, filled 11:30 AM PT. PPL 2026-11-12 close C$71.31 (OTM vs 76 strike)."
+      "notes": "Wealthsimple net premium as shown. 1 contract covers 100 shares. Montréal Exchange. Sold 2026-11-11, filled 11:30 AM PT. PPL 2026-11-12 close C$71.31 (OTM vs 76 strike). Expired worthless (out of the money) on 2026-12-11; confirmed by Max."
     },
     {
       "id": "cc-sobo-2026-12-18-52c",
