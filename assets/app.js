@@ -978,7 +978,17 @@ function coveredCallSummary(data){
       if(t!=null&&Number.isFinite(Number(t)))sum+=Number(t);
     }
     const tickers=open.map(p=>displayTicker(p.underlying||'')).filter(Boolean);
-    return {count:open.length,income:sum,currency,tickers};
+    // cc250: all-time premium kept = every public covered call in covered-calls.json (open + expired_otm + assigned + legacy closed/expired), in booked CAD.
+    let allTime=0, closedKept=0, assignedN=0;
+    for(const p of positions){
+      if(!p||!isPublicCcUnderlying(p.underlying||p.symbol||''))continue;
+      const st=String(p.status||'').toLowerCase();
+      const t=premiumCadBooked(p);
+      if(t==null||!Number.isFinite(Number(t)))continue;
+      allTime+=Number(t);
+      if(st!=='open'){closedKept+=Number(t); if(st==='assigned')assignedN++;}
+    }
+    return {count:open.length,income:sum,currency,tickers,allTime,closedKept,assigned:assignedN};
   }catch(e){return null;}
 }
 const COVERED_CALL_EXPLAINER_URL='https://www.youtube.com/watch?v=RORX9vVRoP8';
@@ -993,13 +1003,21 @@ function coveredCallExplainerLink(cls){
     return `<a class="${esc(cls||'cc-landing-learn')}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Learn how CC's work in 2 min, YouTube video"><span class="cc-learn-text">Learn how CC's work in 2 min</span>${youtubePlayMarkSvg()}</a>`;
   }catch(e){return '';}
 }
+function ccIncomeSplitText(sum){
+  // cc250: secondary line under the all-time covered-call premium total, e.g. "C$80.20 open · C$54.88 kept from expired".
+  if(!sum||sum.allTime==null)return '';
+  const r=n=>Math.round(Number(n)*100)/100;
+  const keptLabel=sum.assigned>0?'kept from expired/assigned':'kept from expired';
+  return money(r(sum.income),'CAD')+' open · '+money(r(sum.closedKept),'CAD')+' '+keptLabel;
+}
 function landingCcTrackerHtml(sum){
   if(!sum)return '';
-  const income=moneySigned(sum.income,sum.currency);
+  const income=moneySigned(sum.allTime!=null?sum.allTime:sum.income,sum.currency);
   const countLabel=String(sum.count)+' open';
+  const split=ccIncomeSplitText(sum);
   const tickers=(sum.tickers||[]).map(t=>`<a class="cc-landing-tkr" href="#covered-calls">${esc(t)}</a>`).join('<span class="cc-landing-sep"> · </span>');
   const learn=coveredCallExplainerLink('cc-landing-learn');
-  return `<div class="cc-landing-body"><span class="cc-landing-kicker">Covered calls</span><strong class="cc-landing-income">${income}</strong><span class="cc-landing-count">${esc(countLabel)}</span>${tickers?`<span class="cc-landing-tickers">${tickers}</span>`:''}</div><div class="cc-landing-links"><a class="cc-landing-more" href="#covered-calls">see covered calls →</a></div>${learn}`;
+  return `<div class="cc-landing-body"><span class="cc-landing-kicker">Covered calls</span><strong class="cc-landing-income">${income}</strong><span class="cc-landing-count">${esc(countLabel)}</span>${split?`<span class="cc-landing-split">${esc(split)}</span>`:''}${tickers?`<span class="cc-landing-tickers">${tickers}</span>`:''}</div><div class="cc-landing-links"><a class="cc-landing-more" href="#covered-calls">see covered calls →</a></div>${learn}`;
 }
 let landingCcNavBound=false;
 function bindLandingCcNav(){
@@ -1397,6 +1415,9 @@ function renderCoveredCalls(data){
   }
 
   const premiumSum=open.reduce((a,p)=>{const t=premiumCadBooked(p);return a+(t==null?0:t)},0);
+  const ccSum=coveredCallSummary(COVERED_CALLS)||null;
+  const allTimeSum=ccSum&&ccSum.allTime!=null?ccSum.allTime:premiumSum;
+  const splitText=ccSum?ccIncomeSplitText(ccSum):'';
   const incomeLine=open.map(p=>{
     const tkr=displayTicker(p.underlying||'');
     const strike=p.strike==null?'—':Number(p.strike).toLocaleString('en-CA',{minimumFractionDigits:0,maximumFractionDigits:2});
@@ -1472,7 +1493,7 @@ function renderCoveredCalls(data){
   const histTable=ccCallHistoryHtml(history);
 
   const learn=coveredCallExplainerLink('cc-page-learn');
-  const income=open.length?`<section class="native-panel cc-income" aria-label="Covered call income"><div class="cc-income-row"><div class="cc-income-head"><span class="cc-income-label">Covered call income</span><strong class="cc-income-value">${moneySigned(premiumSum,'CAD')}</strong></div>${learn}</div><details class="cc-strategy"><summary><span class="cc-strategy-title">My strategy</span><span class="cc-strategy-tag">Credits in. Shares stay.</span></summary><ul><li>Sell calls about one month out, with strikes 6–8% above the current price.</li><li>If the stock gets within 2% of the strike, roll out to next month at a higher strike.</li><li>Only roll for a net credit, never a debit.</li><li>Never let shares get called away.</li></ul></details><p class="cc-strike-note">% To strike = how far the stock has to climb for the <u>degenerate</u> (who paid me) to make money, betting it would pass the strike before expiration.</p><p class="cc-income-line">${incomeLine}</p></section>`:'';
+  const income=open.length?`<section class="native-panel cc-income" aria-label="Covered call income"><div class="cc-income-row"><div class="cc-income-head"><span class="cc-income-label">Covered call income</span><strong class="cc-income-value">${moneySigned(allTimeSum,'CAD')}</strong>${splitText?`<span class="cc-income-split">${esc(splitText)}</span>`:''}</div>${learn}</div><details class="cc-strategy"><summary><span class="cc-strategy-title">My strategy</span><span class="cc-strategy-tag">Credits in. Shares stay.</span></summary><ul><li>Sell calls about one month out, with strikes 6–8% above the current price.</li><li>If the stock gets within 2% of the strike, roll out to next month at a higher strike.</li><li>Only roll for a net credit, never a debit.</li><li>Never let shares get called away.</li></ul></details><p class="cc-strike-note">% To strike = how far the stock has to climb for the <u>degenerate</u> (who paid me) to make money, betting it would pass the strike before expiration.</p><p class="cc-income-line">${incomeLine}</p></section>`:'';
 
   host.innerHTML=`${income}<div class="cc-cards" data-scroll-region tabindex="0">${cards}</div>${histTable}`;
   try{placeCoveredCallIncome();}catch(e){}
