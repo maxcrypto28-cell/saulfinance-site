@@ -367,7 +367,13 @@ function spreadDesktopDonutLabels(){
     const ccEl=document.querySelector('#holdings-page .cc-landing-tracker, #native-holdings .cc-landing-tracker');
     const table=document.querySelector('#holdings-page .holdings-table-panel, #native-holdings .holdings-table-panel');
     const status=[...document.querySelectorAll('button,a,summary,.chip')].find(e=>/dollar details|data status/i.test(e.textContent||''));
-    const ccR=ccEl&&ccEl.getBoundingClientRect();
+    let ccR=ccEl&&ccEl.getBoundingClientRect();
+    // cc256: laptop 1320-1699px — the covered-calls card is moved (fixed) into the top-right band, so size the pie from
+    // where the card used to sit: full grid width, top at the collapsed grid's bottom edge, same height.
+    if(ccEl&&ccR&&window.matchMedia('(min-width:1320px) and (max-width:1699.98px)').matches){
+      const nhEl=document.querySelector('#native-holdings');
+      if(nhEl){const nR=nhEl.getBoundingClientRect(),hC=ccEl.offsetHeight;ccR={left:nR.left,right:nR.right,top:nR.bottom,bottom:nR.bottom+hC,width:nR.width,height:hC};}
+    }
     const tR=table&&table.getBoundingClientRect();
     const stR=status&&status.getBoundingClientRect();
     let sMax=3;

@@ -3357,3 +3357,21 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 @media (min-width:1240px) and (max-width:1319.98px){
   #holdings-page .fx-badge{transform:scale(0.50)!important;transform-origin:50% 50%!important}
 }
+
+/* cc256: laptop-only. Move the covered-calls card from below the fold into the empty top-right band space, right-aligned
+   with The Machine, fixed to the deck so it stays put while the slide scrolls, above the top-band mask (z 5). */
+@media (min-width:1320px) and (max-width:1699.98px){
+  #holdings-page #native-holdings .cc-landing-tracker:not([hidden]){
+    position:fixed;top:4px;right:max(30px, calc((100vw - 1400px) / 2));
+    width:272px!important;max-width:calc(100vw - 60px);
+    margin:0;padding:6px 10px;gap:1px;z-index:7;
+  }
+  #holdings-page #native-holdings .cc-landing-tracker .cc-landing-body{display:flex;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:1px 6px;padding-right:0;width:max-content;max-width:100%}
+  #holdings-page #native-holdings .cc-landing-tracker .cc-landing-income{font-size:16px}
+  #holdings-page #native-holdings .cc-landing-tracker .cc-landing-split{flex-basis:100%;font-size:11px;white-space:nowrap}
+  #holdings-page #native-holdings .cc-landing-tracker .cc-landing-tickers{flex-basis:100%;font-size:13px;white-space:nowrap}
+  #holdings-page #native-holdings .cc-landing-tracker .cc-landing-tickers .cc-landing-tkr{font-size:13px}
+  #holdings-page #native-holdings .cc-landing-tracker .cc-landing-learn{display:none}
+  #holdings-page #native-holdings .cc-landing-tracker .cc-landing-links{margin-top:0}
+  #holdings-page #native-holdings .cc-landing-tracker .cc-landing-more{font-size:12px}
+}
