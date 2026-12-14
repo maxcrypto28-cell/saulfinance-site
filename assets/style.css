@@ -3343,16 +3343,17 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
   #holdings-page #native-holdings.desktop-native::before{position:fixed;top:0;margin:0 -40px}
 }
 
-/* cc254: laptop-only. FX badge scaled with the ring (327px at 1536 wide vs 173px in cc252 = 1.886x), stepped down with the ring at narrower laptop widths. */
+/* cc254: laptop-only. FX badge scale stepped with the ring at narrower laptop widths.
+   cc255: reduced so the badge sits inside the ring's inner hole with clear margin (1.886/1.64/1.48/1.36 -> 0.94/0.88/0.69/0.50). */
 @media (min-width:1450px) and (max-width:1699.98px){
-  #holdings-page .fx-badge{transform:scale(1.886)!important;transform-origin:50% 50%!important}
+  #holdings-page .fx-badge{transform:scale(0.94)!important;transform-origin:50% 50%!important}
 }
 @media (min-width:1400px) and (max-width:1449.98px){
-  #holdings-page .fx-badge{transform:scale(1.64)!important;transform-origin:50% 50%!important}
+  #holdings-page .fx-badge{transform:scale(0.88)!important;transform-origin:50% 50%!important}
 }
 @media (min-width:1320px) and (max-width:1399.98px){
-  #holdings-page .fx-badge{transform:scale(1.48)!important;transform-origin:50% 50%!important}
+  #holdings-page .fx-badge{transform:scale(0.69)!important;transform-origin:50% 50%!important}
 }
 @media (min-width:1240px) and (max-width:1319.98px){
-  #holdings-page .fx-badge{transform:scale(1.36)!important;transform-origin:50% 50%!important}
+  #holdings-page .fx-badge{transform:scale(0.50)!important;transform-origin:50% 50%!important}
 }
