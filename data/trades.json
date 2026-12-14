@@ -1,8 +1,24 @@
 {
-  "updated_at": "2026-12-10",
+  "updated_at": "2026-12-14",
   "title": "Additions to the portfolio [Trades]",
   "notes": "Share purchases made after the Nov 9, 2026 launch, from the tracker's BOOKED CONTRIBUTION events (pending_events.csv) and all_time_baseline.json contributions. null = not recorded. Times are the Wealthsimple fill times as recorded; the Nov 11 PZA buys (Wealthsimple screenshots), the Nov 17 PZA record, and the Dec 1 PZA buy are explicitly Pacific; the other fill times are shown in the same owner-local Pacific time. avg_before/avg_after = average cost per share before/after the buy (book cost from positions.csv: Nov 9 price shown, not broker average). PZA avg is book cost per share from its first buy (Nov 11, 10:39 PT).",
   "trades": [
+    {
+      "symbol": "PZA",
+      "date": "2026-12-14",
+      "time": "08:12",
+      "time_zone": "PT",
+      "time_zone_recorded": true,
+      "shares": 1.3215,
+      "price": 11.32,
+      "currency": "CAD",
+      "total": 14.96,
+      "source": "Wealthsimple confirmation (owner, 2026-12-14)",
+      "note": "Market buy, fractional; submitted and filled 2026-12-14 08:12 BC time; status Completed",
+      "avg_before": 11.516654,
+      "avg_after": 11.503848,
+      "avg_source": "18.9239 sh, C$217.94 book before; (217.94 + 14.96) / 20.2454"
+    },
     {
       "symbol": "PEP",
       "date": "2026-12-10",
