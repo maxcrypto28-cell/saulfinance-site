@@ -3273,3 +3273,66 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
   #native-holdings .allocation-table .hot-otd-label{display:none}
 }
 
+
+
+/* cc253: laptop-only (1024-1699px). Big pie beside The Machine (same height, side by side); covered calls below that row; the Holdings slide scrolls. */
+@media (min-width:1024px) and (max-width:1699.98px){
+  #holdings-page.slide{overflow-y:auto;overflow-x:hidden;grid-template-rows:auto auto;scrollbar-width:thin;scrollbar-color:#244331 transparent}
+  #holdings-page.slide{grid-template-rows:max-content max-content}
+  #holdings-page #native-holdings.desktop-native{height:auto;min-height:max-content;align-content:start}
+  #holdings-page .holdings-native{
+    grid-template-columns:clamp(300px,36vw,560px) minmax(0,1fr);
+    grid-template-rows:0 auto auto;
+    row-gap:16px;
+  }
+  #holdings-page #native-holdings .native-donut{
+    grid-column:1;grid-row:2;grid-area:2 / 1;
+    align-self:stretch;justify-self:stretch;
+    width:100%;height:100%;max-width:100%;max-height:none;
+    aspect-ratio:auto;
+  }
+  #holdings-page #native-holdings .holdings-table-panel{
+    grid-column:2;grid-row:2;grid-area:2 / 2;
+    min-width:0;padding:16px 18px 12px;
+  }
+  #holdings-page #native-holdings .native-scroll{flex:0 0 auto;overflow:visible;height:auto}
+  #holdings-page #native-holdings .holdings-table-panel .native-table-heading{padding-bottom:10px}
+  #native-holdings .allocation-table th,
+  #native-holdings .allocation-table td{padding-top:7px;padding-bottom:7px}
+  #holdings-page #native-holdings .cc-landing-tracker:not([hidden]){
+    grid-column:1 / -1;grid-row:3;grid-area:3 / 1 / auto / -1;
+    align-self:start;justify-self:stretch;width:100%;max-width:100%;
+    margin:0;
+  }
+}
+
+@media (min-width:1024px) and (max-width:1699.98px){
+  #holdings-page .holdings-native{grid-template-columns:minmax(0,1fr) minmax(856px,1.5fr)}
+  #holdings-page #native-holdings .native-donut{
+    align-self:start;height:auto;max-height:none;aspect-ratio:720 / 702;
+  }
+  #holdings-page #native-holdings .holdings-table-panel{align-self:stretch;overflow:hidden}
+  #holdings-page #native-holdings .native-scroll{flex:1 1 0%;min-height:0;overflow:auto;height:auto}
+}
+
+@media (min-width:1024px) and (max-width:1699.98px){
+  #holdings-page #native-holdings .holdings-table-panel{contain:size;min-height:0}
+}
+
+@media (min-width:1024px) and (max-width:1699.98px){
+  #holdings-page #native-holdings.desktop-native{position:relative}
+}
+
+@media (min-width:1024px) and (max-width:1699.98px){
+  #holdings-page #native-holdings .div-landing-earned:not([hidden]){z-index:6}
+}
+
+@media (min-width:1024px) and (max-width:1699.98px){
+  #holdings-page #native-holdings.desktop-native::before{
+    content:"";position:sticky;top:-180px;grid-column:1 / -1;grid-row:1;
+    align-self:start;justify-self:stretch;
+    width:calc(100% + 80px);margin:-120px -40px 0;height:120px;
+    background:#020604;z-index:5;pointer-events:none;
+  }
+  #holdings-page #native-holdings .div-landing-earned:not([hidden]){z-index:6}
+}

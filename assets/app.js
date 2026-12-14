@@ -970,7 +970,7 @@ function coveredCallSummary(data){
   try{
     if(!data||data._failed)return null;
     const positions=Array.isArray(data.positions)?data.positions:[];
-    const open=positions.filter(isOpenCoveredCall);
+    const open=positions.filter(isOpenCoveredCall).sort(ccExpiryTickerCompare); // cc253: chip tickers follow expiry order
     const currency='CAD';
     let sum=0;
     for(const p of open){
@@ -1398,6 +1398,13 @@ function ccCallHistoryHtml(history){
   const open=CC_HIST_OPEN;
   return `<section class="cc-history${open?' is-open':''}" aria-label="Covered call history">${score}<button type="button" class="pa-toggle cc-hist-toggle" aria-expanded="${open}" aria-controls="cc-hist-body"><span class="pa-arrow" aria-hidden="true">▸</span><span class="pa-title">Call history [Expired worthless: ${won}]</span><span class="pa-count">${list.length}</span></button><div class="pa-body cc-hist-body" id="cc-hist-body"${open?'':' hidden'}><div class="pa-scroll"><table class="pa-table cc-hist-table"><thead><tr><th scope="col">Call</th><th scope="col">Strike</th><th scope="col">Expiry</th><th scope="col">Premium kept</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
 }
+// cc253: open covered calls sorted by expiration ascending (soonest first), tiebreak by ticker. Rendering only; JSON order untouched.
+function ccExpiryTickerCompare(a,b){
+  const ea=String(a.expiration||'9999-12-31'), eb=String(b.expiration||'9999-12-31');
+  if(ea!==eb)return ea<eb?-1:1;
+  const ta=displayTicker(a.underlying||a.symbol||''), tb=displayTicker(b.underlying||b.symbol||'');
+  return ta<tb?-1:ta>tb?1:0;
+}
 function renderCoveredCalls(data){
   COVERED_CALLS=data||{updated_at:null,positions:[]};COVERED_CALLS._loaded=true;
   try{paintLandingCcTracker(COVERED_CALLS);}catch(e){}
@@ -1405,6 +1412,7 @@ function renderCoveredCalls(data){
 
   const positions=Array.isArray(COVERED_CALLS.positions)?COVERED_CALLS.positions:[];
   const open=positions.filter(p=>String(p.status||'').toLowerCase()==='open');
+  open.sort(ccExpiryTickerCompare); // cc253
   const history=positions.filter(p=>CC_HISTORY_STATUSES.includes(String(p.status||'').toLowerCase())&&isPublicCcUnderlying(p.underlying||p.symbol||''));
   const currencyHint=open[0]?.currency||history[0]?.currency||'CAD';
 
