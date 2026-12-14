@@ -3204,3 +3204,72 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #covered-calls .cc-income-head{flex-wrap:wrap}
 #covered-calls .cc-income-split{flex-basis:100%;font-size:12px;line-height:1.3;color:var(--mint);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:1023.98px){#covered-calls .cc-income-split{font-size:11px;white-space:normal}}
+
+
+/* cc252: laptop-only Holdings layout (1024-1699px wide). >=1700px (the 1920 desktop) and <1024px (tablet/mobile) are untouched.
+   Left column: pie on top (aligned with the top of the content row) + compact covered-calls card under it.
+   Right: The Machine takes all the remaining width, same top. */
+@media (min-width:1024px) and (max-width:1699.98px){
+  #holdings-page .holdings-native{
+    grid-template-columns:clamp(300px,25vw,380px) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    column-gap:18px;
+  }
+  #holdings-page #native-holdings .native-donut{
+    grid-column:1;grid-row:2;grid-area:2 / 1;
+    align-self:start;justify-self:center;
+    width:100%;height:auto;max-width:100%;max-height:100%;
+    object-position:center top;
+  }
+  #holdings-page #native-holdings .cc-landing-tracker:not([hidden]){
+    grid-column:1;grid-row:3;grid-area:3 / 1;
+    align-self:end;justify-self:stretch;width:100%;max-width:100%;
+    margin:6px 0 0;
+  }
+  #holdings-page #native-holdings .holdings-table-panel{
+    grid-column:2;grid-row:2 / -1;grid-area:2 / 2 / -1;
+    min-width:0;
+  }
+}
+
+
+@media (min-width:1024px) and (max-width:1699.98px){
+  #holdings-page .holdings-native{
+    grid-template-rows:0 minmax(0,1fr) auto;
+    row-gap:8px;
+  }
+  #holdings-page #native-holdings .div-landing-earned:not([hidden]){
+    flex-wrap:nowrap;white-space:nowrap;align-items:center;column-gap:8px;overflow:visible;
+  }
+  #holdings-page #native-holdings .div-landing-earned .cc-landing-more{position:static;white-space:nowrap}
+  #holdings-page #native-holdings .holdings-table-panel{padding:12px 16px 10px}
+  #holdings-page #native-holdings .holdings-table-panel .native-table-heading{padding-bottom:6px}
+  #native-holdings .allocation-table th,
+  #native-holdings .allocation-table td{padding-top:4px;padding-bottom:4px}
+  #native-holdings .allocation-table .all-time-cad,
+  #native-holdings .allocation-table .all-time-pct,
+  #native-holdings .allocation-table .all-time-line,
+  #native-holdings .allocation-table .day-pct-line{display:inline}
+  #native-holdings .allocation-table .all-time-cad{margin-right:.5em}
+  #native-holdings .allocation-table .all-time-line+.all-time-line,
+  #native-holdings .allocation-table .day-pct-line+.day-pct-line{margin-left:.3em}
+}
+
+
+@media (min-width:1024px) and (max-width:1699.98px){
+  #native-holdings .allocation-table .ticker-main{display:inline-flex;flex-direction:row;align-items:baseline;gap:8px}
+  #native-holdings .allocation-table .ticker-px{position:static;margin:0}
+}
+
+
+@media (min-width:1024px) and (max-width:1699.98px){
+  #native-holdings .allocation-table tbody th[scope="row"]{white-space:nowrap}
+  #native-holdings .allocation-table .hot-otd{display:inline-flex;align-items:center;gap:3px;margin:0 0 0 8px;vertical-align:middle;white-space:nowrap;font-size:10px}
+  #native-holdings .allocation-table .hot-otd-label{display:inline;font-size:10px;white-space:nowrap}
+}
+
+
+@media (min-width:1024px) and (max-width:1699.98px){
+  #native-holdings .allocation-table .hot-otd-label{display:none}
+}
+
