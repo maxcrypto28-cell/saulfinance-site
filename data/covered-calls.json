@@ -281,6 +281,39 @@
       "close_date": null,
       "realized_pnl": null,
       "notes": "Wealthsimple sell to open 1 x US$0.05 = US$5.00 credit, filled 2026-11-27 07:44 (earlier pending NNN order cancelled). C$7.12 at 1.42442 CAD/USD. 1 contract covers all 100 shares."
+    },
+    {
+      "id": "cc-ppl-2027-01-08-76c",
+      "underlying": "PPL.TO",
+      "name": "Pembina Pipeline Corporation",
+      "option_type": "call",
+      "exchange": "MX",
+      "shares_covered": 100,
+      "contracts": 1,
+      "strike": 76,
+      "expiration": "2027-01-08",
+      "premium_received": {
+        "per_share": 0.15,
+        "total": 14.96
+      },
+      "currency": "CAD",
+      "opened_date": "2026-12-14",
+      "status": "open",
+      "iv_at_sale": null,
+      "option_mark": null,
+      "option_mark_as_of": null,
+      "option_mark_source": null,
+      "option_mark_note": null,
+      "option_open_interest": null,
+      "ex_dividend_date": null,
+      "ex_dividend_date_approximate": null,
+      "ex_dividend_amount": null,
+      "ex_dividend_amount_approximate": null,
+      "ex_dividend_source": null,
+      "close_price": null,
+      "close_date": null,
+      "realized_pnl": null,
+      "notes": "Wealthsimple TFSA limit sell to open 1 x C$0.15, total credit C$14.96 as shown (Completed; submitted 2026-12-14 7:35 AM BC time; fill time not shown). 1 contract covers 100 of 115 PPL shares."
     }
   ]
 }
