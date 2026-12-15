@@ -3375,3 +3375,23 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
   #holdings-page #native-holdings .cc-landing-tracker .cc-landing-links{margin-top:0}
   #holdings-page #native-holdings .cc-landing-tracker .cc-landing-more{font-size:12px}
 }
+
+/* cc258: Dividends monthly chart - red "We are here" marker on the current month (America/Vancouver). Absolute overlays only; no layout change. */
+#dividends .income-chart-labels .bar-here{
+  position:absolute;transform:translate(-50%,calc(-100% - 18px));
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  color:#ff3b3b;white-space:nowrap;pointer-events:none;z-index:2;
+  text-shadow:0 0 6px rgba(255,59,59,.55);
+}
+#dividends .income-chart-labels .bar-here .bar-here-txt{
+  font:700 clamp(9px,.8vw,11px)/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.01em;
+}
+#dividends .income-chart-labels .bar-here .bar-here-arrow{font-size:11px;line-height:1;margin-top:1px}
+/* mobile horizontal bars: marker sits in the empty left part of the right-aligned value column, arrow pointing left at the row */
+#dividends .monthly-bars .monthly-row{position:relative}
+#dividends .monthly-bars .m-here{
+  position:absolute;right:69px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:2px;color:#ff3b3b;pointer-events:none;
+}
+#dividends .monthly-bars .m-here .m-here-arrow{font-size:9px;line-height:1}
+#dividends .monthly-bars .m-here .m-here-txt{font:700 7.5px/1.05 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;white-space:nowrap}

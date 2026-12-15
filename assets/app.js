@@ -495,6 +495,8 @@ async function renderDesktop(s){
  const gross=MODEL_DISPLAY.monthly.reduce((a,r)=>a+r[1],0),net=MODEL_DISPLAY.monthly.reduce((a,r)=>a+r[2],0),maxNet=Math.max(...MODEL_DISPLAY.monthly.map(r=>r[2]));
  const fx=effectiveFx({fx_cad_per_usd:s.valuation.fx_cad_per_usd});
  const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ // cc258: current calendar month (1-12) in America/Vancouver, for the red "We are here" arrow on the monthly chart.
+ const hereMonth=(()=>{try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',month:'numeric'}).formatToParts(new Date()).find(x=>x.type==='month');const n=p?parseInt(p.value,10):NaN;return n>=1&&n<=12?n:new Date().getMonth()+1;}catch(e){return new Date().getMonth()+1;}})();
  const payerPalette=['#00dca6','#49ffd0','#0daa96','#7af5be','#29b9c8','#52d878','#a6dc63','#73bcac','#1bdbb4','#74f3df','#97c7a0','#40f1bc','#2ee6a8','#68c9ff','#9dffb0','#3ad1c2'];
  // Per-month CAD gross by ticker from published holdings (annual_rate × shares / pay-count; USD×FX).
  const monthStacks=monthNames.map((name,mi)=>{
@@ -521,7 +523,7 @@ async function renderDesktop(s){
  const monthlyHost=$('native-monthly');
  if(monthlyHost){
   if(MOBILE.matches){
-   monthlyHost.innerHTML=`<div class="income-totals"><div><span>Annual gross</span><strong>${money(gross)}</strong></div><div><span>Net reinvestable</span><strong>${money(net)}</strong></div></div><div class="monthly-bars">${MODEL_DISPLAY.monthly.map(r=>`<div class="monthly-row"><span>${esc(r[0])}</span><div class="monthly-track"><span style="width:${r[2]/maxNet*100}%"></span></div><strong>${money(r[2])}</strong></div>`).join('')}</div><p class="native-note income-footnote">Net modeled C$ · indicated rates · not receipts</p>`;
+   monthlyHost.innerHTML=`<div class="income-totals"><div><span>Annual gross</span><strong>${money(gross)}</strong></div><div><span>Net reinvestable</span><strong>${money(net)}</strong></div></div><div class="monthly-bars">${MODEL_DISPLAY.monthly.map((r,mi)=>`<div class="monthly-row"><span>${esc(r[0])}</span><div class="monthly-track"><span style="width:${r[2]/maxNet*100}%"></span></div><strong>${money(r[2])}</strong>${mi===hereMonth-1?`<span class="m-here" aria-label="We are here: ${esc(r[0])}"><span class="m-here-arrow" aria-hidden="true">&#9664;</span><span class="m-here-txt" aria-hidden="true">We are<br>here</span></span>`:''}</div>`).join('')}</div><p class="native-note income-footnote">Net modeled C$ · indicated rates · not receipts</p>`;
   }else{
    // Bars stay in a stretch-filled SVG (preserveAspectRatio=none). Dollar/month labels are
    // HTML overlays so they are never distorted by non-uniform SVG scaling.
@@ -546,7 +548,7 @@ async function renderDesktop(s){
     const topPct=(y/chartH)*100;
     const monthTopPct=((padT+plotH+16)/chartH)*100;
     bars+=`<g class="month-bar${peak?' peak':''}">${segs}</g>`;
-    labels+=`<span class="bar-val${peak?' peak':''}" style="left:${centerPct.toFixed(3)}%;top:${topPct.toFixed(3)}%">${moneyShort(m.net)}</span><span class="bar-month" style="left:${centerPct.toFixed(3)}%;top:${monthTopPct.toFixed(3)}%">${esc(m.name)}</span>`;
+    labels+=`<span class="bar-val${peak?' peak':''}" style="left:${centerPct.toFixed(3)}%;top:${topPct.toFixed(3)}%">${moneyShort(m.net)}</span><span class="bar-month" style="left:${centerPct.toFixed(3)}%;top:${monthTopPct.toFixed(3)}%">${esc(m.name)}</span>${m.month===hereMonth?`<span class="bar-here" style="left:${centerPct.toFixed(3)}%;top:${topPct.toFixed(3)}%" aria-label="We are here: ${esc(m.name)}"><span class="bar-here-txt">We are here</span><span class="bar-here-arrow" aria-hidden="true">&#9660;</span></span>`:''}`;
    });
    const payersStrip=monthStacks.map(m=>`<div class="pay-when-row"><span class="pay-when-m">${m.name}</span><span class="pay-when-tickers">${m.parts.map(p=>tkLink(p.ticker,p.ccy)).join(' · ')}</span></div>`).join('');
    monthlyHost.innerHTML=`<div class="income-totals"><div><span>Annual gross</span><strong>${money(gross)}</strong></div><div><span>Net reinvestable</span><strong>${money(net)}</strong></div></div><div class="income-chart-wrap"><svg class="income-barchart" viewBox="0 0 ${chartW} ${chartH}" preserveAspectRatio="none" role="img" aria-label="Monthly net dividend calendar from current holdings">${bars}</svg><div class="income-chart-labels" aria-hidden="true">${labels}</div></div><div class="pay-when" aria-label="Who pays when"><div class="pay-when-head">Who pays when</div><div class="pay-when-grid">${payersStrip}</div></div><p class="native-note income-footnote">Bars = indicated monthly CAD (stacked by payer) · labels show net reinvestable · not receipts</p>`;
