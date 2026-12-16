@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14",
+  "updated_at": "2026-12-16",
   "notes": "Actual cash dividends credited in the Wealthsimple TFSA. CAD amounts are the credited cash. USD receipts keep the credited native amount and are converted to CAD at the live P&L feed FX only when displayed in the running total (labelled). Stock Performance uses the same CAD figures. Do not invent amounts.",
   "entries": [
     {
@@ -49,6 +49,54 @@
       "amount_cad": 0.53,
       "ex_date": "2026-11-30",
       "note": "Wealthsimple TFSA credited amount, Dec 14, 2026"
+    },
+    {
+      "ticker": "MCD",
+      "paid_date": "2026-12-15",
+      "currency": "USD",
+      "amount_native": 8.58,
+      "ex_date": "2026-12-01",
+      "note": "Wealthsimple TFSA credited amount, Dec 15, 2026; CAD converted at live feed FX when displayed"
+    },
+    {
+      "ticker": "KO",
+      "paid_date": "2026-12-15",
+      "currency": "USD",
+      "amount_native": 2.25,
+      "ex_date": "2026-12-01",
+      "note": "Wealthsimple TFSA credited amount, Dec 15, 2026; CAD converted at live feed FX when displayed"
+    },
+    {
+      "ticker": "O",
+      "paid_date": "2026-12-15",
+      "currency": "USD",
+      "amount_native": 29.11,
+      "ex_date": "2026-11-30",
+      "note": "Wealthsimple TFSA credited amount, Dec 15, 2026; CAD converted at live feed FX when displayed"
+    },
+    {
+      "ticker": "CRT.UN",
+      "paid_date": "2026-12-15",
+      "currency": "CAD",
+      "amount_cad": 20.45,
+      "ex_date": "2026-11-30",
+      "note": "Wealthsimple TFSA credited amount, Dec 15, 2026"
+    },
+    {
+      "ticker": "EIF",
+      "paid_date": "2026-12-15",
+      "currency": "CAD",
+      "amount_cad": 8.4,
+      "ex_date": "2026-11-30",
+      "note": "Wealthsimple TFSA credited amount, Dec 15, 2026"
+    },
+    {
+      "ticker": "NOC",
+      "paid_date": "2026-12-16",
+      "currency": "USD",
+      "amount_native": 10.5,
+      "ex_date": "2026-11-30",
+      "note": "Wealthsimple TFSA credited amount, Dec 16, 2026; CAD converted at live feed FX when displayed"
     }
   ]
 }
