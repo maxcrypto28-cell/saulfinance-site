@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import poll  # weekly Bullish/Bearish poll
 
 PORT = int(os.environ.get("PORT", "10000"))
 PUBLISH_TOKEN = os.environ.get("PNL_PUBLISH_TOKEN", "")
@@ -80,10 +84,39 @@ class Handler(BaseHTTPRequestHandler):
             allow = "*"
         self.send_header("Access-Control-Allow-Origin", allow)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Poll-Admin-Key")
         self.send_header("Access-Control-Max-Age", "86400")
         if allow != "*":
             self.send_header("Vary", "Origin")
+
+
+    def _json(self, code: int, obj) -> None:
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        self.send_response(code)
+        self._cors()
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store, max-age=0")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _client_ip(self) -> str:
+        xff = self.headers.get("X-Forwarded-For") or ""
+        parts = [p.strip() for p in xff.split(",") if p.strip()]
+        # Render's proxy appends the real client IP as the last entry.
+        return parts[-1] if parts else (self.client_address[0] if self.client_address else "")
+
+    def _poll_get(self, path: str) -> bool:
+        if path == "/poll":
+            self._json(*poll.status_for(self._client_ip()))
+            return True
+        if path == "/poll/admin":
+            if not poll.admin_ok(self.headers):
+                self._json(401, {"error": "unauthorized"})
+            else:
+                self._json(200, poll.admin_view())
+            return True
+        return False
 
     def do_OPTIONS(self) -> None:
         self.send_response(204)
@@ -92,6 +125,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path.rstrip("/") or "/"
+        if path.startswith("/poll") and self._poll_get(path):
+            return
         if path in ("/daily-pnl.json", "/data/daily-pnl.json", "/"):
             with LOCK:
                 body = json.dumps(load_state(), separators=(",", ":")).encode()
@@ -119,6 +154,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path.rstrip("/") or "/"
+        if path in ("/poll/vote", "/poll/admin/reset"):
+            length = int(self.headers.get("Content-Length", "0") or "0")
+            raw = self.rfile.read(length) if 0 < length <= 4096 else b"{}"
+            try:
+                data = json.loads(raw.decode("utf-8") or "{}")
+                if not isinstance(data, dict):
+                    data = {}
+            except Exception:
+                data = {}
+            if path == "/poll/vote":
+                self._json(*poll.vote(self._client_ip(), str(data.get("choice", ""))))
+            elif not poll.admin_ok(self.headers):
+                self._json(401, {"error": "unauthorized"})
+            else:
+                try:
+                    self._json(200, poll.admin_reset(data.get("week")))
+                except Exception:
+                    self._json(503, {"error": "reset failed"})
+            return
         if path not in ("/daily-pnl.json", "/data/daily-pnl.json"):
             self.send_response(404)
             self._cors()
@@ -227,6 +281,7 @@ def main() -> None:
     if not STATE_PATH.exists():
         save_state(dict(DEFAULT))
         seed_state()
+    poll.start()
     httpd = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     print(f"saul-pnl listening on :{PORT}", flush=True)
     httpd.serve_forever()

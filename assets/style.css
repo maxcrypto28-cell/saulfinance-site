@@ -3453,3 +3453,80 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #covered-calls .slide-heading .cc-strategy[open]{border-radius:14px;white-space:normal;max-width:420px;background:#07140e;z-index:6}
 #covered-calls .slide-heading .cc-strike-note{grid-column:1/-1;grid-row:1/-1;position:absolute;right:0;top:50%;transform:translateY(-50%);width:310px;max-width:310px;margin:0;text-align:right}
 }
+
+/* cc262: Weekly Poll card (Holdings page). Dark-green Matrix styling. */
+.weekly-poll{box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:9px 11px 8px;background:linear-gradient(180deg,#0b2618,#071a10);border:1px solid var(--edge,#1f5a37);border-radius:12px;box-shadow:0 0 14px rgba(0,255,120,.08),inset 0 0 18px rgba(0,255,120,.03);color:var(--mint,#8cbca0);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-width:0;z-index:3}
+.weekly-poll *{box-sizing:border-box}
+.weekly-poll .wp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.weekly-poll .wp-kicker{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mint,#8cbca0)}
+.weekly-poll .wp-week{font-size:9px;color:#4f8a66;letter-spacing:.5px}
+.weekly-poll .wp-q{margin:0;font-size:13px;line-height:1.25;font-weight:700;color:#d8ffe6;text-shadow:0 0 8px rgba(56,255,119,.25)}
+.weekly-poll .wp-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.weekly-poll .wp-btn{appearance:none;cursor:pointer;min-height:32px;padding:5px 6px;border-radius:8px;font:700 12.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.3px;transition:background .15s,box-shadow .15s,transform .1s;white-space:nowrap}
+.weekly-poll .wp-bull{color:#5dff9a;background:rgba(0,255,120,.08);border:1px solid #2a8a4e}
+.weekly-poll .wp-bear{color:#ff8a7a;background:rgba(255,90,70,.08);border:1px solid #8a3a32}
+.weekly-poll .wp-bull:hover:not(:disabled){background:rgba(0,255,120,.18);box-shadow:0 0 10px rgba(56,255,119,.35)}
+.weekly-poll .wp-bear:hover:not(:disabled){background:rgba(255,90,70,.18);box-shadow:0 0 10px rgba(255,110,90,.3)}
+.weekly-poll .wp-btn:active:not(:disabled){transform:scale(.97)}
+.weekly-poll .wp-btn:disabled{cursor:default;opacity:.55}
+.weekly-poll .wp-btn.is-mine:disabled{opacity:1}
+.weekly-poll .wp-bull.is-mine{background:rgba(0,255,120,.22);border-color:#5dff9a;box-shadow:0 0 10px rgba(56,255,119,.35)}
+.weekly-poll .wp-bear.is-mine{background:rgba(255,90,70,.2);border-color:#ff8a7a;box-shadow:0 0 10px rgba(255,110,90,.3)}
+.weekly-poll .wp-ico{font-size:10px;margin-right:2px}
+.weekly-poll.is-voted .wp-btns{display:none}
+.weekly-poll .wp-results{display:flex;flex-direction:column;gap:4px}
+.weekly-poll .wp-results[hidden]{display:none}
+.weekly-poll .wp-bar{display:flex;width:100%;height:12px;border-radius:999px;overflow:hidden;background:#0a1f14;border:1px solid #1f5a37}
+.weekly-poll .wp-bar-bull{display:block;height:100%;background:linear-gradient(90deg,#10a874,#38ff94);transition:width .5s ease}
+.weekly-poll .wp-bar-bear{display:block;height:100%;background:linear-gradient(90deg,#c8503f,#ff8a6a);transition:width .5s ease}
+.weekly-poll .wp-legend{display:flex;justify-content:space-between;gap:6px;font-size:11px;line-height:1.2;white-space:nowrap}
+.weekly-poll .wp-l-bull{color:#5dff9a}
+.weekly-poll .wp-l-bear{color:#ff8a7a}
+.weekly-poll .wp-legend b{font-weight:700}
+.weekly-poll .wp-you{font-style:normal;font-size:9px;color:#d8ffe6;opacity:.85}
+.weekly-poll .wp-note{margin:0;font-size:9.5px;line-height:1.2;color:#5f9a76}
+
+/* cc262: desktop >=1700px Holdings proportions. Widen past the 1400px cap to use the 1920px width,
+   keep pie + Covered Calls in the left ~46%, pull The Machine left to ~24px from the pie's right-side
+   ticker labels, and give The Machine the rest so all 8 columns fit with no horizontal scrollbar. */
+@media(min-width:1700px){
+  #holdings-page #native-holdings.desktop-native{
+    position:relative;
+    max-width:none;
+    width:calc(100% - 40px);
+    margin-left:20px;
+    margin-right:20px;
+    grid-template-columns:minmax(0,46%) minmax(0,1fr);
+    column-gap:20px;
+  }
+  #holdings-page #native-holdings .holdings-table-panel{margin-left:-66px}
+  /* Weekly Poll: open pocket in the top band, left of the knights and above The Machine */
+  #native-holdings>.weekly-poll{position:absolute;right:344px;top:-112px;width:318px;padding:7px 10px 6px;gap:4px}
+  #native-holdings>.weekly-poll .wp-btn{min-height:28px}
+}
+/* Laptop 1024-1699.98px: under the pie chart (grid row below the pie; the slide already scrolls) */
+@media(min-width:1024px) and (max-width:1699.98px){
+  #holdings-page #native-holdings>.weekly-poll{position:static;grid-column:1;grid-row:3;grid-area:3 / 1;align-self:start;justify-self:stretch;width:100%;margin:0}
+}
+/* Mobile <1024px: right below the Covered Calls box */
+@media(max-width:1023.98px){
+  #native-holdings .weekly-poll{margin:10px 0 4px;width:100%;padding:11px 12px 10px;gap:8px}
+  #native-holdings .weekly-poll .wp-q{font-size:15px}
+  #native-holdings .weekly-poll .wp-btn{min-height:44px;font-size:15px;border-radius:10px}
+  #native-holdings .weekly-poll .wp-bar{height:16px}
+  #native-holdings .weekly-poll .wp-legend{font-size:13px}
+  #native-holdings .weekly-poll .wp-note{font-size:11px}
+}
+/* cc262 desktop: narrow poll variant when the pocket between the index strip and the knights is tight */
+@media(min-width:1700px){
+  #native-holdings>.weekly-poll.wp-narrow{padding:5px 8px 5px;gap:3px}
+  #native-holdings>.weekly-poll.wp-narrow .wp-btns{grid-template-columns:1fr;gap:4px}
+  #native-holdings>.weekly-poll.wp-narrow .wp-btn{min-height:23px;font-size:12px;padding:3px 4px}
+  #native-holdings>.weekly-poll.wp-narrow .wp-q{font-size:11.5px}
+  #native-holdings>.weekly-poll.wp-narrow .wp-week{display:none}
+  #native-holdings>.weekly-poll.wp-narrow .wp-note{display:none}
+  #native-holdings>.weekly-poll.wp-narrow .wp-results{gap:3px}
+  #native-holdings>.weekly-poll.wp-narrow .wp-bar{height:9px}
+  #native-holdings>.weekly-poll.wp-narrow .wp-legend{font-size:10px;flex-wrap:wrap}
+  #native-holdings>.weekly-poll.wp-narrow .wp-kicker{font-size:9px}
+}
