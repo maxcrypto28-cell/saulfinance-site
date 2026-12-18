@@ -71,11 +71,13 @@
     var ir = idx.getBoundingClientRect();
     var kr = kv.getBoundingClientRect();
     if (!ir.width || !kr.width) return;
-    var left = ir.right + 12, right = kr.left + 24; /* knight video frames have transparent padding on their left */
+    /* cc263: the battle animation (incl. sword swings / effects) reaches the video's left edge, so stop
+       the poll ~16px before it; cap width at 242px (~18% narrower than cc262's 294px at 1920). */
+    var left = ir.right + 12, right = kr.left - 16;
     var avail = right - left;
     host.classList.toggle('wp-narrow', avail < 236);
-    var w = Math.max(150, Math.min(318, avail));
-    if (avail >= 290) { left = right - w; }
+    var w = Math.max(150, Math.min(242, avail));
+    if (avail >= 236) { left = right - w; } /* cc263: right-align against the knight gap whenever it fits */
     else { w = Math.min(avail, 190); left = left + Math.max(0, (avail - w) / 2); }
     host.style.right = 'auto';
     host.style.width = w.toFixed(1) + 'px';

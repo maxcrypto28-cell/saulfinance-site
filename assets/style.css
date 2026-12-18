@@ -3376,12 +3376,12 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
   #holdings-page #native-holdings .cc-landing-tracker .cc-landing-more{font-size:12px}
 }
 
-/* cc258: Dividends monthly chart - red "We are here" marker on the current month (America/Vancouver). Absolute overlays only; no layout change. */
+/* cc258: Dividends monthly chart - red (cc263: green) "We are here" marker on the current month (America/Vancouver). Absolute overlays only; no layout change. */
 #dividends .income-chart-labels .bar-here{
   position:absolute;transform:translate(-50%,calc(-100% - 18px));
   display:flex;flex-direction:column;align-items:center;gap:0;
-  color:#ff3b3b;white-space:nowrap;pointer-events:none;z-index:2;
-  text-shadow:0 0 6px rgba(255,59,59,.55);
+  color:var(--green);white-space:nowrap;pointer-events:none;z-index:2;
+  text-shadow:0 0 6px rgba(56,255,119,.55);
 }
 #dividends .income-chart-labels .bar-here .bar-here-txt{
   font:700 clamp(9px,.8vw,11px)/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.01em;
@@ -3391,11 +3391,13 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #dividends .monthly-bars .monthly-row{position:relative}
 #dividends .monthly-bars .m-here{
   position:absolute;right:69px;top:50%;transform:translateY(-50%);
-  display:flex;align-items:center;gap:2px;color:#ff3b3b;pointer-events:none;
+  display:flex;align-items:center;gap:2px;color:var(--green);pointer-events:none;
 }
 #dividends .monthly-bars .m-here .m-here-arrow{font-size:9px;line-height:1}
 #dividends .monthly-bars .m-here .m-here-txt{font:700 7.5px/1.05 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;white-space:nowrap}
 
+
+/* cc263: Dividends "We are here" marker + arrow (desktop/laptop ▼ and mobile ◀) recoloured from red to the site green accent. */
 /* cc261: Recent payments list — tiny inline SVG flags (US / Canada) in front of "$" instead of the US$/C$ prefix. Recent payments only. */
 #dividends .received-div-amt .received-div-flag{display:inline-block;width:16px;height:auto;margin:0 4px 0 0;vertical-align:-1px;border-radius:1px;box-shadow:0 0 0 .5px rgba(255,255,255,.28)}
 #dividends .received-div-amt .received-div-flag-ca{vertical-align:-.5px}
@@ -3529,4 +3531,11 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
   #native-holdings>.weekly-poll.wp-narrow .wp-bar{height:9px}
   #native-holdings>.weekly-poll.wp-narrow .wp-legend{font-size:10px;flex-wrap:wrap}
   #native-holdings>.weekly-poll.wp-narrow .wp-kicker{font-size:9px}
+}
+
+/* cc263: desktop (>=1700px) Covered Calls - pull "My strategy" and everything below it up snugly under the
+   header. Heading text stays put (top-aligned + padding replaces the old vertical centring in the 243px box). */
+@media(min-width:1700px){
+#covered-calls .slide-heading{min-height:186px;align-content:start;padding-top:77px}
+#covered-calls .slide-heading .cc-strategy{top:69px}
 }
