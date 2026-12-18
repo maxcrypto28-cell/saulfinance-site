@@ -156,9 +156,16 @@ $('refresh').addEventListener('click',load);document.addEventListener('visibilit
  });
  const viewport=$('portfolio-deck');
  viewport.addEventListener('wheel',event=>{
-  if(event.ctrlKey||event.metaKey||dialogOpen()||event.target.closest('[data-scroll-region]'))return;
-  // cc219: desktop pages that are taller than the window scroll inside the page; wheel scrolls it until the end, then pages
-  if(!MOBILE.matches&&Math.abs(event.deltaY)>=Math.abs(event.deltaX)){const sl=event.target.closest('.content-slide');if(sl&&sl.scrollHeight>sl.clientHeight+1&&((event.deltaY>0&&sl.scrollTop+sl.clientHeight<sl.scrollHeight-1)||(event.deltaY<0&&sl.scrollTop>0)))return;}
+  if(event.ctrlKey||event.metaKey||dialogOpen())return;
+  /* cc261: if the current page has ANY vertical scrolling available (the slide itself or a scrollable area inside it,
+     e.g. the Covered Calls cards / Call history), a vertical wheel only scrolls that page and never changes pages,
+     even at the top or bottom. Page changes by wheel only when the page has no scrolling at all. Tabs / Back / Forward unchanged. */
+  if(!MOBILE.matches&&Math.abs(event.deltaY)>=Math.abs(event.deltaX)){
+   const sl=slides[stops[page]]||event.target.closest('.slide');
+   const canScrollY=el=>{if(!el||el.clientHeight<=0)return false;const oy=getComputedStyle(el).overflowY;return (oy==='auto'||oy==='scroll'||oy==='overlay')&&el.scrollHeight>el.clientHeight+2;};
+   if(sl&&(canScrollY(sl)||[...sl.querySelectorAll('*')].some(canScrollY)))return;
+  }
+  if(event.target.closest&&event.target.closest('[data-scroll-region]'))return;
   // Mobile pages scroll vertically; only a horizontal wheel/trackpad gesture changes pages there.
   if(MOBILE.matches&&Math.abs(event.deltaY)>=Math.abs(event.deltaX))return;
   const now=performance.now(),scale=event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1;
@@ -2981,8 +2988,9 @@ function paintDividendsReceived(){
   const fmt=n=>n==null?'—':(typeof money==='function'?money(n,'CAD'):'C$'+Number(n).toFixed(2));
   const fx=liveFeedFx();
   /* cc191: show only the 4 most recent credited payments, newest first (the running total still sums every payment) */
-  const recentIdx=entries.map((e,i)=>i).sort((x,y)=>{const dx=String(entries[x].paid_date||''),dy=String(entries[y].paid_date||'');if(dx!==dy)return dx<dy?1:-1;return displayTicker(entries[x].ticker||entries[x].symbol).localeCompare(displayTicker(entries[y].ticker||entries[y].symbol));}).slice(0,4);
-  const lines=recentIdx.map(i=>{const e=entries[i];
+  const recentIdx=entries.map((e,i)=>i).sort((x,y)=>{const dx=String(entries[x].paid_date||''),dy=String(entries[y].paid_date||'');if(dx!==dy)return dx<dy?1:-1;return displayTicker(entries[x].ticker||entries[x].symbol).localeCompare(displayTicker(entries[y].ticker||entries[y].symbol));}).slice(0,6); /* cc261: render up to 6; CSS hides rows past the 4th except on desktop >=1700px, where the raised Recent payments block fits more */
+  const lines=recentIdx.map((i,k)=>{const e=entries[i];
+    const extra=k>=4?' rd-extra':'';
     const sym=esc(displayTicker(e.ticker||e.symbol));
     const date=e.paid_date?esc(formatDivDate(parseISODate(e.paid_date))):'—';
     let amt;
@@ -2994,7 +3002,10 @@ function paintDividendsReceived(){
     }else{
       amt=esc(fmt(cads[i]));
     }
-    return `<li><span class="received-div-date">${date}</span><span class="received-div-sym">${tkLink(e.ticker||e.symbol,e.currency)}</span><span class="received-div-amt">${amt}</span></li>`;
+    /* cc261: recent payments only - tiny inline SVG flag instead of the US$/C$ prefix (SVG, not emoji: Windows renders flag emoji as letters) */
+    const flag=isUsdDividendEntry(e)?'<svg class="received-div-flag received-div-flag-us" viewBox="0 0 7410 3900" width="16" height="9" role="img" aria-label="US$"><title>US$</title><rect width="7410" height="3900" fill="#b22234"/><path stroke="#fff" stroke-width="300" d="M0,450H7410M0,1050H7410M0,1650H7410M0,2250H7410M0,2850H7410M0,3450H7410"/><rect width="2964" height="2100" fill="#3c3b6e"/><g fill="#fff"><circle cx="247" cy="210" r="120"/><circle cx="741" cy="210" r="120"/><circle cx="1235" cy="210" r="120"/><circle cx="1729" cy="210" r="120"/><circle cx="2223" cy="210" r="120"/><circle cx="2717" cy="210" r="120"/><circle cx="247" cy="630" r="120"/><circle cx="741" cy="630" r="120"/><circle cx="1235" cy="630" r="120"/><circle cx="1729" cy="630" r="120"/><circle cx="2223" cy="630" r="120"/><circle cx="2717" cy="630" r="120"/><circle cx="247" cy="1050" r="120"/><circle cx="741" cy="1050" r="120"/><circle cx="1235" cy="1050" r="120"/><circle cx="1729" cy="1050" r="120"/><circle cx="2223" cy="1050" r="120"/><circle cx="2717" cy="1050" r="120"/><circle cx="247" cy="1470" r="120"/><circle cx="741" cy="1470" r="120"/><circle cx="1235" cy="1470" r="120"/><circle cx="1729" cy="1470" r="120"/><circle cx="2223" cy="1470" r="120"/><circle cx="2717" cy="1470" r="120"/><circle cx="247" cy="1890" r="120"/><circle cx="741" cy="1890" r="120"/><circle cx="1235" cy="1890" r="120"/><circle cx="1729" cy="1890" r="120"/><circle cx="2223" cy="1890" r="120"/><circle cx="2717" cy="1890" r="120"/><circle cx="494" cy="420" r="120"/><circle cx="988" cy="420" r="120"/><circle cx="1482" cy="420" r="120"/><circle cx="1976" cy="420" r="120"/><circle cx="2470" cy="420" r="120"/><circle cx="494" cy="840" r="120"/><circle cx="988" cy="840" r="120"/><circle cx="1482" cy="840" r="120"/><circle cx="1976" cy="840" r="120"/><circle cx="2470" cy="840" r="120"/><circle cx="494" cy="1260" r="120"/><circle cx="988" cy="1260" r="120"/><circle cx="1482" cy="1260" r="120"/><circle cx="1976" cy="1260" r="120"/><circle cx="2470" cy="1260" r="120"/><circle cx="494" cy="1680" r="120"/><circle cx="988" cy="1680" r="120"/><circle cx="1482" cy="1680" r="120"/><circle cx="1976" cy="1680" r="120"/><circle cx="2470" cy="1680" r="120"/></g></svg>':'<svg class="received-div-flag received-div-flag-ca" viewBox="0 0 9600 4800" width="16" height="8" role="img" aria-label="C$"><title>C$</title><path fill="#d52b1e" d="m0 0h2400l99 99h4602l99-99h2400v4800h-2400l-99-99h-4602l-99 99H0z"/><path fill="#fff" d="m2400 0h4800v4800h-4800zm2490 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z"/></svg>';
+    amt=flag+amt.replace(/^(US[$]|C[$])/,'$');
+    return `<li class="received-div-li${extra}"><span class="received-div-date${extra}">${date}</span><span class="received-div-sym${extra}">${tkLink(e.ticker||e.symbol,e.currency)}</span><span class="received-div-amt${extra}">${amt}</span></li>`;
   }).join('');
   const fxNote=entries.some(isUsdDividendEntry)?(fx!=null?`USD converted at feed FX ${fx.toFixed(4)} CAD per USD.`:'USD CAD total pending live feed FX.'):'Credited amounts.';
   const face=(typeof pnlFace==='function')?`<span class="received-div-face" aria-hidden="true">${pnlFace(total==null||total>=0)}</span>`:'';
@@ -4442,13 +4453,16 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   /* cc192: never autoplay on load or refresh; both buttons start muted and music starts only when a button is tapped */
   /* cc200: Calmness autoplays on load (if the browser blocks sound it starts on the first tap/key anywhere on the page); Dark Ambient stays muted until tapped */
   active='calmness';
+  /* cc261: mobile (<1024px) starts fully muted: no autoplay, no start on taps elsewhere; music only when an audio button is tapped. */
+  const mobAudio=()=>MOBILE.matches;
+  if(mobAudio())active='off';
   const get=k=>{if(!audio[k]){const a=new Audio();a.loop=true;a.preload='none';a.volume=0;a.src=SRC[k];audio[k]=a}return audio[k]};
   const fade=(a,to,ms,done)=>{clearInterval(a._f);const from=a.volume,t0=performance.now();a._f=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms);a.volume=from+(to-from)*p;if(p>=1){clearInterval(a._f);done&&done()}},40)};
   const remember=()=>{try{localStorage.setItem('sff-audio',active)}catch(e){}};
   const paint=()=>{dock.querySelectorAll('.audio-btn').forEach(b=>{const k=b.dataset.track,on=active===k; /* cc203: Calmness shows as ON from load; if the browser blocks sound it starts on the first tap/key */b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',NAME[k]+(on?', music on. Click to mute':', muted. Click to play'))});const m=document.getElementById('audio-mute-all');if(m){const all=active==='off';m.classList.toggle('is-muted',all);m.setAttribute('aria-pressed',all?'true':'false')}};
   const stopOthers=k=>Object.keys(audio).forEach(o=>{if(o!==k&&!audio[o].paused)fade(audio[o],0,350,()=>audio[o].pause())});
   const play=k=>{const a=get(k);stopOthers(k);const p=a.play();if(p&&p.then)return p.then(()=>{if(active!==k){a.pause();a.volume=0;return false}started=true;fade(a,VOL,700);paint();return true}).catch(()=>false);started=true;fade(a,VOL,700);return Promise.resolve(true)};
-  const gesture=e=>{if(dock.contains(e.target))return;if(active==='off'||started)return cleanup();play(active).then(ok=>{if(ok)cleanup()})};
+  const gesture=e=>{if(mobAudio())return;if(dock.contains(e.target))return;if(active==='off'||started)return cleanup();play(active).then(ok=>{if(ok)cleanup()})};
   const evs=['pointerdown','keydown','touchend'];
   const cleanup=()=>evs.forEach(n=>document.removeEventListener(n,gesture,true));
   dock.addEventListener('click',e=>{const b=e.target.closest('.audio-btn');if(!b)return;const k=b.dataset.track;
@@ -4581,7 +4595,11 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
   mAll.addEventListener('click',e=>{e.stopPropagation();active='off';Object.keys(audio).forEach(k=>{const a=audio[k];fade(a,0,350,()=>a.pause())});remember();paint();cleanup();});
   paint();
   evs.forEach(n=>document.addEventListener(n,gesture,true));
-  play(active).then(ok=>{if(ok)cleanup();paint()});
+  if(mobAudio()){cleanup();paint()}else play(active).then(ok=>{if(ok)cleanup();paint()});
+  /* cc261: mobile - pause music when the page is hidden/closed so the phone's media bar does not keep running. */
+  const mobPause=()=>{if(!mobAudio())return;Object.keys(audio).forEach(k=>{const a=audio[k];try{clearInterval(a._f);a.pause()}catch(e){}})};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)mobPause()});
+  window.addEventListener('pagehide',mobPause);
 })();
 
 /* cc217: desktop heading row never collides. "Get Rich Slowly." stays centred when there is room;

@@ -3395,3 +3395,61 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 }
 #dividends .monthly-bars .m-here .m-here-arrow{font-size:9px;line-height:1}
 #dividends .monthly-bars .m-here .m-here-txt{font:700 7.5px/1.05 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;white-space:nowrap}
+
+/* cc261: Recent payments list — tiny inline SVG flags (US / Canada) in front of "$" instead of the US$/C$ prefix. Recent payments only. */
+#dividends .received-div-amt .received-div-flag{display:inline-block;width:16px;height:auto;margin:0 4px 0 0;vertical-align:-1px;border-radius:1px;box-shadow:0 0 0 .5px rgba(255,255,255,.28)}
+#dividends .received-div-amt .received-div-flag-ca{vertical-align:-.5px}
+@media(max-width:1023.98px){#dividends .received-div-amt .received-div-flag{width:15px;margin-right:4px}}
+/* cc261: rows 5-8 of Recent payments are rendered but hidden everywhere except desktop >=1700px */
+#dividends .received-div-lines .rd-extra{display:none!important}
+
+/* cc261: desktop (>=1700px) Dividends — raise the "Recent payments" block so its top is level with the audio bar
+   (top of the "Audio" label), keeping its bottom where it was, so more payments fit. The block is taken out of the
+   heading grid flow (absolute) so the heading row, next-payment card, totals and monthly box do not move. */
+@media(min-width:1700px){
+#dividends.slide .dividends-heading{min-height:152.5px}
+#dividends.slide .dividends-heading .received-div-card .received-secondary{align-self:start;margin-top:calc(149.5px - 221px);margin-bottom:calc(149.5px - 221px)}
+#dividends .received-div-lines li.rd-extra{display:contents!important}
+#dividends .received-div-lines span.rd-extra{display:block!important}
+}
+
+/* cc261: desktop (>=1700px) Dividends — keep the Recent payments column at its previous width so the Next payment card stays put */
+@media(min-width:1700px){
+#dividends.slide .dividends-heading .received-div-card .received-secondary{min-width:324.5px}
+}
+
+/* cc261: Covered Calls (>=1024px) — the page itself scrolls vertically when its content (e.g. Call history, opened) is taller
+   than the window, instead of clipping it. Wheel scrolling stays on this page (see app.js). */
+@media(min-width:1024px){
+#covered-calls.slide.content-slide{overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#244331 transparent}
+#covered-calls .covered-calls-native{height:auto;min-height:100%;overflow:visible;grid-template-rows:auto auto auto}
+#covered-calls .cc-cards{overflow:visible}
+#covered-calls .cc-history{overflow:visible;min-height:max-content}
+}
+@media(min-width:1024px){
+#covered-calls.slide.content-slide{grid-template-rows:auto auto auto;align-content:start}
+#covered-calls .covered-calls-native{min-height:0;grid-template-rows:auto auto auto}
+#covered-calls .cc-cards{height:auto}
+}
+@media(min-width:1024px){
+#covered-calls .covered-calls-native{grid-template-rows:max-content max-content max-content}
+#covered-calls .cc-cards{min-height:max-content}
+#covered-calls .cc-history{min-height:max-content}
+}
+
+/* cc261: desktop (>=1700px) Covered Calls header clean-up.
+   "Covered call income" moves up to the top, centred under the "3 · Dividends" tab.
+   "Learn how CC's work" sits right beside the "Covered calls." heading.
+   "My strategy" becomes a compact pill in the heading row; the "% To strike" note gets a readable width at the right.
+   Laptop (1024-1699px) and mobile are unchanged. */
+@media(min-width:1700px){
+#covered-calls .slide-heading{position:relative;min-height:243px}
+#covered-calls .slide-heading>.cc-income{display:contents}
+#covered-calls .slide-heading .cc-income-row{display:contents}
+#covered-calls .slide-heading .cc-income-head{grid-column:1/-1;grid-row:1/-1;position:absolute;left:726px;top:-46px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;z-index:3}
+#covered-calls .slide-heading .cc-page-learn .cc-yt-mark{display:inline-block;vertical-align:middle}
+#covered-calls .slide-heading .cc-page-learn{flex-direction:row;grid-column:1/-1;grid-row:1/-1;position:absolute!important;left:262px;top:22px;white-space:nowrap;margin:0!important;display:inline-flex;align-items:center;gap:6px}
+#covered-calls .slide-heading .cc-strategy{grid-column:1/-1;grid-row:1/-1;position:absolute;left:726px;right:auto;transform:translateX(-50%);top:126px;margin:0;padding:5px 12px;border:1px solid rgba(56,255,119,.35);border-radius:999px;background:rgba(56,255,119,.06);white-space:nowrap}
+#covered-calls .slide-heading .cc-strategy[open]{border-radius:14px;white-space:normal;max-width:420px;background:#07140e;z-index:6}
+#covered-calls .slide-heading .cc-strike-note{grid-column:1/-1;grid-row:1/-1;position:absolute;right:0;top:50%;transform:translateY(-50%);width:310px;max-width:310px;margin:0;text-align:right}
+}
