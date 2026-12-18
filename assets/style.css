@@ -3539,3 +3539,71 @@ a.holdings-jump{color:inherit;text-decoration:none;pointer-events:none;cursor:de
 #covered-calls .slide-heading{min-height:186px;align-content:start;padding-top:77px}
 #covered-calls .slide-heading .cc-strategy{top:69px}
 }
+
+/* cc264: Dividends monthly chart - per-month ticker lists collapsed by default; the whole month column (desktop/laptop) or month row (mobile) is the click-to-toggle target. "click for more information" hint inside the chart box, top left. */
+#dividends .month-click-hint{margin:0;font:500 11px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.03em;color:#8cbca0;opacity:.85;pointer-events:none;white-space:nowrap}
+#dividends .income-chart-wrap>.month-click-hint{position:absolute;left:12px;top:8px;z-index:2}
+#dividends .month-hits{position:absolute;inset:6px 8px 2px;z-index:3}
+#dividends .month-hit{position:absolute;top:0;bottom:0;margin:0;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dividends .month-hit:hover,#dividends .month-hit:focus-visible{background:rgba(56,255,148,.06);outline:none}
+#dividends .month-hit:focus-visible{box-shadow:inset 0 0 0 1px rgba(56,255,148,.45)}
+#dividends .month-hit.open{background:rgba(56,255,148,.08);box-shadow:inset 0 0 0 1px rgba(56,255,148,.28)}
+#dividends .pay-when[hidden],#dividends .pay-when-row[hidden],#dividends .monthly-payers[hidden]{display:none!important}
+#dividends .pay-when-grid:has(.pay-when-row[hidden]){display:flex;flex-wrap:wrap;gap:6px 22px}
+#dividends .pay-when-grid:has(.pay-when-row[hidden]) .pay-when-row{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}
+#dividends .pay-when-grid:has(.pay-when-row[hidden]) .pay-when-tickers{white-space:normal;overflow:visible;font-size:.72rem}
+/* mobile */
+@media(max-width:1023px){
+#dividends .monthly-bars>.month-click-hint{font-size:10.5px;margin:0 0 6px 0}
+#dividends .monthly-item{margin:0}
+#dividends button.monthly-row.month-toggle{display:grid;width:100%;margin:8px 0;padding:4px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}
+#dividends button.monthly-row.month-toggle:focus-visible{outline:1px solid rgba(56,255,148,.5)}
+#dividends .monthly-row .m-name{display:inline-flex;align-items:baseline;gap:3px}
+#dividends .monthly-row .m-chev{font-size:9px;color:#8cbca0;opacity:.8;transition:transform .15s}
+#dividends .monthly-row.month-toggle[aria-expanded=true] .m-chev{transform:rotate(180deg);color:#38ff94}
+#dividends .monthly-payers{margin:-2px 0 8px 48px;padding:5px 8px;border-left:2px solid rgba(56,255,148,.35);font-size:12px;line-height:1.5;color:#9ecbb0}
+#dividends .monthly-payers .mp-label{color:var(--green);font-weight:700;margin-right:4px}
+}
+/* cc264: Holdings - callout in the empty middle of the Trading log [Additions to the portfolio] summary bar (the whole bar stays the toggle button). */
+.portfolio-additions .pa-callout{margin-left:auto;margin-right:auto;display:inline-flex;align-items:center;gap:5px;padding:1px 10px;border:1px solid rgba(56,255,148,.38);border-radius:999px;background:rgba(56,255,148,.07);color:#38ff94;font:600 11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em;white-space:nowrap;text-shadow:0 0 8px rgba(56,255,148,.35)}
+.portfolio-additions .pa-callout-arrow{display:inline-block;font-size:13px;line-height:1;animation:paCalloutNudge 1.8s ease-in-out infinite}
+.portfolio-additions .pa-count{margin-left:14px}
+@keyframes paCalloutNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){.portfolio-additions .pa-callout-arrow{animation:none}}
+@media(max-width:1023.98px){
+.portfolio-additions .pa-toggle{flex-wrap:wrap;row-gap:4px}
+.portfolio-additions .pa-callout{order:3;flex:1 0 100%;margin:2px 0 0 24px;align-self:flex-start;width:max-content;max-width:calc(100% - 24px);font-size:11px;padding:1px 9px}
+.portfolio-additions .pa-count{margin-left:auto}
+}
+/* cc264: laptop / short desktop windows - the monthly panel extends below the visible slide, so when the Who-pays-when strip is collapsed keep the chart at its previous height (month labels stay visible above the footer). */
+@media(min-width:1024px) and (max-height:860px){#dividends .income-chart-wrap{max-height:260px}}
+/* cc264: Covered Calls - lengthen the downward arrow under the % To strike note (desktop/laptop) with a thin stem + small arrowhead; height set by ccStrikeNoteAlign so the tip ends ~4px above the top card. */
+@media(min-width:1024px){#covered-calls .cc-strike-note::after{width:9px;height:var(--cc-arrow-h,16px);background:
+  linear-gradient(#38ff77,#38ff77) top center/1.4px calc(100% - 5px) no-repeat,
+  no-repeat bottom center/9px 6px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'%3E%3Cpath d='M1 1 4.5 5 8 1' fill='none' stroke='%2338ff77' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+/* cc264: mobile Dividends - keep month names on one line next to the small chevron */
+@media(max-width:1023px){#dividends .monthly-bars button.monthly-row.month-toggle{grid-template-columns:46px minmax(0,1fr) 98px}#dividends .monthly-row .m-name{white-space:nowrap}}
+/* cc264: Weekly Poll - total vote count next to the week label. */
+.weekly-poll .wp-meta{display:inline-flex;align-items:baseline;gap:0;white-space:nowrap;min-width:0}
+.weekly-poll .wp-votes{font-size:9px;color:#4f8a66;letter-spacing:.5px;white-space:nowrap}
+/* cc264: Covered Calls history - "?" help button left of EXPIRED WORTHLESS + popover. */
+#covered-calls .cc-hist-score .cc-xw-wrap{display:inline-flex;align-items:center;gap:5px}
+#covered-calls .cc-xw-help{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:18px;height:18px;min-width:18px;min-height:0!important;margin:0;padding:0!important;border:1px solid rgba(56,255,119,.6)!important;border-radius:50%;background:rgba(56,255,119,.08)!important;color:#38ff77!important;font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;cursor:pointer;box-shadow:0 0 8px rgba(56,255,119,.25)}
+#covered-calls .cc-xw-help:hover,#covered-calls .cc-xw-help:focus-visible,#covered-calls .cc-xw-help[aria-expanded="true"]{background:rgba(56,255,119,.22)!important;outline:none}
+.cc-xw-pop{position:fixed;z-index:80;width:max-content;max-width:min(320px,calc(100vw - 16px));box-sizing:border-box;margin:0;padding:9px 12px;border:1px solid rgba(56,255,119,.45);border-radius:10px;background:#050b07;color:#d8ffe6;font:500 12.5px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6),0 0 14px rgba(56,255,119,.12)}
+.cc-xw-pop[hidden]{display:none!important}
+
+/* cc264: Audio controls only on Page 1 (Holdings / landing). Hidden on Pages 2-5; playback itself is untouched. */
+body:has(#holdings-page[aria-hidden="true"]) #audio-desk-host,
+body:has(#holdings-page[aria-hidden="true"]) .audio-dock,
+body:has(#holdings-page[aria-hidden="true"]) .audio-slot{visibility:hidden!important;pointer-events:none!important}
+
+/* cc264: tiny neon-green SFF window decal in the back-left (rear quarter) corner of the header Jaguar's side window. %-positioned inside .brand-jaguar so it scales and moves with the car; never intercepts clicks. */
+.site-header .brand-jaguar>.jag-sff-decal{position:absolute;left:20.6%;top:18.2%;width:7.2%;z-index:2;pointer-events:none;line-height:0;opacity:.9;filter:drop-shadow(0 0 1.5px rgba(56,255,119,.75))}
+.site-header .brand-jaguar>.jag-sff-decal svg{display:block;width:100%;height:auto}
+
+/* cc264: Trading log columns reordered to Ticker | Date | Time | Total cost | Shares bought | Buy price; desktop/laptop table packs to the left so Total cost sits close to Time. */
+@media(min-width:1024px){
+.portfolio-additions .pa-table{width:auto;min-width:0}
+.portfolio-additions .pa-table th,.portfolio-additions .pa-table td{padding-left:10px;padding-right:22px}
+}

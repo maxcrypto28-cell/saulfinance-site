@@ -1,9 +1,9 @@
 /* cc262: weekly "Bullish or Bearish this week?" poll on the Holdings page.
-   Public API never returns raw vote counts; only percentages are shown. */
+   Public API returns percentages plus the total vote count (cc264); never per-choice counts or IPs. */
 (function () {
   'use strict';
   var API = 'https://saulfinance-pnl.onrender.com';
-  var host = null, state = { week: null, bull: 0, bear: 0, has: false, mine: null, busy: false, offline: false };
+  var host = null, state = { week: null, bull: 0, bear: 0, has: false, total: null, mine: null, busy: false, offline: false };
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -15,7 +15,7 @@
     el.className = 'weekly-poll';
     el.setAttribute('aria-label', 'Weekly poll');
     el.innerHTML =
-      '<div class="wp-head"><span class="wp-kicker">Weekly Poll</span><span class="wp-week" aria-hidden="true"></span></div>' +
+      '<div class="wp-head"><span class="wp-kicker">Weekly Poll</span><span class="wp-meta"><span class="wp-week" aria-hidden="true"></span><span class="wp-votes" aria-live="polite"></span></span></div>' +
       '<p class="wp-q">Bullish or Bearish this week?</p>' +
       '<div class="wp-btns">' +
       '<button type="button" class="wp-btn wp-bull" data-choice="bullish"><span class="wp-ico" aria-hidden="true">▲</span> Bullish</button>' +
@@ -50,6 +50,9 @@
       if (host) { host.style.left = ''; host.style.right = ''; host.style.width = ''; host.style.top = ''; host.classList.remove('wp-narrow'); }
       return;
     }
+    var donutSvg = nh.querySelector('.native-donut');
+    var savedShift = donutSvg ? donutSvg.style.translate : '';
+    if (donutSvg && savedShift) donutSvg.style.translate = ''; /* cc264: measure The Machine against the unshifted pie */
     if (panel) {
       panel.style.marginLeft = '0px';
       var maxR = -Infinity;
@@ -86,6 +89,7 @@
     var hgt = host.getBoundingClientRect().height;
     var top = Math.min(ir.top - 50, mr - 5 - hgt);
     host.style.top = (top - nr.top).toFixed(1) + 'px';
+    if (donutSvg && savedShift) { donutSvg.style.translate = savedShift; try { if (typeof centerDesktopDonut === 'function') centerDesktopDonut(); } catch (e) {} }
   }
 
   function place() {
@@ -127,6 +131,8 @@
     });
     var wk = host.querySelector('.wp-week');
     wk.textContent = state.week ? state.week.replace('-W', ' · W') : '';
+    var vc = host.querySelector('.wp-votes');
+    if (vc) { var t = state.total; vc.textContent = (t == null) ? '' : ((state.week ? ' · ' : '') + t + (t === 1 ? ' vote' : ' votes')); }
     desktopLayout();
     var note = host.querySelector('.wp-note');
     note.textContent = state.offline ? 'Poll reconnecting…' : (voted ? 'Your vote is locked in for this week.' : 'Tap to vote · one vote per week');
@@ -138,6 +144,7 @@
     state.bull = Number(d.bullish_pct) || 0;
     state.bear = Number(d.bearish_pct) || 0;
     state.has = !!d.has_votes;
+    if (d.total_votes != null && isFinite(Number(d.total_votes))) state.total = Number(d.total_votes);
     var local = state.week ? lsGet(voteKey(state.week)) : null;
     if (d.your_choice === 'bullish' || d.your_choice === 'bearish') {
       state.mine = d.your_choice;

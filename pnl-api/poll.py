@@ -160,7 +160,7 @@ def public_view(week: str | None = None, extra: dict | None = None) -> dict:
     w = STATE["data"]["weeks"].get(week) or {"bullish": 0, "bearish": 0}
     b, r = int(w.get("bullish", 0)), int(w.get("bearish", 0))
     bp, rp = _pcts(b, r)
-    out = {"week": week, "question": QUESTION, "bullish_pct": bp, "bearish_pct": rp, "has_votes": (b + r) > 0}
+    out = {"week": week, "question": QUESTION, "bullish_pct": bp, "bearish_pct": rp, "has_votes": (b + r) > 0, "total_votes": b + r}  # cc264: public total vote count (no IPs / per-choice counts)
     if extra:
         out.update(extra)
     return out
