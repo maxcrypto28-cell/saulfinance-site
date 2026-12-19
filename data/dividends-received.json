@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-18",
   "notes": "Actual cash dividends credited in the Wealthsimple TFSA. CAD amounts are the credited cash. USD receipts keep the credited native amount and are converted to CAD at the live P&L feed FX only when displayed in the running total (labelled). Stock Performance uses the same CAD figures. Do not invent amounts.",
   "entries": [
     {
@@ -97,6 +97,19 @@
       "amount_native": 10.5,
       "ex_date": "2026-11-30",
       "note": "Wealthsimple TFSA credited amount, Dec 16, 2026; CAD converted at live feed FX when displayed"
+    },
+    {
+      "ticker": "WM",
+      "paid_date": "2026-12-18",
+      "currency": "USD",
+      "amount_native": 12.85,
+      "announced_date": "2026-11-17",
+      "record_date": "2026-12-04",
+      "gross_rate_native": 0.945,
+      "gross_native": 15.12,
+      "withholding_native": 2.27,
+      "shares": 16,
+      "note": "Wealthsimple TFSA credited net amount, Dec 18, 2026 (gross $15.12 USD less $2.27 withholding); CAD converted at live feed FX when displayed"
     }
   ]
 }

@@ -117,7 +117,7 @@
       },
       "currency": "CAD",
       "opened_date": "2026-11-17",
-      "status": "open",
+      "status": "expired_otm",
       "iv_at_sale": null,
       "option_mark": null,
       "option_mark_as_of": null,
@@ -130,9 +130,9 @@
       "ex_dividend_amount_approximate": null,
       "ex_dividend_source": null,
       "close_price": null,
-      "close_date": null,
+      "close_date": "2026-12-18",
       "realized_pnl": null,
-      "notes": "Wealthsimple net premium as reported by Max (C$12.96). 1 contract covers 100 shares. Montréal Exchange. Sold 2026-11-17."
+      "notes": "Wealthsimple net premium as reported by Max (C$12.96). 1 contract covers 100 shares. Montréal Exchange. Sold 2026-11-17. SOBO 2026-12-18 close C$51.15 (OTM vs C$52 strike). Expired worthless (out of the money) on 2026-12-18; confirmed by Max."
     },
     {
       "id": "cc-o-2027-01-15-65c",
@@ -198,7 +198,7 @@
       },
       "currency": "CAD",
       "opened_date": "2026-11-18",
-      "status": "open",
+      "status": "expired_otm",
       "iv_at_sale": null,
       "option_mark": null,
       "option_mark_as_of": null,
@@ -211,9 +211,9 @@
       "ex_dividend_amount_approximate": null,
       "ex_dividend_source": null,
       "close_price": null,
-      "close_date": null,
+      "close_date": "2026-12-18",
       "realized_pnl": null,
-      "notes": "Wealthsimple limit sell to open 1 x C$0.08, less C$0.04 fee = C$7.96 net credit, filled 2026-11-18. 1 contract covers 100 of 115 shares. Montréal Exchange."
+      "notes": "Wealthsimple limit sell to open 1 x C$0.08, less C$0.04 fee = C$7.96 net credit, filled 2026-11-18. 1 contract covers 100 of 115 shares. Montréal Exchange. H 2026-12-18 close C$56.81 (OTM vs C$60 strike). Expired worthless (out of the money) on 2026-12-18; confirmed by Max."
     },
     {
       "id": "cc-cu-2026-12-18-58c",
@@ -231,7 +231,7 @@
       },
       "currency": "CAD",
       "opened_date": "2026-11-20",
-      "status": "open",
+      "status": "expired_otm",
       "iv_at_sale": null,
       "option_mark": null,
       "option_mark_as_of": null,
@@ -244,9 +244,9 @@
       "ex_dividend_amount_approximate": null,
       "ex_dividend_source": null,
       "close_price": null,
-      "close_date": null,
+      "close_date": "2026-12-18",
       "realized_pnl": null,
-      "notes": "Wealthsimple limit sell to open 1 x C$0.13 less C$0.04 fee = C$12.96 net credit, filled 2026-11-20 8:27. 1 contract covers 100 shares. Montréal Exchange."
+      "notes": "Wealthsimple limit sell to open 1 x C$0.13 less C$0.04 fee = C$12.96 net credit, filled 2026-11-20 8:27. 1 contract covers 100 shares. Montréal Exchange. CU 2026-12-18 close C$54.27 (OTM vs C$58 strike). Expired worthless (out of the money) on 2026-12-18; confirmed by Max."
     },
     {
       "id": "cc-nnn-2026-12-18-45c",
@@ -265,7 +265,7 @@
       },
       "currency": "USD",
       "opened_date": "2026-11-27",
-      "status": "open",
+      "status": "expired_otm",
       "iv_at_sale": null,
       "option_mark": null,
       "option_mark_as_of": null,
@@ -278,9 +278,9 @@
       "ex_dividend_amount_approximate": null,
       "ex_dividend_source": null,
       "close_price": null,
-      "close_date": null,
+      "close_date": "2026-12-18",
       "realized_pnl": null,
-      "notes": "Wealthsimple sell to open 1 x US$0.05 = US$5.00 credit, filled 2026-11-27 07:44 (earlier pending NNN order cancelled). C$7.12 at 1.42442 CAD/USD. 1 contract covers all 100 shares."
+      "notes": "Wealthsimple sell to open 1 x US$0.05 = US$5.00 credit, filled 2026-11-27 07:44 (earlier pending NNN order cancelled). C$7.12 at 1.42442 CAD/USD. 1 contract covers all 100 shares. NNN 2026-12-18 close US$39.98 (OTM vs US$45 strike). Expired worthless (out of the money) on 2026-12-18; confirmed by Max."
     },
     {
       "id": "cc-ppl-2027-01-08-76c",

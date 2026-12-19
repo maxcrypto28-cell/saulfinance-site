@@ -2938,7 +2938,7 @@ window.addEventListener('load',()=>setTimeout(()=>{try{
 }catch(e){}},400));
 
 
-const DIVIDENDS_LEDGER_URL='/data/dividends-received.json?v=cc259';
+const DIVIDENDS_LEDGER_URL='/data/dividends-received.json?v=cc265';
 const PRIVATE_TICKERS=new Set(['CTGO','VGFCQ']);
 let dividendLedger={entries:[],loaded:false,failed:false};
 let stockPerformanceSymbol='';
