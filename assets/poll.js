@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var API = 'https://saulfinance-pnl.onrender.com';
-  var host = null, state = { week: null, bull: 0, bear: 0, has: false, total: null, mine: null, busy: false, offline: false };
+  var host = null, state = { week: null, bull: 0, bear: 0, has: false, total: null, mine: null, busy: false, offline: false, pending: null, failed: false };
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -127,6 +127,7 @@
       var c = b.getAttribute('data-choice');
       b.disabled = voted;
       b.classList.toggle('is-mine', state.mine === c);
+      b.classList.toggle('is-pending', state.busy && state.pending === c); /* cc267 */
       b.setAttribute('aria-pressed', state.mine === c ? 'true' : 'false');
     });
     var wk = host.querySelector('.wp-week');
@@ -135,7 +136,15 @@
     if (vc) { var t = state.total; vc.textContent = (t == null) ? '' : ((state.week ? ' · ' : '') + t + (t === 1 ? ' vote' : ' votes')); }
     desktopLayout();
     var note = host.querySelector('.wp-note');
-    note.textContent = state.offline ? 'Poll reconnecting…' : (voted ? 'Your vote is locked in for this week.' : 'Tap to vote · one vote per week');
+    /* cc267: immediate feedback while a vote is saving, and a clear retry message if the save failed */
+    host.classList.toggle('is-busy', state.busy);
+    host.setAttribute('aria-busy', state.busy ? 'true' : 'false');
+    note.classList.toggle('wp-note-pending', state.busy);
+    note.classList.toggle('wp-note-failed', !state.busy && state.failed && !voted);
+    note.textContent = state.busy ? 'Saving your vote…'
+      : (voted ? 'Your vote is locked in for this week.'
+      : (state.failed ? "Vote didn't save, tap again"
+      : (state.offline ? 'Poll reconnecting…' : 'Tap to vote · one vote per week')));
   }
 
   function apply(d) {
@@ -164,8 +173,11 @@
 
   function cast(choice) {
     if (choice !== 'bullish' && choice !== 'bearish') return;
+    if (state.busy || state.mine) return;
     state.busy = true;
-    host.classList.add('is-busy');
+    state.pending = choice;
+    state.failed = false;
+    render(); /* cc267: react on the first click, before the network request finishes */
     fetch(API + '/poll/vote', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choice: choice }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
@@ -173,8 +185,8 @@
         apply(x.d);
         if (!state.mine) { state.mine = choice; if (state.week) lsSet(voteKey(state.week), choice); }
       })
-      .catch(function () { state.offline = true; })
-      .then(function () { state.busy = false; host.classList.remove('is-busy'); render(); });
+      .catch(function () { state.failed = !state.mine; }) /* cc267: not counted; allow another tap */
+      .then(function () { state.busy = false; state.pending = null; if (state.mine) state.failed = false; render(); });
   }
 
   function init() {

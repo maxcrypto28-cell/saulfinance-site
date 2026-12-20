@@ -3612,3 +3612,14 @@ body:has(#holdings-page[aria-hidden="true"]) .audio-slot{visibility:hidden!impor
 @media(max-width:1023px){
 #dividends .monthly-row.month-toggle .m-name .m-link{color:#38ff77;text-decoration:underline;text-decoration-color:#38ff77;text-decoration-thickness:1.5px;text-underline-offset:3px}
 }
+
+/* cc267: weekly poll - immediate visible reaction on the first click while the vote is saving, plus a retry message on failure. */
+.weekly-poll.is-busy .wp-btn{opacity:.45;cursor:progress}
+.weekly-poll.is-busy .wp-btn.is-pending{opacity:1;cursor:progress}
+.weekly-poll.is-busy .wp-bull.is-pending{background:rgba(0,255,120,.26);border-color:#5dff9a;box-shadow:0 0 12px rgba(56,255,119,.55)}
+.weekly-poll.is-busy .wp-bear.is-pending{background:rgba(255,90,70,.24);border-color:#ff8a7a;box-shadow:0 0 12px rgba(255,110,90,.5)}
+.weekly-poll .wp-note.wp-note-pending{color:#38ff77;font-weight:700}
+.weekly-poll .wp-note.wp-note-failed{color:#ff8a7a;font-weight:700}
+@media(min-width:1700px){
+  #native-holdings>.weekly-poll.wp-narrow .wp-note.wp-note-pending,#native-holdings>.weekly-poll.wp-narrow .wp-note.wp-note-failed{display:block}
+}
