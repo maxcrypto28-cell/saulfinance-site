@@ -561,7 +561,7 @@ async function renderDesktop(s){
  const monthlyHost=$('native-monthly');
  if(monthlyHost){
   if(MOBILE.matches){
-   monthlyHost.innerHTML=`<div class="income-totals"><div><span>Annual gross</span><strong>${money(gross)}</strong></div><div><span>Net reinvestable</span><strong>${money(net)}</strong></div></div><div class="monthly-bars"><p class="month-click-hint">click for more information</p>${MODEL_DISPLAY.monthly.map((r,mi)=>{const ms=monthStacks[mi],open=MONTH_DETAIL_OPEN.has(ms.month);return `<div class="monthly-item${open?' open':''}"><button type="button" class="monthly-row month-toggle" data-month="${ms.month}" aria-expanded="${open}" aria-controls="month-payers-${ms.month}"><span class="m-name">${esc(r[0])}<span class="m-chev" aria-hidden="true">&#9662;</span></span><div class="monthly-track"><span style="width:${r[2]/maxNet*100}%"></span></div><strong>${money(r[2])}</strong>${mi===hereMonth-1?`<span class="m-here" aria-label="We are here: ${esc(r[0])}"><span class="m-here-arrow" aria-hidden="true">&#9664;</span><span class="m-here-txt" aria-hidden="true">We are<br>here</span></span>`:''}</button><div class="monthly-payers" id="month-payers-${ms.month}"${open?'':' hidden'}><span class="mp-label">${esc(r[0])} payers:</span> ${ms.parts.map(p=>tkLink(p.ticker,p.ccy)).join(' · ')}</div></div>`;}).join('')}</div><p class="native-note income-footnote">Net modeled C$ · indicated rates · not receipts</p>`;
+   monthlyHost.innerHTML=`<div class="income-totals"><div><span>Annual gross</span><strong>${money(gross)}</strong></div><div><span>Net reinvestable</span><strong>${money(net)}</strong></div></div><div class="monthly-bars"><p class="month-click-hint">click for more information</p>${MODEL_DISPLAY.monthly.map((r,mi)=>{const ms=monthStacks[mi],open=MONTH_DETAIL_OPEN.has(ms.month);return `<div class="monthly-item${open?' open':''}"><button type="button" class="monthly-row month-toggle" data-month="${ms.month}" aria-expanded="${open}" aria-controls="month-payers-${ms.month}"><span class="m-name"><span class="m-link">${esc(r[0])}</span><span class="m-chev" aria-hidden="true">&#9662;</span></span><div class="monthly-track"><span style="width:${r[2]/maxNet*100}%"></span></div><strong>${money(r[2])}</strong>${mi===hereMonth-1?`<span class="m-here" aria-label="We are here: ${esc(r[0])}"><span class="m-here-arrow" aria-hidden="true">&#9664;</span><span class="m-here-txt" aria-hidden="true">We are<br>here</span></span>`:''}</button><div class="monthly-payers" id="month-payers-${ms.month}"${open?'':' hidden'}><span class="mp-label">${esc(r[0])} payers:</span> ${ms.parts.map(p=>tkLink(p.ticker,p.ccy)).join(' · ')}</div></div>`;}).join('')}</div><p class="native-note income-footnote">Net modeled C$ · indicated rates · not receipts</p>`;
   }else{
    // Bars stay in a stretch-filled SVG (preserveAspectRatio=none). Dollar/month labels are
    // HTML overlays so they are never distorted by non-uniform SVG scaling.
@@ -2938,7 +2938,7 @@ window.addEventListener('load',()=>setTimeout(()=>{try{
 }catch(e){}},400));
 
 
-const DIVIDENDS_LEDGER_URL='/data/dividends-received.json?v=cc265';
+const DIVIDENDS_LEDGER_URL='/data/dividends-received.json?v=cc266';
 const PRIVATE_TICKERS=new Set(['CTGO','VGFCQ']);
 let dividendLedger={entries:[],loaded:false,failed:false};
 let stockPerformanceSymbol='';

@@ -3607,3 +3607,8 @@ body:has(#holdings-page[aria-hidden="true"]) .audio-slot{visibility:hidden!impor
 .portfolio-additions .pa-table{width:auto;min-width:0}
 .portfolio-additions .pa-table th,.portfolio-additions .pa-table td{padding-left:10px;padding-right:22px}
 }
+
+/* cc266: mobile (<1024px) Dividends - month names on the Monthly payments list underlined in site green so they read as clickable links. Mobile only. */
+@media(max-width:1023px){
+#dividends .monthly-row.month-toggle .m-name .m-link{color:#38ff77;text-decoration:underline;text-decoration-color:#38ff77;text-decoration-thickness:1.5px;text-underline-offset:3px}
+}
