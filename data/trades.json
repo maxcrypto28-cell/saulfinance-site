@@ -1,8 +1,24 @@
 {
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-21",
   "title": "Additions to the portfolio [Trades]",
   "notes": "Share purchases made after the Nov 9, 2026 launch, from the tracker's BOOKED CONTRIBUTION events (pending_events.csv) and all_time_baseline.json contributions. null = not recorded. Times are the Wealthsimple fill times as recorded; the Nov 11 PZA buys (Wealthsimple screenshots), the Nov 17 PZA record, and the Dec 1 PZA buy are explicitly Pacific; the other fill times are shown in the same owner-local Pacific time. avg_before/avg_after = average cost per share before/after the buy (book cost from positions.csv: Nov 9 price shown, not broker average). PZA avg is book cost per share from its first buy (Nov 11, 10:39 PT).",
   "trades": [
+    {
+      "symbol": "PEP",
+      "date": "2026-12-21",
+      "time": "07:30",
+      "time_zone": "PT",
+      "time_zone_recorded": true,
+      "shares": 0.0925,
+      "price": 138.88,
+      "currency": "USD",
+      "total": 12.85,
+      "source": "Wealthsimple screenshot (owner, 2026-12-21)",
+      "note": "Market buy, submitted 2026-12-20 23:06 BC time, filled 2026-12-21 07:30 BC time; dividend reinvestment of the WM dividend (US$12.85 net, paid Dec 18, 2026) (USD dividends, same currency)",
+      "avg_before": 141.022879,
+      "avg_after": 141.015279,
+      "avg_source": "positions.csv: 25.515 sh @ US$141.022879 before; (25.515 x 141.022879 + 12.85) / 25.6075"
+    },
     {
       "symbol": "NNN",
       "date": "2026-12-16",
