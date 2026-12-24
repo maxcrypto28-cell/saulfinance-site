@@ -380,6 +380,39 @@
       "close_date": null,
       "realized_pnl": null,
       "notes": "Wealthsimple TFSA limit sell to open 1 x C$0.06, exchange fee C$0.04, total credit C$5.96 (Completed; submitted 2026-12-14 7:33 AM BC time, filled 11:39 AM BC time). 1 contract covers 100 of 100 CNQ shares."
+    },
+    {
+      "id": "cc-h-2027-01-15-60c",
+      "underlying": "H.TO",
+      "name": "Hydro One Limited",
+      "option_type": "call",
+      "exchange": "MX",
+      "shares_covered": 100,
+      "contracts": 1,
+      "strike": 60,
+      "expiration": "2027-01-15",
+      "premium_received": {
+        "per_share": 0.08,
+        "total": 7.96
+      },
+      "currency": "CAD",
+      "opened_date": "2026-12-24",
+      "status": "open",
+      "iv_at_sale": null,
+      "option_mark": null,
+      "option_mark_as_of": null,
+      "option_mark_source": null,
+      "option_mark_note": null,
+      "option_open_interest": null,
+      "ex_dividend_date": null,
+      "ex_dividend_date_approximate": null,
+      "ex_dividend_amount": null,
+      "ex_dividend_amount_approximate": null,
+      "ex_dividend_source": null,
+      "close_price": null,
+      "close_date": null,
+      "realized_pnl": null,
+      "notes": "Wealthsimple TFSA limit sell to open 1 x C$0.08, exchange fee C$0.04, total credit C$7.96 (Completed; submitted and filled 2026-12-24 9:09 AM BC time). 1 contract covers 100 of 115 H shares."
     }
   ]
 }
