@@ -4857,7 +4857,8 @@ function fitRevClear(){
     const hd=hold.getBoundingClientRect();
     if(!cr.width||!hr.width)return;
     const mobile=window.matchMedia('(max-width:1023.98px)').matches;
-    link.classList.remove('is-three','is-compact','is-mobile','is-two');
+    link.classList.remove('is-three','is-compact','is-mobile','is-two','is-large');
+    link.style.width='';link.style.height='';
     link.classList.add('is-placed');
     link.hidden=false;
     if(mobile){
@@ -4888,6 +4889,25 @@ function fitRevClear(){
       }
       link.classList.add('is-placed');
       return;
+    }
+    const desktop=window.matchMedia('(min-width:1700px)').matches;
+    if(desktop){
+      const zoneL=cr.right+4;
+      const zoneR=hd.left-19;
+      const roadY=header.getBoundingClientRect().bottom-1;
+      const top=roadY-70;
+      const bottom=roadY-6;
+      const width=zoneR-zoneL;
+      const height=bottom-top;
+      if(width>=168&&height>=48){
+        link.classList.add('is-two','is-large');
+        link.style.width=Math.round(width)+'px';
+        link.style.height=Math.round(height)+'px';
+        link.style.left=Math.round(zoneL-hr.left)+'px';
+        link.style.top=Math.round(top-hr.top)+'px';
+        link.classList.add('is-placed');
+        return;
+      }
     }
     const zoneL=cr.right+5;
     const zoneR=hd.left-10;
