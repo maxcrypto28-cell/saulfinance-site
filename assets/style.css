@@ -3633,7 +3633,7 @@ body:has(#holdings-page[aria-hidden="true"]) .audio-slot{visibility:hidden!impor
 .jag-race-link .jag-race-domain{color:#9dffbe;text-decoration:underline;text-decoration-color:#38ff77;text-underline-offset:2px}
 .jag-race-link:hover,.jag-race-link:focus-visible{background:#0f2d19;color:#6bff99;box-shadow:0 0 12px rgba(56,255,119,.45)}
 .jag-race-link:hover .jag-race-domain,.jag-race-link:focus-visible .jag-race-domain{color:#d4ffe3}
-.jag-race-link.is-compact{padding:2px 2px;font-size:6.5px;line-height:1.12;letter-spacing:0;border-radius:5px;gap:0}
+.jag-race-link.is-compact{padding:2px 1px;font-size:6px;line-height:1.12;letter-spacing:-0.035em;border-radius:5px;gap:0}
 .jag-race-link.is-mobile{padding:1px 3px;font-size:7px;line-height:1.05;letter-spacing:0;border-radius:5px;gap:0}
 @media(min-width:1700px){
 .jag-race-link.is-large{padding:4px 8px;font-size:17px;line-height:1.12;letter-spacing:.02em;border-width:2px;border-radius:12px;gap:2px;box-shadow:0 0 14px rgba(56,255,119,.38)}
