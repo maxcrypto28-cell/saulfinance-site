@@ -4842,3 +4842,81 @@ function fitRevClear(){
  window.addEventListener('resize',()=>{ if(pop && !pop.hidden && btn && btn.isConnected) place(btn); else if(pop && !pop.hidden) close(); });
  window.addEventListener('scroll',()=>{ if(pop && !pop.hidden){ if(btn && btn.isConnected) place(btn); else close(); } },true);
 })();
+
+/* cc270: place the One Lap Daily pill ahead of the Jaguar's front bumper, just above the green road line and left of 1 · Holdings. */
+(()=>{
+  const link=document.getElementById('jag-race-link');
+  const header=document.querySelector('.site-header');
+  if(!link||!header)return;
+  const place=()=>{
+    const car=header.querySelector('.brand-jaguar-img');
+    const hold=header.querySelector('.topnav button[data-page="0"]');
+    if(!car||!hold)return;
+    const hr=link.offsetParent?link.offsetParent.getBoundingClientRect():header.getBoundingClientRect();
+    const cr=car.getBoundingClientRect();
+    const hd=hold.getBoundingClientRect();
+    if(!cr.width||!hr.width)return;
+    const mobile=window.matchMedia('(max-width:1023.98px)').matches;
+    link.classList.remove('is-three','is-compact','is-mobile','is-two');
+    link.classList.add('is-placed');
+    link.hidden=false;
+    if(mobile){
+      link.classList.add('is-two','is-mobile');
+      const clock=header.querySelector('.market-clock-open')||header.querySelector('.market-clock');
+      const left=cr.right+4;
+      const top=Math.max(2,cr.top-2);
+      link.style.left=Math.round(left-hr.left)+'px';
+      link.style.top=Math.round(top-hr.top)+'px';
+      const pr=link.getBoundingClientRect();
+      let limit=hr.right-6;
+      if(clock){
+        const kr=clock.getBoundingClientRect();
+        if(kr.width){
+          // countdown digits sit on the right of the clock block; the date line starts further left, lower down
+          const date=clock.querySelector('#open-at')||clock.querySelector('span:last-child');
+          const count=clock.querySelector('#open-countdown')||clock.querySelector('strong');
+          const dr=date&&date.getBoundingClientRect();
+          const nr=count&&count.getBoundingClientRect();
+          if(dr&&dr.width&&pr.bottom>dr.top-1) limit=Math.min(limit,dr.left-3);
+          else if(nr&&nr.width) limit=Math.min(limit,nr.left-4);
+          else limit=Math.min(limit,kr.left-4);
+        }
+      }
+      if(pr.right>limit||pr.bottom>header.querySelector('.topnav').getBoundingClientRect().top-1||pr.left<cr.right+1){
+        link.classList.remove('is-placed');
+        return;
+      }
+      link.classList.add('is-placed');
+      return;
+    }
+    const zoneL=cr.right+5;
+    const zoneR=hd.left-10;
+    const roadY=hr.bottom-1;
+    const short=hr.height<130;
+    const zoneTop=roadY-(short?58:68);
+    const zoneB=roadY-4;
+    const fit=(cls)=>{
+      link.classList.remove('is-two','is-three','is-compact');
+      cls.forEach(c=>link.classList.add(c));
+      link.style.left='0px';link.style.top='0px';
+      return link.getBoundingClientRect();
+    };
+    let pr=fit(['is-two']);
+    if(pr.width>zoneR-zoneL-6) pr=fit(['is-three','is-compact']);
+    if(pr.width>zoneR-zoneL-2||zoneR-zoneL<36){
+      link.classList.remove('is-placed');
+      return;
+    }
+    const left=zoneL+(zoneR-zoneL-pr.width)/2;
+    const top=zoneTop+Math.max(0,(zoneB-zoneTop-pr.height)/2);
+    link.style.left=Math.round(left-hr.left)+'px';
+    link.style.top=Math.round(top-hr.top)+'px';
+    link.classList.add('is-placed');
+  };
+  let t;
+  const later=()=>{clearTimeout(t);t=setTimeout(place,120);};
+  window.addEventListener('resize',later);
+  window.addEventListener('load',()=>{place();setTimeout(place,600);setTimeout(place,1800);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
+  place();
+})();
