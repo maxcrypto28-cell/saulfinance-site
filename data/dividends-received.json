@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-31",
   "notes": "Actual cash dividends credited in the Wealthsimple TFSA. CAD amounts are the credited cash. USD receipts keep the credited native amount and are converted to CAD at the live P&L feed FX only when displayed in the running total (labelled). Stock Performance uses the same CAD figures. Do not invent amounts.",
   "entries": [
     {
@@ -110,6 +110,52 @@
       "withholding_native": 2.27,
       "shares": 16,
       "note": "Wealthsimple TFSA credited net amount, Dec 18, 2026 (gross $15.12 USD less $2.27 withholding); CAD converted at live feed FX when displayed"
+    },
+    {
+      "ticker": "CNR",
+      "paid_date": "2026-12-30",
+      "currency": "CAD",
+      "amount_cad": 12.82,
+      "announced_date": "2026-11-04",
+      "record_date": "2026-12-09",
+      "gross_rate_native": 0.9157,
+      "shares": 14,
+      "note": "Wealthsimple TFSA credited amount, Dec 30, 2026"
+    },
+    {
+      "ticker": "PPL",
+      "paid_date": "2026-12-31",
+      "currency": "CAD",
+      "amount_cad": 84.53,
+      "announced_date": "2026-11-06",
+      "record_date": "2026-12-15",
+      "gross_rate_native": 0.735,
+      "shares": 115,
+      "note": "Wealthsimple TFSA credited amount, Dec 31, 2026"
+    },
+    {
+      "ticker": "H",
+      "paid_date": "2026-12-31",
+      "currency": "CAD",
+      "amount_cad": 40.61,
+      "announced_date": "2026-11-17",
+      "record_date": "2026-12-09",
+      "gross_rate_native": 0.3531,
+      "shares": 115,
+      "note": "Wealthsimple TFSA credited amount, Dec 31, 2026"
+    },
+    {
+      "ticker": "LMT",
+      "paid_date": "2026-12-31",
+      "currency": "USD",
+      "amount_native": 15.3,
+      "announced_date": "2026-10-12",
+      "record_date": "2026-12-01",
+      "gross_rate_native": 3.6,
+      "gross_native": 18.0,
+      "withholding_native": 2.7,
+      "shares": 5,
+      "note": "Wealthsimple TFSA credited net amount, Dec 31, 2026 (gross $18.00 USD less $2.70 withholding); CAD converted at live feed FX when displayed"
     }
   ]
 }
